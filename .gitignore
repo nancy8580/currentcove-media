@@ -22,3 +22,7 @@ tools/*/out/
 tools/*/out_v.mp4
 tools/*/out_raw.mp4
 tools/*/out_tail.mp4
+tools/*/mix.mp4
+tools/*/p[0-9].mp4
+tools/*/l.txt
+tools/*/r[0-9].log
