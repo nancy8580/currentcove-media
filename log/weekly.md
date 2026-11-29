@@ -25,3 +25,11 @@ The channel also has 9 uploads from 12–14 Nov that are NOT in the log and brea
 - ONE test this week: the hook style. Alternate "statement hook" (e.g. "Your phone never talks to GPS satellites.") vs "question hook" (e.g. "Why doesn't ice sink?") and compare first-hour views once Metricool returns per-video data.
 - Spread daily slots across 08:00–22:00 IST (Sunday best hours 15–18 IST, secondary 10 IST) so every run has a free slot ≥2 h apart.
 - Next review: if Metricool still returns no per-video views, note YouTube Studio numbers must be checked manually.
+
+# Weekly review — Sunday 29 Nov 2026
+- Channel (YouTube API, 29 Nov 08:52 IST): **22 subscribers**, 17,722 lifetime views, 64 videos.
+- YPP: 22/500 subs (early access), 22/1,000 (ads). 90-day Shorts views not exposed by the API; lifetime total 17.7K is far below 3M.
+- Logged Zapier Shorts (24 with stats): top = gta6-edit 946 (Nancy's clips), operation-meghdoot 399, kargil-shepherd-yak 374, peacock-throne 212, tagore-nobel-stolen 194, hope-diamond-mailed 187, operation-trident-karachi 179, pns-ghazi-decoy 160, pokhran 147. Bottom (<40): bank-receipt-scam-1992 15 (1 day old), natwarlal-sold-taj 28, jacob-diamond 32, tihar-jailbreak 34, nagarwala 34, roopkund 38.
+- bhawal-prince-returns (28 Nov) is NOT returned by the videos API: possibly removed/private/processing. Nancy should check it in Studio.
+- Pattern: India military/spy operations with a clear "India outsmarted X" hook win (Meghdoot, Kargil yak, Trident, Ghazi, Pokhran). Cons/scams with Indian characters underperform.
+- Next week: shift mix to ~50% India military/spy & aviation/naval operations, ~25% powerful-object trails, ~25% other; fewer small-scale India cons. Keep 35-40 s length.
