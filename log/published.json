@@ -1060,5 +1060,23 @@
    "https://en.wikipedia.org/wiki/Battle_of_Longewala",
    "https://migflug.com/afterburner/battle-of-longewala-1971-iaf-hunters-tanks-jaisalmer/"
   ]
+ },
+ {
+  "date": "2026-11-30",
+  "slug": "kohinoor-bit-of-glass",
+  "title": "The Kohinoor was FORGOTTEN in a coat pocket #shorts",
+  "format": "powerful-object story (India)",
+  "style": "velvet vault (new: crimson-black velvet with faint gold damask + floating gold motes, rotating ice-blue 3D wireframe oval-cut diamond with sparkle glints, glowing gold line-art waistcoat with pocket glow, DAY 0->42 counter + FORGOTTEN stamp, Lahore Fort REAL PHOTO + KING'S AGE: 11, TREATY OF LAHORE 1849 Art. III card with typed text + highlighter + SURRENDERED, falling box into pocket + spinning clock + AS HIS FAMILY TOLD IT, 6 WEEKS LATER split-flap + governor-general letter card (reconstruction) + red alarm flashes + WHERE IS IT? + running figure, tin box lid opening with light rays + diamond rising + cream speech bubble 'Nothing here, sahib, but a bit of glass.' + IT WAS THE KOHINOOR, Talbot 1851 Great Exhibition REAL PHOTO + 'TOO DULL', shrinking diamond 186->105.6 CARATS + before/after bar + -43%, 1851 Garrard drawing card, Lahore->London dashed route + INDIA WANTS IT BACK + COME HOME?; real Koh-i-Noor replica photo frame 1 with brackets + whip-flash 1.3 s, loops back; gen_story synth lydian)",
+  "published": "2026-11-30T21:00+05:30",
+  "youtube_id": "niCokEOQj1c",
+  "facebook_id": "1465817822420521",
+  "via": "zapier",
+  "status": "published",
+  "first_comment": "Ugy7NCTynmhVQ1HRuqF4AaABAg",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Kohinoor",
+   "https://www.theweek.in/theweek/cover/2022/06/18/how-a-forgetful-british-civil-servant-nearly-lost-koh-i-noor.html"
+  ],
+  "note": "Wikimedia API rate-limited (429) this run; Tower of London photo dropped, hero replica photo reused from tools/peacock"
  }
 ]
