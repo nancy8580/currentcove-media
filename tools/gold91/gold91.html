@@ -1,0 +1,214 @@
+<!doctype html><html><head><meta charset=utf-8><style>
+@font-face{font-family:SER;src:url('file:///root/fonts/DMSerifDisplay-Regular.ttf')}
+@font-face{font-family:SERI;src:url('file:///root/fonts/DMSerifDisplay-Italic.ttf')}
+@font-face{font-family:AN;src:url('file:///root/fonts/Anton-Regular.ttf')}
+@font-face{font-family:TY;src:url('file:///root/fonts/SpecialElite-Regular.ttf')}
+@font-face{font-family:CP;src:url('file:///root/fonts/CourierPrime-Regular.ttf')}
+@font-face{font-family:JB;src:url('file:///root/fonts/jetbrains-mono-latin-500-normal.woff2');font-weight:500}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#050d18}canvas{position:absolute;inset:0}
+</style>
+</head><body><canvas id=c width=1080 height=1920></canvas><script type=module>
+// Current Cove Files #55 — India pawned its gold 1991 — bullion night.
+const C=document.getElementById('c'),X=C.getContext('2d');
+const RED='#e8372c',GOLD='#e9b44c',GL='#f6d79a',INK='#1d1a16',PAPER='#ece3cf',SNOW='#f6f1e6',NAVY='#0a0d14',LINE='#eef6ff',TEAL='#5fe0c0';
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)},eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+ back=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+let rs=38;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const IMG={};['hero','boe','plane'].forEach(n=>{const i=new Image();i.src='media/'+n+'.jpg';IMG[n]=i});
+const has=k=>IMG[k]&&IMG[k].naturalWidth>0;
+const ICE='#9fd0ff',SNW='#f2f7ff',AMB='#ffb000';
+// background: trading-screen grid
+const bg=document.createElement('canvas');bg.width=1480;bg.height=2320;{const g=bg.getContext('2d');const gr=g.createRadialGradient(740,1000,100,740,1100,1500);gr.addColorStop(0,'#0b2a22');gr.addColorStop(.6,'#061611');gr.addColorStop(1,'#020605');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ for(let i=0;i<26;i++){g.strokeStyle=`rgba(120,255,190,${.02+rnd()*.025})`;g.lineWidth=1.5;g.beginPath();const y0=rnd()*2320;for(let x=0;x<=1480;x+=40){const y=y0+Math.sin(x*.004+i)*60+Math.sin(x*.011+i*2)*20;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ for(let i=0;i<1400;i++){g.fillStyle=`rgba(150,255,200,${rnd()*.04})`;g.fillRect(rnd()*1480,rnd()*2320,2+rnd()*8,1)}}
+const tex=document.createElement('canvas');tex.width=540;tex.height=960;{const g=tex.getContext('2d');const im=g.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=rnd()*28;im.data[i]=im.data[i+1]=im.data[i+2]=v>24?0:128;im.data[i+3]=v>24?16:5}g.putImageData(im,0,0)}
+const DUST=[...Array(40)].map(()=>[rnd()*1080,rnd()*1920,1+rnd()*2,8+rnd()*20,rnd()*6]);
+// ---------- primitives
+function shadowed(fn,blur=30,oy=14,a=.45){X.save();X.shadowColor=`rgba(0,0,0,${a})`;X.shadowBlur=blur;X.shadowOffsetY=oy;fn();X.restore()}
+function enter(t0,t,dur=.4){const k=(t-t0)/dur;return{a:cl(k*3),s:lerp(1.18,1,back(k)),y:lerp(-60,0,ease(k)),k}}
+function pinhead(x,y,col=RED){X.save();X.fillStyle='rgba(0,0,0,.4)';X.beginPath();X.arc(x+4,y+6,13,0,7);X.fill();const g=X.createRadialGradient(x-4,y-4,1,x,y,13);g.addColorStop(0,'#ff9a8a');g.addColorStop(1,col);X.fillStyle=g;X.beginPath();X.arc(x,y,12,0,7);X.fill();X.restore()}
+function card(cx,cy,w,h,rot,en,draw,fill=PAPER){if(en.a<=0)return;X.save();X.globalAlpha=en.a;X.translate(cx,cy+en.y);X.rotate(rot);X.scale(en.s,en.s);
+ shadowed(()=>{X.fillStyle=fill;X.fillRect(-w/2,-h/2,w,h)},40,18,.6);X.drawImage(tex,0,0,540,960,-w/2,-h/2,w,h);pinhead(0,-h/2+18);X.translate(-w/2,-h/2);draw&&draw(w,h);X.restore()}
+function stamp(s,cx,cy,rot,t0,t,size=86,col=RED){const k=(t-t0)/.14;if(k<0)return;const sc=lerp(2.4,1,ease(k));X.save();X.globalAlpha=cl(k)*.94;X.translate(cx,cy);X.rotate(rot);X.scale(sc,sc);
+ X.font=`${size}px AN`;const w=X.measureText(s).width+size*.6,h=size*1.25;X.strokeStyle=col;X.lineWidth=size*.08;X.strokeRect(-w/2,-h/2,w,h);X.strokeRect(-w/2+size*.1,-h/2+size*.1,w-size*.2,h-size*.2);
+ X.fillStyle=col;X.textAlign='center';X.textBaseline='middle';X.fillText(s,0,size*.04);
+ X.globalCompositeOperation='destination-out';for(let i=0;i<70;i++){const r=((i*9301+49297)%233280)/233280,q=((i*4447+1931)%9973)/9973;X.globalAlpha=.5;X.fillRect(-w/2+r*w,-h/2+q*h,3+r*6,2+q*4)}X.restore()}
+function txt(s,x,y,font,col=INK,align='left'){X.font=font;X.fillStyle=col;X.textAlign=align;X.textBaseline='alphabetic';X.fillText(s,x,y)}
+function typed(s,x,y,font,k,col=INK,align='left'){const n=Math.floor(cl(k)*s.length);if(n>0)txt(s.slice(0,n)+(k<1&&k>0?'▌':''),x,y,font,col,align)}
+function hl(x,y,w,h,k,c='rgba(255,200,60,.55)'){if(k<=0)return;X.fillStyle=c;X.fillRect(x,y,w*cl(k),h)}
+function shake(t,t0,amp=14){const k=t-t0;if(k<0||k>.35)return;const a=amp*(1-k/.35);X.translate(Math.sin(k*90)*a,Math.cos(k*70)*a)}
+function cover(key,x,y,w,h,fx=.5,fy=.5,z=1,filt='contrast(1.08) saturate(.95)'){const im=IMG[key];if(!has(key))return;const iw=im.naturalWidth,ih=im.naturalHeight;const sr=Math.max(w/iw,h/ih)*z;const sw=w/sr,sh=h/sr;X.save();X.filter=filt;X.drawImage(im,(iw-sw)*fx,(ih-sh)*fy,sw,sh,x,y,w,h);X.restore()}
+function photo(key,x,y,w,h,rot,t,t0,t1,lab,sub,fx=.5,fy=.5,z0=1){if(t<t0||t>t1+.4)return;const kin=back((t-t0)/.4),kout=eio((t-t1)/.4);X.save();X.translate(x-kout*1300,lerp(y+1100,y,kin));X.rotate(rot-kout*.35);
+ shadowed(()=>{X.fillStyle='#f6f2e8';X.fillRect(-w/2-16,-h/2-16,w+32,h+96)},46,18,.6);
+ cover(key,-w/2,-h/2,w,h,fx,fy,z0*(1+.06*cl((t-t0)/(t1-t0))));pinhead(0,-h/2-2);
+ X.font='500 23px JB';X.fillStyle='#2a1f16';X.textAlign='left';X.fillText(lab,-w/2,h/2+44);X.font='500 18px JB';X.fillStyle='#6f6253';X.fillText(sub,-w/2,h/2+70);X.fillStyle='rgba(10,8,6,.82)';X.fillRect(-w/2+10,-h/2+10,key=='met'?230:190,38);X.textAlign='left';X.font='500 22px JB';X.fillStyle='#ff6a5a';X.fillText(key=='met'?'● 1851 DRAWING':'● REAL PHOTO',-w/2+20,-h/2+37);X.restore()}
+function bracket(x,y,s,a,col=RED,sy=s){X.save();X.globalAlpha=a;X.strokeStyle=col;X.lineWidth=7;const q=Math.min(s,sy)*.26;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j])=>{X.beginPath();X.moveTo(x+i*s/2,y+j*sy/2-j*q);X.lineTo(x+i*s/2,y+j*sy/2);X.lineTo(x+i*s/2-i*q,y+j*sy/2);X.stroke()});X.restore()}
+function label(s,x,y,col=GOLD,size=26){X.save();X.font=`500 ${size}px JB`;const w=X.measureText(s).width+28;X.fillStyle='rgba(14,12,10,.9)';X.fillRect(x,y-size-6,w,size+18);X.fillStyle=col;X.fillRect(x,y-size-6,5,size+18);X.textAlign='left';X.fillText(s,x+16,y);X.restore()}
+function bigbox(s,x,y,col,size=72,w=null){X.save();X.font=`${size}px AN`;const ww=w||X.measureText(s).width+60;X.fillStyle='rgba(14,12,10,.92)';X.fillRect(x,y-size-14,ww,size+44);X.fillStyle=col;X.textAlign='left';X.fillText(s,x+30,y+6);X.restore()}
+function dust(t,a=1){X.save();X.fillStyle=`rgba(255,235,200,${.3*a})`;for(const [x,y,r,sp,ph] of DUST){const yy=((y-t*sp)%1920+1920)%1920;X.beginPath();X.arc(x+Math.sin(t+ph)*10,yy,r,0,7);X.fill()}X.restore()}
+function string(pts,k,col=RED){if(k<=0)return;X.save();X.strokeStyle=col;X.lineWidth=4;X.shadowColor='rgba(0,0,0,.5)';X.shadowBlur=6;X.shadowOffsetY=4;X.beginPath();const n=pts.length-1;const m=k*n;
+ for(let i=0;i<=Math.floor(m)&&i<=n;i++){const p=pts[i];i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])}
+ if(m<n){const i=Math.floor(m),f=m-i;X.lineTo(lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f))}X.stroke();X.restore()}
+function vign(a=.6){X.save();const vg=X.createRadialGradient(540,960,350,540,960,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${a})`);X.fillStyle=vg;X.fillRect(0,0,1080,1920);X.restore()}
+function P3(p,cx,cy,s,ry,rx){let [x,y,z]=p;let x1=x*Math.cos(ry)+z*Math.sin(ry),z1=-x*Math.sin(ry)+z*Math.cos(ry);let y1=y*Math.cos(rx)-z1*Math.sin(rx),z2=y*Math.sin(rx)+z1*Math.cos(rx);const q=4/(4+z2);return[cx+x1*s*q,cy+y1*s*q,z2]}
+// ---------- captions
+function caption(sc,t){const [id,s0,s1,v0,vd,text]=sc;const words=text.split(' ');const tot=text.replace(/\*/g,'').length;let acc=0;const shown=[];
+ for(const w of words){const st=v0+vd*acc/tot;acc+=w.replace(/\*/g,'').length+1;if(t>=st-.05)shown.push(w)}
+ if(!shown.length)return;X.save();X.font='60px SER';X.textBaseline='alphabetic';const maxW=900;const L=[[]];let lw=0;
+ const start=Math.floor((shown.length-1)/6)*6;const chunk=shown.slice(start);
+ for(const w of chunk){const ww=X.measureText(w.replace(/\*/g,'')+' ').width;if(lw+ww>maxW&&L[L.length-1].length){L.push([]);lw=0}L[L.length-1].push(w);lw+=ww}
+ const y0=1640-(L.length-1)*36;X.fillStyle='rgba(12,10,8,.7)';X.fillRect(70,y0-64,940,L.length*76+30);
+ L.forEach((ln,i)=>{const full=ln.map(w=>w.replace(/\*/g,'')).join(' ');let x=540-X.measureText(full).width/2;
+  ln.forEach(w=>{const red=w.includes('*');const s=w.replace(/\*/g,'');X.fillStyle=red?'#ff5a4a':'#fbf6ec';X.textAlign='left';X.fillText(s,x,y0+i*76);x+=X.measureText(s+' ').width})});X.restore()}
+// ---------- line-art props
+function glow(fn,col=LINE,w=4,a=1){X.save();X.globalAlpha*=a;X.strokeStyle=col;X.lineWidth=w;X.lineCap='round';X.lineJoin='round';X.shadowColor=col;X.shadowBlur=14;fn();X.restore()}
+
+const FL='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·';
+function flap(s,x,y,size,u,t0,per=.05,col=GOLD){const cw=size*.72,ch=size*1.2;X.save();X.font=`${size}px AN`;X.textAlign='center';X.textBaseline='middle';
+ for(let i=0;i<s.length;i++){const cx=x+i*(cw+6);X.fillStyle='#111318';X.fillRect(cx,y,cw,ch);X.fillStyle='#1b1e25';X.fillRect(cx,y,cw,ch/2-1);X.fillStyle='rgba(0,0,0,.8)';X.fillRect(cx,y+ch/2-1,cw,2);
+  if(s[i]===' ')continue;const settle=t0+i*per+.25;let c=s[i];if(u<t0)continue;if(u<settle)c=FL[Math.floor((u*37+i*11)*3)%FL.length];
+  X.fillStyle=u<settle?'rgba(255,176,0,.6)':col;X.fillText(c,cx+cw/2,y+ch/2+size*.04)}X.restore();return s.length*(cw+6)}// ---------- blueprint props
+function chalk(fn,col=SNW,w=4,a=1){glow(fn,col,w,a)}
+function dline(pts,k,col=AMB,w=6,dash=[18,14]){if(k<=0)return;X.save();X.setLineDash(dash);X.lineDashOffset=-k*60;X.strokeStyle=col;X.lineWidth=w;X.shadowColor=col;X.shadowBlur=12;X.beginPath();const n=pts.length-1,m=cl(k)*n;
+ for(let i=0;i<=Math.floor(m)&&i<=n;i++){i?X.lineTo(pts[i][0],pts[i][1]):X.moveTo(pts[i][0],pts[i][1])}const fi=Math.floor(m);if(fi<n){const f=m-fi;X.lineTo(lerp(pts[fi][0],pts[fi+1][0],f),lerp(pts[fi][1],pts[fi+1][1],f))}X.stroke();X.restore();
+ const fi2=Math.min(n-1,Math.floor(m)),f2=m-fi2;return[lerp(pts[fi2][0],pts[fi2+1][0],f2),lerp(pts[fi2][1],pts[fi2+1][1],f2)]}
+// ---------- ticker noir props
+function figure(x,y,s,u,col=PH,a=1,walk=0,slump=0){X.save();X.translate(x,y);X.scale(s/100,s/100);X.rotate(-slump*1.2);glow(()=>{X.beginPath();X.arc(0,-150,18,0,7);X.stroke();X.beginPath();X.moveTo(0,-132);X.lineTo(0,-60);
+  const sw=walk?Math.sin(u*10)*26:0;X.lineTo(-18+sw,0);X.moveTo(0,-60);X.lineTo(18-sw,0);X.moveTo(0,-115);X.lineTo(-30-sw*.6,-70);X.moveTo(0,-115);X.lineTo(30+sw*.6,-70);X.stroke()},col,5,a);X.restore()}
+const GRN='#e9b44c',RD2='#ff4a3d',PH='#fbe9cf';
+// ---------- radar night ops props
+// ---------- bullion night style (File #56 — India pawned its gold, 1991)
+const GOLD2='#f3c24f',GLT='#ffe39a',CRE='#f7eedb',STEEL='#9fb6c9',CY='#7fd6ff';
+{const g=bg.getContext('2d');const gr=g.createRadialGradient(740,1000,80,740,1100,1500);gr.addColorStop(0,'#16202c');gr.addColorStop(.55,'#0b111a');gr.addColorStop(1,'#030508');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ // vault-door rivet grid + brushed steel lines
+ for(let y=0;y<2320;y+=4){g.fillStyle=`rgba(180,200,220,${rnd()*.018})`;g.fillRect(0,y,1480,1)}
+ for(let yy=60;yy<2320;yy+=160)for(let xx=60;xx<1480;xx+=160){g.fillStyle='rgba(200,215,230,.05)';g.beginPath();g.arc(xx,yy,6,0,7);g.fill();g.strokeStyle='rgba(243,194,79,.035)';g.lineWidth=2;g.strokeRect(xx-80,yy-80,160,160)}
+ for(let i=0;i<900;i++){g.fillStyle=`rgba(255,220,150,${rnd()*.03})`;g.fillRect(rnd()*1480,rnd()*2320,2+rnd()*6,1)}}
+const MOTE=[...Array(46)].map(()=>[rnd()*1080,rnd()*1920,1+rnd()*2.5,6+rnd()*14,rnd()*6]);
+function motes(t,a=1){X.save();X.globalCompositeOperation='lighter';for(const [x,y,r,sp,ph] of MOTE){const yy=((y-t*sp)%1920+1920)%1920;X.fillStyle=`rgba(255,210,120,${.22*a*(.5+.5*Math.sin(t*2+ph))})`;X.beginPath();X.arc(x+Math.sin(t*.7+ph)*14,yy,r,0,7);X.fill()}X.restore()}
+// 3D wireframe gold bar (trapezoid prism)
+const BAR=(()=>{const b=[[-1,0,-.5],[1,0,-.5],[1,0,.5],[-1,0,.5]],t=[[-.8,-.42,-.36],[.8,-.42,-.36],[.8,-.42,.36],[-.8,-.42,.36]];const L=[];for(let i=0;i<4;i++){const j=(i+1)%4;L.push([b[i],b[j]],[t[i],t[j]],[b[i],t[i]])}return{L,F:[t,[b[0],b[1],t[1],t[0]],[b[1],b[2],t[2],t[1]]]}})();
+function bar(cx,cy,s,ry,rx,a=1,shine=0){if(a<=0)return;X.save();X.globalAlpha*=a;
+ // faces
+ BAR.F.forEach((f,fi)=>{X.beginPath();f.forEach((p,i)=>{const q=P3(p,cx,cy,s,ry,rx);i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1])});X.closePath();X.fillStyle=['rgba(243,194,79,.55)','rgba(180,120,30,.45)','rgba(210,150,40,.4)'][fi];X.fill()});
+ glow(()=>{X.beginPath();for(const [p,q] of BAR.L){const A=P3(p,cx,cy,s,ry,rx),B=P3(q,cx,cy,s,ry,rx);X.moveTo(A[0],A[1]);X.lineTo(B[0],B[1])}X.stroke()},GLT,Math.max(1.5,s/40),1);
+ if(shine>0){const ph=(shine%1.6)/1.6;const x=cx+lerp(-s,s,ph);X.save();X.globalCompositeOperation='lighter';const g=X.createLinearGradient(x-40,0,x+40,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,250,220,.5)');g.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=g;X.fillRect(x-40,cy-s*.6,80,s*.7);X.restore()}
+ X.restore()}
+function barStack(cx,cy,s,k,ry,shine){const pos=[];for(let r=0;r<4;r++)for(let c=0;c<4-r;c++)pos.push([(c-(3-r)/2)*2.1,-r*.5]);
+ pos.forEach(([x,y],i)=>{const kk=back(cl(k*pos.length/1.0-i*.9));if(kk<=0)return;bar(cx+x*s,cy+y*s*1.0-(1-kk)*500,s,ry,.42,cl(kk*2),shine)})}
+// line-art crate
+function crate(cx,cy,s,lid=0,a=1,col=STEEL){X.save();X.translate(cx,cy);X.scale(s/100,s/100);X.fillStyle=`rgba(8,12,18,${.92*a})`;X.fillRect(-120,-60,240,140);
+ glow(()=>{X.strokeRect(-120,-60,240,140);X.beginPath();X.moveTo(-120,-60);X.lineTo(120,80);X.moveTo(120,-60);X.lineTo(-120,80);X.stroke()},col,4,a*.9);
+ X.save();X.translate(-120,-60);X.rotate(-lid*1.9);glow(()=>{X.strokeRect(0,-26,240,26)},col,4,a);X.restore();X.restore()}
+// line-art van
+function van(cx,cy,s,wheel,a=1,smoke=0,haz=0){X.save();X.translate(cx,cy);X.scale(s/100,s/100);X.fillStyle=`rgba(8,12,18,${.9*a})`;X.fillRect(-230,-150,460,150);
+ glow(()=>{X.beginPath();X.moveTo(-230,0);X.lineTo(-230,-150);X.lineTo(110,-150);X.lineTo(170,-90);X.lineTo(230,-80);X.lineTo(230,0);X.closePath();X.stroke();
+  X.beginPath();X.moveTo(120,-140);X.lineTo(160,-92);X.lineTo(120,-92);X.closePath();X.stroke();X.strokeRect(-200,-125,280,95);
+  [[-140,0],[150,0]].forEach(([x,y])=>{X.beginPath();X.arc(x,y,38,0,7);X.stroke();X.beginPath();X.moveTo(x,y);X.lineTo(x+Math.cos(wheel)*30,y+Math.sin(wheel)*30);X.moveTo(x,y);X.lineTo(x-Math.cos(wheel)*30,y-Math.sin(wheel)*30);X.stroke()})},CRE,5,a);
+ X.font='34px AN';X.fillStyle=GOLD2;X.textAlign='center';X.fillText('RBI · CONSIGNMENT',-60,-62);
+ if(haz>0&&Math.floor(haz*6)%2==0){X.save();X.globalCompositeOperation='lighter';[[225,-60],[-225,-60]].forEach(([x,y])=>{const g=X.createRadialGradient(x,y,2,x,y,70);g.addColorStop(0,'rgba(255,170,40,.9)');g.addColorStop(1,'rgba(255,120,0,0)');X.fillStyle=g;X.fillRect(x-70,y-70,140,140)});X.restore()}
+ if(smoke>0){for(let i=0;i<9;i++){const pk=((smoke*.7+i*.13)%1);X.fillStyle=`rgba(210,215,225,${.28*(1-pk)})`;X.beginPath();X.arc(200+pk*60+Math.sin(i)*20,-110-pk*260,Math.max(.01,24+pk*70),0,7);X.fill()}}
+ X.restore()}
+function heroPhoto(k){cover('hero',0,0,1080,1920,.5,.5,1.0,'blur(22px) brightness(.3) saturate(.6)');const z=lerp(1.0,1.12,cl(k));cover('hero',0,440,1080,1180,.5,.35,z,'contrast(1.12) saturate(1.05)');X.strokeStyle='rgba(255,255,255,.25)';X.lineWidth=2;X.strokeRect(0,440,1080,1180)}
+function heroText(){const tg=X.createLinearGradient(0,0,0,560);tg.addColorStop(0,'rgba(3,5,8,.97)');tg.addColorStop(1,'rgba(3,5,8,0)');X.fillStyle=tg;X.fillRect(0,0,1080,560);
+ X.save();X.shadowColor='#000';X.shadowBlur=24;txt('INDIA PAWNED',540,270,'132px AN',GOLD2,'center');txt('ITS GOLD',540,380,'110px AN','#ff5a4a','center');txt('BOMBAY · 1991 · 47 TONNES',540,452,'44px AN',GLT,'center');X.restore();
+ X.fillStyle='rgba(3,5,8,.86)';X.fillRect(60,1632,960,46);X.font='500 24px JB';X.fillStyle='#ff6a5a';X.textAlign='left';X.fillText('● REAL PHOTO',80,1664);X.fillStyle=GOLD2;X.fillText('Reserve Bank of India HQ, Mumbai (2018)',290,1664)}
+function gauge(cx,cy,r,v,a=1){X.save();X.globalAlpha*=a;X.translate(cx,cy);X.fillStyle='rgba(6,9,14,.9)';X.beginPath();X.arc(0,0,r+20,Math.PI,0);X.fill();
+ for(let i=0;i<=10;i++){const an=Math.PI+i/10*Math.PI;X.strokeStyle=i<2?'#ff5a4a':STEEL;X.lineWidth=i%5?3:6;X.beginPath();X.moveTo(Math.cos(an)*r*.82,Math.sin(an)*r*.82);X.lineTo(Math.cos(an)*r,Math.sin(an)*r);X.stroke()}
+ X.font='44px AN';X.fillStyle='#ff5a4a';X.textAlign='center';X.fillText('E',-r*.68,-18);X.fillStyle=STEEL;X.fillText('F',r*.68,-18);
+ const an=Math.PI+v*Math.PI;glow(()=>{X.beginPath();X.moveTo(0,0);X.lineTo(Math.cos(an)*r*.9,Math.sin(an)*r*.9);X.stroke()},GOLD2,9,1);X.fillStyle=GOLD2;X.beginPath();X.arc(0,0,16,0,7);X.fill();
+ X.font='500 26px JB';X.fillStyle=CRE;X.fillText('FOREIGN-EXCHANGE RESERVES',0,70);X.restore()}
+function mapRoute(k,rev=0,cargo=''){const B=[330,1260],L=[760,640];
+ X.save();X.strokeStyle='rgba(127,214,255,.08)';X.lineWidth=2;for(let i=0;i<14;i++){X.beginPath();X.moveTo(60,480+i*80);X.lineTo(1020,480+i*80);X.stroke()}for(let i=0;i<12;i++){X.beginPath();X.moveTo(80+i*84,480);X.lineTo(80+i*84,1520);X.stroke()}X.restore();
+ const pts=[];for(let i=0;i<=20;i++){const f=i/20;pts.push([lerp(B[0],L[0],f)-Math.sin(f*Math.PI)*190,lerp(B[1],L[1],f)])}if(rev)pts.reverse();
+ const p=dline(pts,k,GOLD2,6,[16,12]);
+ [[...B,'BOMBAY'],[...L,'LONDON']].forEach(([x,y,n],i)=>{X.save();X.fillStyle=i?CY:GLT;X.shadowColor=X.fillStyle;X.shadowBlur=16;X.beginPath();X.arc(x,y,14,0,7);X.fill();X.restore();label(n,x+26,y+10,i?CY:GLT,32)});
+ if(k>0&&k<1)bar(p[0],p[1],34,k*6,.42,1,k*3);return p}
+// ---------- SFX
+let SC=[],TOTAL=40,SFX=[];let ENDK=6.6;
+window.setT=(s,T)=>{SC=s;TOTAL=T;SFX=[];const e=SC[SC.length-1];ENDK=Math.min(e[2]-e[1]-1.2,e[3]-e[1]+e[4]+.08);
+ for(const sc of SC){const [id,s0,s1]=sc;const add=(dt,k)=>SFX.push([+(s0+dt).toFixed(3),k]);
+  if(id!=='hook')add(0,'whoosh');
+  ({hook:()=>{add(.02,'rise');add(1.3,'whoosh');add(1.35,'glitch');for(let i=0;i<6;i++)add(1.55+i*.13,'thud');add(3.2,'stamp')},
+    broke:()=>{add(.3,'pop');for(let i=0;i<10;i++)add(.5+i*.1,'tick');add(1.8,'alarm');add(2.9,'stamp')},
+    pawn:()=>{add(.3,'pop');add(2.4,'paper');add(2.7,'type');add(4.0,'marker');add(4.5,'stamp')},
+    boxes:()=>{for(let i=0;i<4;i++)add(.3+i*.35,'thud');add(1.9,'scrape');add(3.1,'stamp')},
+    van:()=>{add(.2,'swing');add(1.6,'thud');add(1.7,'glitch');add(2.0,'alarm');add(2.9,'stamp')},
+    loan:()=>{add(.3,'pop');add(2.4,'whoosh');for(let i=0;i<10;i++)add(2.8+i*.1,'tick');add(4.4,'stamp')},
+    end:()=>{add(.2,'pop');for(let i=0;i<10;i++)add(.6+i*.1,'tick');add(2.6,'whoosh');add(3.6,'stamp');add(ENDK,'whoosh');add(ENDK+.05,'glitch');add(ENDK+.15,'thud')}}[id]||(()=>{}))();
+ }};
+window.getSFX=()=>SFX;
+const S={
+ hook(u){
+  if(u<1.42){const k=u/1.3;heroPhoto(k);heroText();
+   bracket(540,1000,lerp(980,560,ease(k*1.5)),cl(u/.12)*(.75+.25*Math.sin(u*22)),RED,lerp(1100,700,ease(k*1.5)));
+   if(u>1.3){X.fillStyle=`rgba(255,255,255,${.85*(1-(u-1.3)/.12)})`;X.fillRect(0,0,1080,1920)}return}
+  const k=u-1.42;motes(u,1.3);label('THE NATION\'S GOLD RESERVE',60,330,GLT,30);
+  X.save();X.globalCompositeOperation='lighter';const g=X.createRadialGradient(540,1000,20,540,1000,600);g.addColorStop(0,'rgba(255,190,70,.28)');g.addColorStop(1,'rgba(255,190,70,0)');X.fillStyle=g;X.fillRect(0,400,1080,1200);X.restore();
+  barStack(540,1150,92,k/1.1,.5+Math.sin(k*.8)*.15,k);
+  if(k>.6){X.save();X.globalAlpha=cl((k-.6)/.2);bigbox('47 TONNES',60,620,GOLD2,96);X.restore()}
+  if(k>1.8)stamp('TOP SECRET',540,1430,-.06,1.8,k,100,RED);
+ },
+ broke(u){X.save();shake(u,1.8,12);motes(u,.6);label('INDIA · EARLY 1991',60,330,GLT,30);
+  const v=lerp(.85,.06,ease(cl((u-.3)/1.4)))+Math.sin(u*30)*.01*cl(u-1.6);gauge(540,1000,330,v);
+  if(u>1.8&&Math.floor(u*6)%2==0){X.fillStyle='rgba(255,40,40,.12)';X.fillRect(0,0,1080,1920)}
+  if(u>1.0){flap('3 WEEKS OF IMPORTS',70,460,56,u,1.0,.03,GOLD2)}
+  if(u>2.9)stamp('NEAR DEFAULT',540,1400,-.05,2.9,u,96,RED);X.restore();
+ },
+ pawn(u){motes(u,.6);label('LONDON · JULY 1991',60,330,GLT,30);
+  if(u<2.4){photo('boe',540,900,860,600,-.03,u,0,2.1,'Bank of England, London (1983 photo)','the gold was pledged here as security',.5,.5);
+   if(u>.9){X.save();X.globalAlpha=cl((u-.9)/.2);bigbox('THE COLLATERAL: GOLD',60,1460,GOLD2,64);X.restore()}return}
+  const k=u-2.4;card(540,930,900,820,-.015,enter(0,k),(w,h)=>{txt('RESERVE BANK OF INDIA',46,80,'38px TY',INK);txt('July 1991 · summary of reported facts',46,118,'24px CP','#6f6253');X.fillStyle='#b9ad95';X.fillRect(46,136,w-92,3);
+   typed('GOLD PLEDGED:  46.91 TONNES',46,230,'36px CP',cl((k-.15)/.35));typed('WITH: BANK OF ENGLAND',46,300,'36px CP',cl((k-.5)/.3));typed('      + BANK OF JAPAN',46,360,'36px CP',cl((k-.75)/.3));typed('RAISED: ~US$ 400 MILLION',46,440,'36px CP',cl((k-1.0)/.3),'#7a1010');
+   hl(40,186,640,60,(k-1.5)/.3);bar(690,650,70,k*1.2,.42,cl((k-.4)/.3),k)});
+  if(k>2.0)stamp('PLEDGED',560,1440,.06,2.0,k,100,RED);
+ },
+ boxes(u){X.save();shake(u,1.9,8);motes(u,.6);label('BOMBAY · PACKING THE GOLD',60,330,GLT,30);
+  const P=[[310,1230],[770,1230],[310,930],[770,930]];P.forEach(([x,y],i)=>{const kk=ease(cl((u-.05-i*.35)/.3));if(kk<=0)return;crate(x,lerp(y-1100,y,kk),150,cl((u-1.6)/.4)*.35,1)});
+  if(u>.6){X.save();X.globalAlpha=cl((u-.6)/.2);label('BOXES ON LOAN FROM THE BANK OF ENGLAND',60,440,CY,28);X.restore()}
+  if(u>2.0){X.save();X.globalAlpha=cl((u-2)/.2);bigbox('INDIA HAD NONE',60,1450,'#ff5a4a',72);X.restore()}
+  if(u>3.1)stamp('EMPTY BOXES',540,640,-.05,3.1,u,96,RED);X.restore();
+ },
+ van(u){X.save();shake(u,1.6,16);motes(u,.5);label('TARDEO · BOMBAY',60,330,GLT,30);
+  // street perspective
+  const sp=u<1.6?u*1.2:1.92;X.save();X.strokeStyle='rgba(200,215,230,.22)';X.lineWidth=4;X.beginPath();X.moveTo(0,1280);X.lineTo(1080,1280);X.stroke();X.setLineDash([60,40]);X.lineDashOffset=sp*400;X.beginPath();X.moveTo(0,1360);X.lineTo(1080,1360);X.stroke();X.restore();
+  for(let i=0;i<7;i++){const x=((i*190-sp*300)%1330+1330)%1330-120;glow(()=>{X.strokeRect(x,820-(i%3)*90,150,460+(i%3)*90);for(let r=0;r<4;r++)for(let c=0;c<2;c++)X.strokeRect(x+25+c*60,860-(i%3)*90+r*90,40,50)},'rgba(159,182,201,.45)',2,.8)}
+  const stopped=u>1.6;van(540,1270,lerp(110,125,cl(u/1.6)),stopped?1.92*8:u*10,1,stopped?u-1.6:0,stopped?u:0);
+  if(u>2.0){X.save();X.globalAlpha=cl((u-2.0)/.2);bigbox('47 TONNES · STUCK',60,620,GOLD2,80);X.restore()}
+  if(u>2.9)stamp('BROKE DOWN',540,1520,-.05,2.9,u,100,RED);X.restore();
+ },
+ loan(u){motes(u,.8);label('THE GOLD GOES ABROAD',60,330,GLT,30);
+  if(u<2.4){photo('plane',540,900,860,600,.03,u,0,2.1,'Air India Boeing 747 (c. 1990 photo)','an aircraft of the era · illustrative',.5,.55);
+   if(u>.9){X.save();X.globalAlpha=cl((u-.9)/.2);bigbox('THE VAN WAS RESCUED',60,1460,GOLD2,64);X.restore()}return}
+  const k=u-2.4;X.save();shake(u,4.4,10);mapRoute(cl(k/1.4));
+  const n=Math.round(lerp(0,400,ease(cl((k-.3)/1.1))));X.save();X.globalAlpha=cl(k/.2);bigbox('$'+n+' MILLION',60,560,GOLD2,92);X.restore();
+  if(k>2.0)stamp('NO DEFAULT',540,1440,-.05,2.0,k,100,RED);X.restore();
+ },
+ end(u){
+  if(u>=ENDK){const k=(u-ENDK)/1.5;heroPhoto(1+k*.3);heroText();
+   if(u<ENDK+.15){X.fillStyle=`rgba(255,255,255,${.8*(1-(u-ENDK)/.15)})`;X.fillRect(0,0,1080,1920)}
+   bracket(540,1000,560,.85,RED,700);
+   X.fillStyle='rgba(3,5,8,.82)';X.fillRect(150,1540,780,70);txt('Follow @currentcove_ for File #57',540,1588,'38px CP',CRE,'center');X.fillStyle='rgba(3,5,8,.9)';X.fillRect(30,1630,1020,180);
+   X.font='500 19px JB';X.fillStyle='rgba(240,232,220,.92)';X.textAlign='center';CRED.forEach((s,i)=>X.fillText(s,540,1662+i*28));return}
+  motes(u);flap('33 YEARS LATER',90,330,64,u,0,.04,GOLD2);
+  const k=u;mapRoute(cl((k-.2)/1.6),1);
+  const n=Math.round(lerp(0,100,ease(cl((k-.6)/1.0))));X.save();X.globalAlpha=cl((k-.4)/.2);bigbox((n>=100?'100+':n)+' TONNES HOME',60,560,GOLD2,84);X.restore();
+  if(k>1.9){X.save();X.globalAlpha=cl((k-1.9)/.2);label('2024 · RBI MOVES GOLD FROM UK TO INDIA',60,1500,CY,26);X.restore()}
+  if(k>3.4)stamp('ALL OF IT?',540,1380,-.05,3.4,k,96,RED);
+ }};
+let CRED=[];
+window.frame=t=>{X.setTransform(1,0,0,1,0,0);X.filter='none';
+ const sc=SC.find(s=>t>=s[1]&&t<s[2])||SC[SC.length-1];const id=sc[0],u=t-sc[1];
+ const whipIn=id==='hook'?1:ease(u/.22);const dx=(1-whipIn)*700;
+ X.save();X.translate(540+dx,960);const z=1.03+.02*Math.sin(t*.25)+.03*cl(u/6);X.scale(z,z);X.translate(-540,-960);
+ X.drawImage(bg,-200,-200-t*6);vign(.6);
+ (S[id]||(()=>{}))(u);
+ X.restore();
+ if(dx>2){X.save();X.globalAlpha=Math.min(.5,dx/900);X.filter='blur(14px)';X.drawImage(C,-60,0);X.restore()}
+ X.save();X.fillStyle='rgba(3,5,8,.8)';X.fillRect(0,40,1080,74);txt('CURRENT COVE FILES · #56',60,90,'30px AN',GOLD2);txt('GOLD FOR A LOAN',1020,90,'30px AN','#ff5a4a','right');X.restore();
+ if(!(id==='hook'&&u<1.42)&&!(id==='end'&&u>ENDK))caption(sc,t);
+ txt('@currentcove_',540,1868,'30px CP','rgba(246,241,230,.75)','center');
+};
+fetch('media/credits.json').then(r=>r.json()).then(c=>{const f=k=>c[k]?`${c[k].artist||'unknown'} (${c[k].license})`:'';CRED=['Photos: Wikimedia Commons · RBI HQ – '+f('hero'),'Bank of England 1983 – '+f('boe'),'Air India 747 – '+f('plane')+' · document card = summary','Sources: Business Standard (2021), Kitco (2024), Wikipedia · AI narration']}).catch(()=>0);
+Promise.all([...['58px SER','84px SERI','30px CP','40px AN','40px TY','500 24px JB'].map(f=>document.fonts.load(f)),...Object.values(IMG).map(i=>i.decode().catch(()=>0))]).then(()=>{window.go=true});
+</script></body></html>
