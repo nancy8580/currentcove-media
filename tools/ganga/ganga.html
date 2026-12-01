@@ -1,0 +1,241 @@
+<!doctype html><html><head><meta charset=utf-8><style>
+@font-face{font-family:SER;src:url('file:///root/fonts/DMSerifDisplay-Regular.ttf')}
+@font-face{font-family:SERI;src:url('file:///root/fonts/DMSerifDisplay-Italic.ttf')}
+@font-face{font-family:AN;src:url('file:///root/fonts/Anton-Regular.ttf')}
+@font-face{font-family:TY;src:url('file:///root/fonts/SpecialElite-Regular.ttf')}
+@font-face{font-family:CP;src:url('file:///root/fonts/CourierPrime-Regular.ttf')}
+@font-face{font-family:JB;src:url('file:///root/fonts/jetbrains-mono-latin-500-normal.woff2');font-weight:500}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#050d18}canvas{position:absolute;inset:0}
+</style>
+</head><body><canvas id=c width=1080 height=1920></canvas><script type=module>
+// Current Cove Files #57 — Ganga hijack 1971 — night cockpit.
+const C=document.getElementById('c'),X=C.getContext('2d');
+const RED='#e8372c',GOLD='#e9b44c',GL='#f6d79a',INK='#1d1a16',PAPER='#ece3cf',SNOW='#f6f1e6',NAVY='#0a0d14',LINE='#eef6ff',TEAL='#5fe0c0';
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)},eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+ back=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+let rs=38;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const IMG={};['hero','lahore','srinagar','proto'].forEach(n=>{const i=new Image();i.src='media/'+n+'.jpg';IMG[n]=i});
+const has=k=>IMG[k]&&IMG[k].naturalWidth>0;
+const ICE='#9fd0ff',SNW='#f2f7ff',AMB='#ffb000';
+// background: trading-screen grid
+const bg=document.createElement('canvas');bg.width=1480;bg.height=2320;{const g=bg.getContext('2d');const gr=g.createRadialGradient(740,1000,100,740,1100,1500);gr.addColorStop(0,'#0b2a22');gr.addColorStop(.6,'#061611');gr.addColorStop(1,'#020605');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ for(let i=0;i<26;i++){g.strokeStyle=`rgba(120,255,190,${.02+rnd()*.025})`;g.lineWidth=1.5;g.beginPath();const y0=rnd()*2320;for(let x=0;x<=1480;x+=40){const y=y0+Math.sin(x*.004+i)*60+Math.sin(x*.011+i*2)*20;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ for(let i=0;i<1400;i++){g.fillStyle=`rgba(150,255,200,${rnd()*.04})`;g.fillRect(rnd()*1480,rnd()*2320,2+rnd()*8,1)}}
+const tex=document.createElement('canvas');tex.width=540;tex.height=960;{const g=tex.getContext('2d');const im=g.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=rnd()*28;im.data[i]=im.data[i+1]=im.data[i+2]=v>24?0:128;im.data[i+3]=v>24?16:5}g.putImageData(im,0,0)}
+const DUST=[...Array(40)].map(()=>[rnd()*1080,rnd()*1920,1+rnd()*2,8+rnd()*20,rnd()*6]);
+// ---------- primitives
+function shadowed(fn,blur=30,oy=14,a=.45){X.save();X.shadowColor=`rgba(0,0,0,${a})`;X.shadowBlur=blur;X.shadowOffsetY=oy;fn();X.restore()}
+function enter(t0,t,dur=.4){const k=(t-t0)/dur;return{a:cl(k*3),s:lerp(1.18,1,back(k)),y:lerp(-60,0,ease(k)),k}}
+function pinhead(x,y,col=RED){X.save();X.fillStyle='rgba(0,0,0,.4)';X.beginPath();X.arc(x+4,y+6,13,0,7);X.fill();const g=X.createRadialGradient(x-4,y-4,1,x,y,13);g.addColorStop(0,'#ff9a8a');g.addColorStop(1,col);X.fillStyle=g;X.beginPath();X.arc(x,y,12,0,7);X.fill();X.restore()}
+function card(cx,cy,w,h,rot,en,draw,fill=PAPER){if(en.a<=0)return;X.save();X.globalAlpha=en.a;X.translate(cx,cy+en.y);X.rotate(rot);X.scale(en.s,en.s);
+ shadowed(()=>{X.fillStyle=fill;X.fillRect(-w/2,-h/2,w,h)},40,18,.6);X.drawImage(tex,0,0,540,960,-w/2,-h/2,w,h);pinhead(0,-h/2+18);X.translate(-w/2,-h/2);draw&&draw(w,h);X.restore()}
+function stamp(s,cx,cy,rot,t0,t,size=86,col=RED){const k=(t-t0)/.14;if(k<0)return;const sc=lerp(2.4,1,ease(k));X.save();X.globalAlpha=cl(k)*.94;X.translate(cx,cy);X.rotate(rot);X.scale(sc,sc);
+ X.font=`${size}px AN`;const w=X.measureText(s).width+size*.6,h=size*1.25;X.strokeStyle=col;X.lineWidth=size*.08;X.strokeRect(-w/2,-h/2,w,h);X.strokeRect(-w/2+size*.1,-h/2+size*.1,w-size*.2,h-size*.2);
+ X.fillStyle=col;X.textAlign='center';X.textBaseline='middle';X.fillText(s,0,size*.04);
+ X.globalCompositeOperation='destination-out';for(let i=0;i<70;i++){const r=((i*9301+49297)%233280)/233280,q=((i*4447+1931)%9973)/9973;X.globalAlpha=.5;X.fillRect(-w/2+r*w,-h/2+q*h,3+r*6,2+q*4)}X.restore()}
+function txt(s,x,y,font,col=INK,align='left'){X.font=font;X.fillStyle=col;X.textAlign=align;X.textBaseline='alphabetic';X.fillText(s,x,y)}
+function typed(s,x,y,font,k,col=INK,align='left'){const n=Math.floor(cl(k)*s.length);if(n>0)txt(s.slice(0,n)+(k<1&&k>0?'▌':''),x,y,font,col,align)}
+function hl(x,y,w,h,k,c='rgba(255,200,60,.55)'){if(k<=0)return;X.fillStyle=c;X.fillRect(x,y,w*cl(k),h)}
+function shake(t,t0,amp=14){const k=t-t0;if(k<0||k>.35)return;const a=amp*(1-k/.35);X.translate(Math.sin(k*90)*a,Math.cos(k*70)*a)}
+function cover(key,x,y,w,h,fx=.5,fy=.5,z=1,filt='contrast(1.08) saturate(.95)'){const im=IMG[key];if(!has(key))return;const iw=im.naturalWidth,ih=im.naturalHeight;const sr=Math.max(w/iw,h/ih)*z;const sw=w/sr,sh=h/sr;X.save();X.filter=filt;X.drawImage(im,(iw-sw)*fx,(ih-sh)*fy,sw,sh,x,y,w,h);X.restore()}
+function photo(key,x,y,w,h,rot,t,t0,t1,lab,sub,fx=.5,fy=.5,z0=1){if(t<t0||t>t1+.4)return;const kin=back((t-t0)/.4),kout=eio((t-t1)/.4);X.save();X.translate(x-kout*1300,lerp(y+1100,y,kin));X.rotate(rot-kout*.35);
+ shadowed(()=>{X.fillStyle='#f6f2e8';X.fillRect(-w/2-16,-h/2-16,w+32,h+96)},46,18,.6);
+ cover(key,-w/2,-h/2,w,h,fx,fy,z0*(1+.06*cl((t-t0)/(t1-t0))));pinhead(0,-h/2-2);
+ X.font='500 23px JB';X.fillStyle='#2a1f16';X.textAlign='left';X.fillText(lab,-w/2,h/2+44);X.font='500 18px JB';X.fillStyle='#6f6253';X.fillText(sub,-w/2,h/2+70);X.fillStyle='rgba(10,8,6,.82)';X.fillRect(-w/2+10,-h/2+10,key=='met'?230:190,38);X.textAlign='left';X.font='500 22px JB';X.fillStyle='#ff6a5a';X.fillText(key=='met'?'● 1851 DRAWING':'● REAL PHOTO',-w/2+20,-h/2+37);X.restore()}
+function bracket(x,y,s,a,col=RED,sy=s){X.save();X.globalAlpha=a;X.strokeStyle=col;X.lineWidth=7;const q=Math.min(s,sy)*.26;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j])=>{X.beginPath();X.moveTo(x+i*s/2,y+j*sy/2-j*q);X.lineTo(x+i*s/2,y+j*sy/2);X.lineTo(x+i*s/2-i*q,y+j*sy/2);X.stroke()});X.restore()}
+function label(s,x,y,col=GOLD,size=26){X.save();X.font=`500 ${size}px JB`;const w=X.measureText(s).width+28;X.fillStyle='rgba(14,12,10,.9)';X.fillRect(x,y-size-6,w,size+18);X.fillStyle=col;X.fillRect(x,y-size-6,5,size+18);X.textAlign='left';X.fillText(s,x+16,y);X.restore()}
+function bigbox(s,x,y,col,size=72,w=null){X.save();X.font=`${size}px AN`;const ww=w||X.measureText(s).width+60;X.fillStyle='rgba(14,12,10,.92)';X.fillRect(x,y-size-14,ww,size+44);X.fillStyle=col;X.textAlign='left';X.fillText(s,x+30,y+6);X.restore()}
+function dust(t,a=1){X.save();X.fillStyle=`rgba(255,235,200,${.3*a})`;for(const [x,y,r,sp,ph] of DUST){const yy=((y-t*sp)%1920+1920)%1920;X.beginPath();X.arc(x+Math.sin(t+ph)*10,yy,r,0,7);X.fill()}X.restore()}
+function string(pts,k,col=RED){if(k<=0)return;X.save();X.strokeStyle=col;X.lineWidth=4;X.shadowColor='rgba(0,0,0,.5)';X.shadowBlur=6;X.shadowOffsetY=4;X.beginPath();const n=pts.length-1;const m=k*n;
+ for(let i=0;i<=Math.floor(m)&&i<=n;i++){const p=pts[i];i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])}
+ if(m<n){const i=Math.floor(m),f=m-i;X.lineTo(lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f))}X.stroke();X.restore()}
+function vign(a=.6){X.save();const vg=X.createRadialGradient(540,960,350,540,960,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${a})`);X.fillStyle=vg;X.fillRect(0,0,1080,1920);X.restore()}
+function P3(p,cx,cy,s,ry,rx){let [x,y,z]=p;let x1=x*Math.cos(ry)+z*Math.sin(ry),z1=-x*Math.sin(ry)+z*Math.cos(ry);let y1=y*Math.cos(rx)-z1*Math.sin(rx),z2=y*Math.sin(rx)+z1*Math.cos(rx);const q=4/(4+z2);return[cx+x1*s*q,cy+y1*s*q,z2]}
+// ---------- captions
+function caption(sc,t){const [id,s0,s1,v0,vd,text]=sc;const words=text.split(' ');const tot=text.replace(/\*/g,'').length;let acc=0;const shown=[];
+ for(const w of words){const st=v0+vd*acc/tot;acc+=w.replace(/\*/g,'').length+1;if(t>=st-.05)shown.push(w)}
+ if(!shown.length)return;X.save();X.font='60px SER';X.textBaseline='alphabetic';const maxW=900;const L=[[]];let lw=0;
+ const start=Math.floor((shown.length-1)/6)*6;const chunk=shown.slice(start);
+ for(const w of chunk){const ww=X.measureText(w.replace(/\*/g,'')+' ').width;if(lw+ww>maxW&&L[L.length-1].length){L.push([]);lw=0}L[L.length-1].push(w);lw+=ww}
+ const y0=1640-(L.length-1)*36;X.fillStyle='rgba(12,10,8,.7)';X.fillRect(70,y0-64,940,L.length*76+30);
+ L.forEach((ln,i)=>{const full=ln.map(w=>w.replace(/\*/g,'')).join(' ');let x=540-X.measureText(full).width/2;
+  ln.forEach(w=>{const red=w.includes('*');const s=w.replace(/\*/g,'');X.fillStyle=red?'#ff5a4a':'#fbf6ec';X.textAlign='left';X.fillText(s,x,y0+i*76);x+=X.measureText(s+' ').width})});X.restore()}
+// ---------- line-art props
+function glow(fn,col=LINE,w=4,a=1){X.save();X.globalAlpha*=a;X.strokeStyle=col;X.lineWidth=w;X.lineCap='round';X.lineJoin='round';X.shadowColor=col;X.shadowBlur=14;fn();X.restore()}
+
+const FL='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·';
+function flap(s,x,y,size,u,t0,per=.05,col=GOLD){const cw=size*.72,ch=size*1.2;X.save();X.font=`${size}px AN`;X.textAlign='center';X.textBaseline='middle';
+ for(let i=0;i<s.length;i++){const cx=x+i*(cw+6);X.fillStyle='#111318';X.fillRect(cx,y,cw,ch);X.fillStyle='#1b1e25';X.fillRect(cx,y,cw,ch/2-1);X.fillStyle='rgba(0,0,0,.8)';X.fillRect(cx,y+ch/2-1,cw,2);
+  if(s[i]===' ')continue;const settle=t0+i*per+.25;let c=s[i];if(u<t0)continue;if(u<settle)c=FL[Math.floor((u*37+i*11)*3)%FL.length];
+  X.fillStyle=u<settle?'rgba(255,176,0,.6)':col;X.fillText(c,cx+cw/2,y+ch/2+size*.04)}X.restore();return s.length*(cw+6)}// ---------- blueprint props
+function chalk(fn,col=SNW,w=4,a=1){glow(fn,col,w,a)}
+function dline(pts,k,col=AMB,w=6,dash=[18,14]){if(k<=0)return;X.save();X.setLineDash(dash);X.lineDashOffset=-k*60;X.strokeStyle=col;X.lineWidth=w;X.shadowColor=col;X.shadowBlur=12;X.beginPath();const n=pts.length-1,m=cl(k)*n;
+ for(let i=0;i<=Math.floor(m)&&i<=n;i++){i?X.lineTo(pts[i][0],pts[i][1]):X.moveTo(pts[i][0],pts[i][1])}const fi=Math.floor(m);if(fi<n){const f=m-fi;X.lineTo(lerp(pts[fi][0],pts[fi+1][0],f),lerp(pts[fi][1],pts[fi+1][1],f))}X.stroke();X.restore();
+ const fi2=Math.min(n-1,Math.floor(m)),f2=m-fi2;return[lerp(pts[fi2][0],pts[fi2+1][0],f2),lerp(pts[fi2][1],pts[fi2+1][1],f2)]}
+// ---------- ticker noir props
+function figure(x,y,s,u,col=PH,a=1,walk=0,slump=0){X.save();X.translate(x,y);X.scale(s/100,s/100);X.rotate(-slump*1.2);glow(()=>{X.beginPath();X.arc(0,-150,18,0,7);X.stroke();X.beginPath();X.moveTo(0,-132);X.lineTo(0,-60);
+  const sw=walk?Math.sin(u*10)*26:0;X.lineTo(-18+sw,0);X.moveTo(0,-60);X.lineTo(18-sw,0);X.moveTo(0,-115);X.lineTo(-30-sw*.6,-70);X.moveTo(0,-115);X.lineTo(30+sw*.6,-70);X.stroke()},col,5,a);X.restore()}
+const GRN='#e9b44c',RD2='#ff4a3d',PH='#fbe9cf';
+// ---------- radar night ops props
+// ---------- night cockpit style (File #57 — Ganga hijack 1971)
+const GOLD2='#ffb347',GLT='#ffd9a0',CRE='#f3efe6',STEEL='#9fb6c9',CY='#6fe3ff',WOOD='#c98a4b';
+{const g=bg.getContext('2d');const gr=g.createRadialGradient(740,1000,80,740,1100,1500);gr.addColorStop(0,'#0f2230');gr.addColorStop(.55,'#08131c');gr.addColorStop(1,'#020509');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ // aeronautical chart: range rings + compass ticks + lat/long grid
+ g.strokeStyle='rgba(111,227,255,.05)';g.lineWidth=2;for(let x=0;x<1480;x+=120){g.beginPath();g.moveTo(x,0);g.lineTo(x,2320);g.stroke()}for(let y=0;y<2320;y+=120){g.beginPath();g.moveTo(0,y);g.lineTo(1480,y);g.stroke()}
+ for(let r=150;r<1400;r+=150){g.strokeStyle=`rgba(255,179,71,${.035})`;g.setLineDash([10,14]);g.beginPath();g.arc(740,1160,r,0,7);g.stroke()}g.setLineDash([]);
+ for(let i=0;i<72;i++){const an=i/72*Math.PI*2;g.strokeStyle='rgba(111,227,255,.08)';g.beginPath();g.moveTo(740+Math.cos(an)*1100,1160+Math.sin(an)*1100);g.lineTo(740+Math.cos(an)*(i%6?1130:1170),1160+Math.sin(an)*(i%6?1130:1170));g.stroke()}
+ for(let i=0;i<900;i++){g.fillStyle=`rgba(200,230,255,${rnd()*.03})`;g.fillRect(rnd()*1480,rnd()*2320,2+rnd()*5,1)}}
+const STAR=[...Array(70)].map(()=>[rnd()*1080,rnd()*1920,.6+rnd()*1.8,rnd()*6]);
+function stars(t,a=1){X.save();X.globalCompositeOperation='lighter';for(const [x,y,r,ph] of STAR){X.fillStyle=`rgba(200,235,255,${.35*a*(.4+.6*Math.abs(Math.sin(t*1.3+ph)))})`;X.beginPath();X.arc(x,y,r,0,7);X.fill()}X.restore()}
+// 3D wireframe Fokker F27 (high wing, twin turboprop, T-less tail)
+const PLANE=(()=>{const L=[];const ring=(x,r,n=12)=>{const p=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;p.push([x,Math.sin(a)*r*.95,Math.cos(a)*r])}return p};
+ const xs=[-2.3,-2.0,-1.4,-.6,.4,1.2,1.8,2.3],rs=[.04,.28,.38,.4,.4,.34,.2,.06];const R=xs.map((x,i)=>ring(x,rs[i]));
+ R.forEach(r=>{for(let i=0;i<r.length;i++)L.push([r[i],r[(i+1)%r.length]])});for(let i=0;i<12;i+=2)for(let k=0;k<R.length-1;k++)L.push([R[k][i],R[k+1][i]]);
+ // wing on top
+ const wy=-.42;const W=[[-.35,wy,-3.1],[.25,wy,-3.1],[.55,wy,0],[.25,wy,3.1],[-.35,wy,3.1],[-.55,wy,0]];for(let i=0;i<W.length;i++)L.push([W[i],W[(i+1)%W.length]]);L.push([W[2],W[5]]);
+ // engines
+ [-1.1,1.1].forEach(z=>{const f=[[-.95,wy+.05,z-.13],[-.95,wy+.05,z+.13],[-.95,wy+.3,z+.13],[-.95,wy+.3,z-.13]],b=f.map(p=>[.5,p[1],p[2]]);for(let i=0;i<4;i++){L.push([f[i],f[(i+1)%4]],[b[i],b[(i+1)%4]],[f[i],b[i]])}L.push(['prop',z])});
+ // fin + tailplane
+ L.push([[1.7,-.25,0],[2.35,-1.05,0]],[[2.35,-1.05,0],[2.6,-1.05,0]],[[2.6,-1.05,0],[2.4,-.05,0]]);
+ const T=[[1.95,-.1,-1.1],[2.35,-.1,-1.1],[2.4,-.1,1.1],[1.95,-.1,1.1]];for(let i=0;i<4;i++)L.push([T[i],T[(i+1)%4]]);
+ // landing gear legs
+ L.push([[-.3,.38,.5],[-.3,.62,.6]],[[-.3,.38,-.5],[-.3,.62,-.6]]);
+ return L})();
+const P3h=(p,...r)=>P3([p[0]*.5,p[1]*.5,p[2]*.5],...r);
+function plane(cx,cy,s0,ry,rx,u,a=1,col=CY,fire=0){if(a<=0)return;const s=s0*1.7;X.save();X.globalAlpha*=a;
+ glow(()=>{X.beginPath();for(const e of PLANE){if(e[0]==='prop'){const z=e[1];for(let k=0;k<4;k++){const an=u*30+k*Math.PI/2;const p=[-1.0,-.27+Math.sin(an)*.42,z+Math.cos(an)*.42];const A=P3h([-1.0,-.27,z],cx,cy,s,ry,rx),B=P3h(p,cx,cy,s,ry,rx);X.moveTo(A[0],A[1]);X.lineTo(B[0],B[1])}continue}
+  const A=P3h(e[0],cx,cy,s,ry,rx),B=P3h(e[1],cx,cy,s,ry,rx);X.moveTo(A[0],A[1]);X.lineTo(B[0],B[1])}X.stroke()},col,Math.max(1.5,s/90),1);
+ if(fire>0){X.save();X.globalCompositeOperation='lighter';for(let i=0;i<46;i++){const ph=(u*1.4+i*.137)%1;const px=lerp(-2,2.2,(i*.618)%1),pz=lerp(-1,1,(i*.31)%1);const q=P3h([px,-.2,pz],cx,cy,s,ry,rx);const y=q[1]-ph*s*1.3*fire,r=Math.max(.01,(1-ph)*s*.32*fire);
+  const g=X.createRadialGradient(q[0],y,1,q[0],y,r);g.addColorStop(0,'rgba(255,230,150,.55)');g.addColorStop(.5,'rgba(255,110,30,.35)');g.addColorStop(1,'rgba(255,60,0,0)');X.fillStyle=g;X.fillRect(q[0]-r,y-r,2*r,2*r)}X.restore();
+  for(let i=0;i<10;i++){const ph=(u*.5+i*.1)%1;X.fillStyle=`rgba(60,60,70,${.35*(1-ph)})`;X.beginPath();X.arc(cx+Math.sin(i*2.1)*s*1.2+ph*80,cy-s*.8-ph*s*3,Math.max(.01,s*(.3+ph*.7)),0,7);X.fill()}}
+ X.restore()}
+// line-art toy pistol and wooden grenade
+function pistol(cx,cy,s,a=1,col=CRE){X.save();X.translate(cx,cy);X.scale(s/100,s/100);X.fillStyle=`rgba(8,12,18,${.9*a})`;X.fillRect(-170,-70,340,90);
+ glow(()=>{X.beginPath();X.moveTo(-170,-70);X.lineTo(170,-70);X.lineTo(170,-10);X.lineTo(-40,-10);X.lineTo(-40,0);X.lineTo(-70,120);X.lineTo(-150,120);X.lineTo(-120,0);X.lineTo(-170,-10);X.closePath();X.stroke();
+  X.beginPath();X.arc(-20,25,32,0,Math.PI);X.stroke();X.beginPath();X.moveTo(-10,-10);X.lineTo(-25,30);X.stroke();X.strokeRect(-150,-90,30,20);for(let i=0;i<6;i++){X.beginPath();X.moveTo(40+i*22,-60);X.lineTo(40+i*22,-20);X.stroke()}},col,5,a);X.restore()}
+function grenade(cx,cy,s,a=1){X.save();X.translate(cx,cy);X.scale(s/100,s/100);X.fillStyle=`rgba(40,22,10,${.9*a})`;X.beginPath();X.ellipse(0,20,80,105,0,0,7);X.fill();
+ glow(()=>{X.beginPath();X.ellipse(0,20,80,105,0,0,7);X.stroke();for(let i=-2;i<=2;i++){X.beginPath();X.ellipse(0,20,Math.max(.01,80-Math.abs(i)*26),105,0,-Math.PI/2,Math.PI/2);X.stroke()}for(let j=-2;j<=2;j++){X.beginPath();X.moveTo(-78+Math.abs(j)*12,20+j*38);X.lineTo(78-Math.abs(j)*12,20+j*38);X.stroke()}
+  X.strokeRect(-26,-112,52,30);X.beginPath();X.moveTo(26,-100);X.lineTo(70,-70);X.lineTo(60,40);X.stroke();X.beginPath();X.arc(-40,-110,18,0,7);X.stroke()},WOOD,5,a);
+ // wood grain
+ X.strokeStyle=`rgba(201,138,75,${.35*a})`;X.lineWidth=2;for(let i=0;i<6;i++){X.beginPath();for(let y=-80;y<120;y+=8){const x=-50+i*20+Math.sin(y*.05+i)*8;y==-80?X.moveTo(x,y):X.lineTo(x,y)}X.stroke()}X.restore()}
+function heroPhoto(k){cover('hero',0,0,1080,1920,.5,.5,1.0,'blur(22px) brightness(.3) saturate(.6)');const z=lerp(1.0,1.12,cl(k));cover('hero',0,440,1080,1180,.5,.5,z,'contrast(1.12) saturate(1.05)');X.strokeStyle='rgba(255,255,255,.25)';X.lineWidth=2;X.strokeRect(0,440,1080,1180)}
+function heroText(){const tg=X.createLinearGradient(0,0,0,560);tg.addColorStop(0,'rgba(3,5,8,.97)');tg.addColorStop(1,'rgba(3,5,8,0)');X.fillStyle=tg;X.fillRect(0,0,1080,560);
+ X.save();X.shadowColor='#000';X.shadowBlur=24;txt('A TOY-GUN HIJACK',540,270,'118px AN',CRE,'center');txt('THAT CHANGED A WAR',540,380,'96px AN','#ff5a4a','center');txt('INDIAN AIRLINES "GANGA" · 1971',540,452,'44px AN',GLT,'center');X.restore();
+ X.fillStyle='rgba(3,5,8,.86)';X.fillRect(60,1632,960,46);X.font='500 24px JB';X.fillStyle='#ff6a5a';X.textAlign='left';X.fillText('● REAL PHOTO',80,1664);X.fillStyle=GOLD2;X.fillText('Fokker F27 prototype · same type as Ganga (1950s)',290,1664)}
+// schematic map
+const PIN={SRINAGAR:[600,700],JAMMU:[560,900],LAHORE:[330,930]};
+function grid(){X.save();X.strokeStyle='rgba(111,227,255,.08)';X.lineWidth=2;for(let i=0;i<14;i++){X.beginPath();X.moveTo(60,480+i*80);X.lineTo(1020,480+i*80);X.stroke()}for(let i=0;i<12;i++){X.beginPath();X.moveTo(80+i*84,480);X.lineTo(80+i*84,1520);X.stroke()}X.restore()}
+function pin(x,y,n,col,lx=26){X.save();X.fillStyle=col;X.shadowColor=col;X.shadowBlur=16;X.beginPath();X.arc(x,y,14,0,7);X.fill();X.restore();label(n,x+lx,y+10,col,32)}
+function curve(A,B,bend,n=24){const p=[];for(let i=0;i<=n;i++){const f=i/n;p.push([lerp(A[0],B[0],f)+Math.sin(f*Math.PI)*bend[0],lerp(A[1],B[1],f)+Math.sin(f*Math.PI)*bend[1]])}return p}
+function planeIcon(x,y,ang,s=1,col=CRE){X.save();X.translate(x,y);X.rotate(ang);X.scale(s,s);X.fillStyle=col;X.shadowColor=col;X.shadowBlur=14;X.beginPath();X.moveTo(30,0);X.lineTo(-24,-5);X.lineTo(-24,5);X.closePath();X.fill();X.fillRect(-2,-30,12,60);X.fillRect(-26,-12,6,24);X.restore()}
+function along(pts,k){const n=pts.length-1,m=cl(k)*n,i=Math.min(n-1,Math.floor(m)),f=m-i;const p=[lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f)];return[p,Math.atan2(pts[i+1][1]-pts[i][1],pts[i+1][0]-pts[i][0])]}
+// ---------- SFX
+let SC=[],TOTAL=40,SFX=[];let ENDK=6.6;
+window.setT=(s,T)=>{SC=s;TOTAL=T;SFX=[];const e=SC[SC.length-1];ENDK=Math.min(e[2]-e[1]-1.2,e[3]-e[1]+e[4]+.08);
+ for(const sc of SC){const [id,s0,s1]=sc;const add=(dt,k)=>SFX.push([+(s0+dt).toFixed(3),k]);
+  if(id!=='hook')add(0,'whoosh');
+  ({hook:()=>{add(.02,'rise');add(1.3,'whoosh');add(1.35,'glitch');add(1.5,'jet');for(let i=0;i<7;i++)add(2.0+i*.05,'tick');add(3.3,'alarm');add(3.6,'stamp')},
+    lahore:()=>{add(.3,'pop');add(2.2,'whoosh');add(2.6,'pop');add(3.6,'glitch');add(3.7,'alarm');add(5.2,'stamp')},
+    toy:()=>{add(.2,'thud');add(1.0,'thud');add(1.6,'beep');add(2.6,'stamp')},
+    fire:()=>{add(.3,'pop');for(let i=0;i<8;i++)add(1.7+i*.08,'pop');add(2.9,'boom');add(3.4,'stamp')},
+    ban:()=>{add(.3,'paper');add(.6,'type');add(2.0,'marker');add(2.4,'stamp');add(3.2,'whoosh');add(4.3,'glitch');add(5.2,'jet')},
+    retired:()=>{add(.3,'pop');for(let i=0;i<10;i++)add(.3+i*.05,'tick');add(1.1,'pop');add(1.7,'stamp')},
+    end:()=>{add(.2,'paper');add(1.6,'pop');add(3.0,'gavel');add(4.0,'stamp');add(ENDK,'whoosh');add(ENDK+.05,'glitch');add(ENDK+.15,'thud')}}[id]||(()=>{}))();
+ }};
+window.getSFX=()=>SFX;
+const S={
+ hook(u){
+  if(u<1.42){const k=u/1.3;heroPhoto(k);heroText();
+   bracket(540,1030,lerp(980,600,ease(k*1.5)),cl(u/.12)*(.75+.25*Math.sin(u*22)),RED,lerp(1100,520,ease(k*1.5)));
+   if(u>1.3){X.fillStyle=`rgba(255,255,255,${.85*(1-(u-1.3)/.12)})`;X.fillRect(0,0,1080,1920)}return}
+  const k=u-1.42;X.save();shake(u,3.6,10);stars(u,1.2);
+  plane(540,1000,lerp(260,200,ease(k/1.5)),-.9+k*.35,.32+Math.sin(k)*.05,u,1);
+  flap('30 JAN 1971',90,330,72,k,.3,.05,GOLD2);
+  if(k>1.0){X.save();X.globalAlpha=cl((k-1)/.2);label('INDIAN AIRLINES · SRINAGAR → JAMMU · 32 ON BOARD',60,560,CY,26);X.restore()}
+  if(k>1.9&&Math.floor(k*6)%2==0){X.fillStyle='rgba(255,40,40,.12)';X.fillRect(0,0,1080,1920)}
+  if(k>2.2)stamp('HIJACKED',540,1400,-.06,2.2,k,110,RED);X.restore();
+ },
+ lahore(u){stars(u,.6);
+  if(u<2.2){photo('srinagar',540,900,860,600,-.03,u,0,1.9,'Srinagar airport (2026 photo)','the flight took off from Srinagar',.5,.5);
+   if(u>.8){X.save();X.globalAlpha=cl((u-.8)/.2);bigbox('TAKE-OFF: SRINAGAR',60,1460,GOLD2,64);X.restore()}return}
+  const k=u-2.2;X.save();shake(u,3.6,14);label('FLIGHT PLAN vs WHAT HAPPENED',60,330,GLT,30);grid();
+  // India/Pakistan schematic border
+  X.save();X.setLineDash([6,10]);X.strokeStyle='rgba(255,90,74,.45)';X.lineWidth=3;X.beginPath();X.moveTo(470,480);X.bezierCurveTo(420,700,470,860,440,1000);X.bezierCurveTo(420,1200,360,1350,300,1520);X.stroke();X.restore();
+  txt('PAKISTAN',150,1250,'34px AN','rgba(255,90,74,.6)');txt('INDIA',700,1250,'34px AN','rgba(111,227,255,.5)');
+  const plan=curve(PIN.SRINAGAR,PIN.JAMMU,[40,0]);dline(plan,1,'rgba(243,239,230,.6)',4,[10,10]);
+  const div=[...curve(PIN.SRINAGAR,[520,800],[30,0],8),...curve([520,800],PIN.LAHORE,[0,-60],16).slice(1)];
+  const kk=cl((k-.3)/1.6);const p=dline(div,kk,'#ff5a4a',6,[18,12]);
+  pin(...PIN.SRINAGAR,'SRINAGAR',CY);pin(...PIN.JAMMU,'JAMMU (PLANNED)',CRE);pin(...PIN.LAHORE,'LAHORE','#ff5a4a',-250);
+  if(kk>0&&kk<1){const [q,an]=along(div,kk);planeIcon(q[0],q[1],an,1.3,GOLD2)}else if(kk>=1)planeIcon(...PIN.LAHORE,Math.PI,1.3,GOLD2);
+  if(k>1.5&&k<2.4&&Math.floor(k*6)%2==0){X.fillStyle='rgba(255,40,40,.12)';X.fillRect(0,0,1080,1920)}
+  if(k>3.0)stamp('DIVERTED',540,1420,-.05,3.0,k,104,RED);X.restore();
+ },
+ toy(u){X.save();shake(u,2.6,10);stars(u,.5);label('THE HIJACKERS\' "WEAPONS"',60,330,GLT,30);
+  const k1=back(cl((u-.05)/.35)),k2=back(cl((u-.85)/.35));
+  pistol(lerp(-300,330,k1),820,140,cl(k1*2));grenade(780,lerp(-200,1060,k2),150,cl(k2*2));
+  // x-ray scan bar
+  if(u>1.4){const y=lerp(560,1300,cl((u-1.4)/1.0));X.save();X.globalCompositeOperation='lighter';const g=X.createLinearGradient(0,y-40,0,y+40);g.addColorStop(0,'rgba(111,227,255,0)');g.addColorStop(.5,'rgba(111,227,255,.35)');g.addColorStop(1,'rgba(111,227,255,0)');X.fillStyle=g;X.fillRect(60,y-40,960,80);X.restore()}
+  if(u>1.7){X.save();X.globalAlpha=cl((u-1.7)/.2);label('TOY PISTOL',150,1030,CRE,34);X.restore()}
+  if(u>2.0){X.save();X.globalAlpha=cl((u-2.0)/.2);label('CARVED FROM WOOD',600,1290,WOOD,34);X.restore()}
+  if(u>2.6)stamp('FAKE',540,1480,-.08,2.6,u,120,RED);X.restore();
+ },
+ fire(u){stars(u,.5);
+  if(u<1.5){photo('lahore',540,900,860,600,.03,u,0,1.1,'Lahore airport (2008 photo)','the plane sat on this airport\'s tarmac',.5,.5);return}
+  const k=u-1.5;X.save();shake(u,2.7,16);label('LAHORE · DAYS LATER',60,330,GLT,30);
+  plane(540,1060,220,-.5+k*.15,.3,u,1,k>1.2?'#ffcf9a':CY,cl((k-1.15)/.5));
+  const n=Math.round(lerp(0,32,ease(cl(k/.8))));X.save();X.globalAlpha=cl(k/.2);bigbox(n+' PEOPLE · ALL SAFE',60,560,CY,72);X.restore();
+  if(k>1.2&&k<1.5){X.fillStyle=`rgba(255,150,60,${.4*(1-(k-1.2)/.3)})`;X.fillRect(0,0,1080,1920)}
+  if(k>1.7)stamp('BURNED',540,1440,-.05,1.7,k,110,RED);X.restore();
+ },
+ ban(u){stars(u,.5);
+  if(u<3.0){card(540,930,900,760,-.015,enter(0,u),(w,h)=>{txt('GOVERNMENT OF INDIA',46,80,'38px TY',INK);txt('Feb 1971 · summary of reported facts',46,118,'24px CP','#6f6253');X.fillStyle='#b9ad95';X.fillRect(46,136,w-92,3);
+    typed('FROM: 4 FEBRUARY 1971',46,230,'36px CP',cl((u-.3)/.35));typed('PAKISTANI AIRCRAFT:',46,300,'36px CP',cl((u-.65)/.3));typed('NO FLYING OVER INDIA',46,370,'40px CP',cl((u-.95)/.35),'#7a1010');typed('REASON: HIJACK OF "GANGA"',46,460,'32px CP',cl((u-1.3)/.3));
+    hl(40,322,560,66,(u-1.8)/.3)});
+   if(u>2.3)stamp('BANNED',560,1420,.06,2.3,u,110,RED);return}
+  const k=u-3.0;X.save();shake(u,4.3,10);label('WEST PAKISTAN → EAST PAKISTAN',60,330,GLT,30);grid();
+  const K=[280,800],D=[900,860],CO=[680,1460];
+  // India no-fly zone
+  X.save();X.fillStyle='rgba(255,60,50,.10)';X.strokeStyle='rgba(255,90,74,.6)';X.lineWidth=3;X.beginPath();X.moveTo(330,560);X.lineTo(820,620);X.lineTo(840,900);X.lineTo(700,1280);X.lineTo(560,1330);X.lineTo(400,1050);X.lineTo(300,800);X.closePath();X.fill();X.stroke();X.restore();
+  txt('INDIA · NO ENTRY',430,960,'40px AN','#ff8a7a');
+  const direct=curve(K,D,[0,-140]);dline(direct,cl(k/.6),'rgba(243,239,230,.5)',4,[10,10]);
+  if(k>1.0){const m=direct[12];X.save();X.globalAlpha=cl((k-1)/.15);glow(()=>{X.beginPath();X.moveTo(m[0]-40,m[1]-40);X.lineTo(m[0]+40,m[1]+40);X.moveTo(m[0]+40,m[1]-40);X.lineTo(m[0]-40,m[1]+40);X.stroke()},'#ff5a4a',10);X.restore()}
+  const longW=[...curve(K,[330,1500],[-120,0],10),...curve([330,1500],CO,[0,90],8).slice(1),...curve(CO,D,[220,0],12).slice(1)];
+  const kk=cl((k-1.4)/2.0);dline(longW,kk,GOLD2,6,[18,12]);if(kk>0&&kk<1){const [q,an]=along(longW,kk);planeIcon(q[0],q[1],an,1.2,GOLD2)}
+  pin(...K,'KARACHI',CRE,-220);pin(...D,'DACCA',CRE,-170);if(k>1.6)pin(...CO,'COLOMBO',GOLD2);
+  if(k>2.6){X.save();X.globalAlpha=cl((k-2.6)/.2);bigbox('THE LONG WAY ROUND',60,1640-120,GOLD2,60);X.restore()}X.restore();
+ },
+ retired(u){stars(u,.5);
+  const k=u-.2;X.save();shake(u,3.6,10);label('AIRCRAFT STATUS · "GANGA"',60,330,GLT,30);
+  plane(540,1000,190,.6+k*.25,.3,u*.3,1,'rgba(159,182,201,.9)');
+  flap('WITHDRAWN',90,470,62,k,.0,.04,'#9fb6c9');
+  if(k>.9)flap('BACK IN SERVICE',90,600,62,k,.9,.03,GOLD2);
+  if(k>1.5)stamp('DAYS BEFORE',540,1420,-.05,1.5,k,104,RED);X.restore();
+ },
+ end(u){
+  if(u>=ENDK){const k=(u-ENDK)/1.5;heroPhoto(1+k*.3);heroText();
+   if(u<ENDK+.15){X.fillStyle=`rgba(255,255,255,${.8*(1-(u-ENDK)/.15)})`;X.fillRect(0,0,1080,1920)}
+   bracket(540,1030,600,.85,RED,520);
+   X.fillStyle='rgba(3,5,8,.82)';X.fillRect(150,1540,780,70);txt('Follow @currentcove_ for File #58',540,1588,'38px CP',CRE,'center');X.fillStyle='rgba(3,5,8,.9)';X.fillRect(30,1630,1020,180);
+   X.font='500 19px JB';X.fillStyle='rgba(240,232,220,.92)';X.textAlign='center';CRED.forEach((s,i)=>X.fillText(s,540,1662+i*28));return}
+  stars(u);label('THE VERDICTS',60,330,GLT,30);
+  card(540,820,880,560,-.02,enter(0,u),(w,h)=>{txt('PAKISTAN INQUIRY COMMISSION',46,80,'34px TY',INK);txt('1971 · summary of reported findings',46,118,'24px CP','#6f6253');X.fillStyle='#b9ad95';X.fillRect(46,136,w-92,3);
+   typed('FINDING: "AN INDIAN',46,230,'38px CP',cl((u-.3)/.4),'#7a1010');typed('         CONSPIRACY"',46,290,'38px CP',cl((u-.7)/.3),'#7a1010');typed('INDIA\'S REPLY: —',46,400,'38px CP',cl((u-1.6)/.3));hl(40,186,600,120,(u-1.1)/.3)});
+  if(u>1.6){X.save();X.globalAlpha=cl((u-1.6)/.2);bigbox('INDIA NEVER ANSWERED',60,1330,CY,64);X.restore()}
+  if(u>3.0)stamp('HIJACK OR PLAN?',540,1470,-.05,3.0,u,88,RED);
+ }};
+let CRED=[];
+window.frame=t=>{X.setTransform(1,0,0,1,0,0);X.filter='none';
+ const sc=SC.find(s=>t>=s[1]&&t<s[2])||SC[SC.length-1];const id=sc[0],u=t-sc[1];
+ const whipIn=id==='hook'?1:ease(u/.22);const dx=(1-whipIn)*700;
+ X.save();X.translate(540+dx,960);const z=1.03+.02*Math.sin(t*.25)+.03*cl(u/6);X.scale(z,z);X.translate(-540,-960);
+ X.drawImage(bg,-200,-200-t*6);vign(.6);
+ (S[id]||(()=>{}))(u);
+ X.restore();
+ if(dx>2){X.save();X.globalAlpha=Math.min(.5,dx/900);X.filter='blur(14px)';X.drawImage(C,-60,0);X.restore()}
+ X.save();X.fillStyle='rgba(3,5,8,.8)';X.fillRect(0,40,1080,74);txt('CURRENT COVE FILES · #57',60,90,'30px AN',GOLD2);txt('THE GANGA HIJACK',1020,90,'30px AN','#ff5a4a','right');X.restore();
+ if(!(id==='hook'&&u<1.42)&&!(id==='end'&&u>ENDK))caption(sc,t);
+ txt('@currentcove_',540,1868,'30px CP','rgba(246,241,230,.75)','center');
+};
+fetch('media/credits.json').then(r=>r.json()).then(c=>{const f=k=>c[k]?`${c[k].artist||'unknown'} (${c[k].license})`:'';CRED=['Photos: Wikimedia Commons · F27 prototype – '+f('hero'),'Srinagar – '+f('srinagar')+' · Lahore 2008 – '+f('lahore'),'Document cards are summaries, not originals','Sources: Wikipedia, Swarajya (2018), Dawn · AI narration']}).catch(()=>0);
+Promise.all([...['58px SER','84px SERI','30px CP','40px AN','40px TY','500 24px JB'].map(f=>document.fonts.load(f)),...Object.values(IMG).map(i=>i.decode().catch(()=>0))]).then(()=>{window.go=true});
+</script></body></html>
