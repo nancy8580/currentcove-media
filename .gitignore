@@ -26,3 +26,4 @@ tools/*/mix.mp4
 tools/*/p[0-9].mp4
 tools/*/l.txt
 tools/*/r[0-9].log
+tools/*/out.mp4
