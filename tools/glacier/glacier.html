@@ -1,0 +1,216 @@
+<!doctype html><html><head><meta charset=utf-8><style>
+@font-face{font-family:SER;src:url('file:///root/fonts/DMSerifDisplay-Regular.ttf')}
+@font-face{font-family:SERI;src:url('file:///root/fonts/DMSerifDisplay-Italic.ttf')}
+@font-face{font-family:AN;src:url('file:///root/fonts/Anton-Regular.ttf')}
+@font-face{font-family:TY;src:url('file:///root/fonts/SpecialElite-Regular.ttf')}
+@font-face{font-family:CP;src:url('file:///root/fonts/CourierPrime-Regular.ttf')}
+@font-face{font-family:JB;src:url('file:///root/fonts/jetbrains-mono-latin-500-normal.woff2');font-weight:500}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#04080f}canvas{position:absolute;inset:0}
+</style>
+</head><body><canvas id=c width=1080 height=1920></canvas><script type=module>
+// Current Cove Files #66 — Mont Blanc jewels — glacier noir.
+const C=document.getElementById('c'),X=C.getContext('2d');
+const RED='#e8372c',GOLD='#e9b44c',GL='#f6d79a',INK='#1d1a16',PAPER='#ece3cf',SNOW='#f6f1e6',NAVY='#0a0d14',LINE='#eef6ff',TEAL='#5fe0c0';
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)},eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+ back=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+let rs=38;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const IMG={};["hero","plane","mairie","bossons"].forEach(n=>{const i=new Image();i.src='media/'+n+'.jpg';IMG[n]=i});
+const has=k=>IMG[k]&&IMG[k].naturalWidth>0;
+const ICE='#9fd0ff',SNW='#f2f7ff',AMB='#ffb000';
+// background: trading-screen grid
+const bg=document.createElement('canvas');bg.width=1480;bg.height=2320;{const g=bg.getContext('2d');const gr=g.createRadialGradient(740,1000,100,740,1100,1500);gr.addColorStop(0,'#0b2a22');gr.addColorStop(.6,'#061611');gr.addColorStop(1,'#020605');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ for(let i=0;i<26;i++){g.strokeStyle=`rgba(120,255,190,${.02+rnd()*.025})`;g.lineWidth=1.5;g.beginPath();const y0=rnd()*2320;for(let x=0;x<=1480;x+=40){const y=y0+Math.sin(x*.004+i)*60+Math.sin(x*.011+i*2)*20;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ for(let i=0;i<1400;i++){g.fillStyle=`rgba(150,255,200,${rnd()*.04})`;g.fillRect(rnd()*1480,rnd()*2320,2+rnd()*8,1)}}
+const tex=document.createElement('canvas');tex.width=540;tex.height=960;{const g=tex.getContext('2d');const im=g.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=rnd()*28;im.data[i]=im.data[i+1]=im.data[i+2]=v>24?0:128;im.data[i+3]=v>24?16:5}g.putImageData(im,0,0)}
+const DUST=[...Array(40)].map(()=>[rnd()*1080,rnd()*1920,1+rnd()*2,8+rnd()*20,rnd()*6]);
+// ---------- primitives
+function shadowed(fn,blur=30,oy=14,a=.45){X.save();X.shadowColor=`rgba(0,0,0,${a})`;X.shadowBlur=blur;X.shadowOffsetY=oy;fn();X.restore()}
+function enter(t0,t,dur=.4){const k=(t-t0)/dur;return{a:cl(k*3),s:lerp(1.18,1,back(k)),y:lerp(-60,0,ease(k)),k}}
+function pinhead(x,y,col=RED){X.save();X.fillStyle='rgba(0,0,0,.4)';X.beginPath();X.arc(x+4,y+6,13,0,7);X.fill();const g=X.createRadialGradient(x-4,y-4,1,x,y,13);g.addColorStop(0,'#ff9a8a');g.addColorStop(1,col);X.fillStyle=g;X.beginPath();X.arc(x,y,12,0,7);X.fill();X.restore()}
+function card(cx,cy,w,h,rot,en,draw,fill=PAPER){if(en.a<=0)return;X.save();X.globalAlpha=en.a;X.translate(cx,cy+en.y);X.rotate(rot);X.scale(en.s,en.s);
+ shadowed(()=>{X.fillStyle=fill;X.fillRect(-w/2,-h/2,w,h)},40,18,.6);X.drawImage(tex,0,0,540,960,-w/2,-h/2,w,h);pinhead(0,-h/2+18);X.translate(-w/2,-h/2);draw&&draw(w,h);X.restore()}
+function stamp(s,cx,cy,rot,t0,t,size=86,col=RED){const k=(t-t0)/.14;if(k<0)return;const sc=lerp(2.4,1,ease(k));X.save();X.globalAlpha=cl(k)*.94;X.translate(cx,cy);X.rotate(rot);X.scale(sc,sc);
+ X.font=`${size}px AN`;const w=X.measureText(s).width+size*.6,h=size*1.25;X.strokeStyle=col;X.lineWidth=size*.08;X.strokeRect(-w/2,-h/2,w,h);X.strokeRect(-w/2+size*.1,-h/2+size*.1,w-size*.2,h-size*.2);
+ X.fillStyle=col;X.textAlign='center';X.textBaseline='middle';X.fillText(s,0,size*.04);
+ X.globalCompositeOperation='destination-out';for(let i=0;i<70;i++){const r=((i*9301+49297)%233280)/233280,q=((i*4447+1931)%9973)/9973;X.globalAlpha=.5;X.fillRect(-w/2+r*w,-h/2+q*h,3+r*6,2+q*4)}X.restore()}
+function txt(s,x,y,font,col=INK,align='left'){X.font=font;X.fillStyle=col;X.textAlign=align;X.textBaseline='alphabetic';X.fillText(s,x,y)}
+function typed(s,x,y,font,k,col=INK,align='left'){const n=Math.floor(cl(k)*s.length);if(n>0)txt(s.slice(0,n)+(k<1&&k>0?'▌':''),x,y,font,col,align)}
+function hl(x,y,w,h,k,c='rgba(255,200,60,.55)'){if(k<=0)return;X.fillStyle=c;X.fillRect(x,y,w*cl(k),h)}
+function shake(t,t0,amp=14){const k=t-t0;if(k<0||k>.35)return;const a=amp*(1-k/.35);X.translate(Math.sin(k*90)*a,Math.cos(k*70)*a)}
+function cover(key,x,y,w,h,fx=.5,fy=.5,z=1,filt='contrast(1.08) saturate(.95)'){const im=IMG[key];if(!has(key))return;const iw=im.naturalWidth,ih=im.naturalHeight;const sr=Math.max(w/iw,h/ih)*z;const sw=w/sr,sh=h/sr;X.save();X.filter=filt;X.drawImage(im,(iw-sw)*fx,(ih-sh)*fy,sw,sh,x,y,w,h);X.restore()}
+function photo(key,x,y,w,h,rot,t,t0,t1,lab,sub,fx=.5,fy=.5,z0=1){if(t<t0||t>t1+.4)return;const kin=back((t-t0)/.4),kout=eio((t-t1)/.4);X.save();X.translate(x-kout*1300,lerp(y+1100,y,kin));X.rotate(rot-kout*.35);
+ shadowed(()=>{X.fillStyle='#f6f2e8';X.fillRect(-w/2-16,-h/2-16,w+32,h+96)},46,18,.6);
+ cover(key,-w/2,-h/2,w,h,fx,fy,z0*(1+.06*cl((t-t0)/(t1-t0))));pinhead(0,-h/2-2);
+ X.font='500 23px JB';X.fillStyle='#2a1f16';X.textAlign='left';X.fillText(lab,-w/2,h/2+44);X.font='500 18px JB';X.fillStyle='#6f6253';X.fillText(sub,-w/2,h/2+70);X.fillStyle='rgba(10,8,6,.82)';X.fillRect(-w/2+10,-h/2+10,190,38);X.textAlign='left';X.font='500 22px JB';X.fillStyle='#ff6a5a';X.fillText('● REAL PHOTO',-w/2+20,-h/2+37);X.restore()}
+function bracket(x,y,s,a,col=RED,sy=s){X.save();X.globalAlpha=a;X.strokeStyle=col;X.lineWidth=7;const q=Math.min(s,sy)*.26;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j])=>{X.beginPath();X.moveTo(x+i*s/2,y+j*sy/2-j*q);X.lineTo(x+i*s/2,y+j*sy/2);X.lineTo(x+i*s/2-i*q,y+j*sy/2);X.stroke()});X.restore()}
+function label(s,x,y,col=GOLD,size=26){X.save();X.font=`500 ${size}px JB`;const w=X.measureText(s).width+28;X.fillStyle='rgba(14,12,10,.9)';X.fillRect(x,y-size-6,w,size+18);X.fillStyle=col;X.fillRect(x,y-size-6,5,size+18);X.textAlign='left';X.fillText(s,x+16,y);X.restore()}
+function bigbox(s,x,y,col,size=72,w=null){X.save();X.font=`${size}px AN`;const ww=w||X.measureText(s).width+60;X.fillStyle='rgba(14,12,10,.92)';X.fillRect(x,y-size-14,ww,size+44);X.fillStyle=col;X.textAlign='left';X.fillText(s,x+30,y+6);X.restore()}
+function dust(t,a=1){X.save();X.fillStyle=`rgba(255,235,200,${.3*a})`;for(const [x,y,r,sp,ph] of DUST){const yy=((y-t*sp)%1920+1920)%1920;X.beginPath();X.arc(x+Math.sin(t+ph)*10,yy,r,0,7);X.fill()}X.restore()}
+function string(pts,k,col=RED){if(k<=0)return;X.save();X.strokeStyle=col;X.lineWidth=4;X.shadowColor='rgba(0,0,0,.5)';X.shadowBlur=6;X.shadowOffsetY=4;X.beginPath();const n=pts.length-1;const m=k*n;
+ for(let i=0;i<=Math.floor(m)&&i<=n;i++){const p=pts[i];i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])}
+ if(m<n){const i=Math.floor(m),f=m-i;X.lineTo(lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f))}X.stroke();X.restore()}
+function vign(a=.6){X.save();const vg=X.createRadialGradient(540,960,350,540,960,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${a})`);X.fillStyle=vg;X.fillRect(0,0,1080,1920);X.restore()}
+function P3(p,cx,cy,s,ry,rx){let [x,y,z]=p;let x1=x*Math.cos(ry)+z*Math.sin(ry),z1=-x*Math.sin(ry)+z*Math.cos(ry);let y1=y*Math.cos(rx)-z1*Math.sin(rx),z2=y*Math.sin(rx)+z1*Math.cos(rx);const q=4/(4+z2);return[cx+x1*s*q,cy+y1*s*q,z2]}
+// ---------- captions
+function caption(sc,t){const [id,s0,s1,v0,vd,text]=sc;const words=text.split(' ');const tot=text.replace(/\*/g,'').length;let acc=0;const shown=[];
+ for(const w of words){const st=v0+vd*acc/tot;acc+=w.replace(/\*/g,'').length+1;if(t>=st-.05)shown.push(w)}
+ if(!shown.length)return;X.save();X.font='60px SER';X.textBaseline='alphabetic';const maxW=900;const L=[[]];let lw=0;
+ const start=Math.floor((shown.length-1)/6)*6;const chunk=shown.slice(start);
+ for(const w of chunk){const ww=X.measureText(w.replace(/\*/g,'')+' ').width;if(lw+ww>maxW&&L[L.length-1].length){L.push([]);lw=0}L[L.length-1].push(w);lw+=ww}
+ const y0=1640-(L.length-1)*36;X.fillStyle='rgba(12,10,8,.7)';X.fillRect(70,y0-64,940,L.length*76+30);
+ L.forEach((ln,i)=>{const full=ln.map(w=>w.replace(/\*/g,'')).join(' ');let x=540-X.measureText(full).width/2;
+  ln.forEach(w=>{const red=w.includes('*');const s=w.replace(/\*/g,'');X.fillStyle=red?'#ff5a4a':'#fbf6ec';X.textAlign='left';X.fillText(s,x,y0+i*76);x+=X.measureText(s+' ').width})});X.restore()}
+// ---------- line-art props
+function glow(fn,col=LINE,w=4,a=1){X.save();X.globalAlpha*=a;X.strokeStyle=col;X.lineWidth=w;X.lineCap='round';X.lineJoin='round';X.shadowColor=col;X.shadowBlur=14;fn();X.restore()}
+function figure(x,y,s,u,col=PH,a=1,walk=0,slump=0){X.save();X.translate(x,y);X.scale(s/100,s/100);X.rotate(-slump*1.2);glow(()=>{X.beginPath();X.arc(0,-150,18,0,7);X.stroke();X.beginPath();X.moveTo(0,-132);X.lineTo(0,-60);
+  const sw=walk?Math.sin(u*10)*26:0;X.lineTo(-18+sw,0);X.moveTo(0,-60);X.lineTo(18-sw,0);X.moveTo(0,-115);X.lineTo(-30-sw*.6,-70);X.moveTo(0,-115);X.lineTo(30+sw*.6,-70);X.stroke()},col,5,a);X.restore()}
+const GRN='#e9b44c',RD2='#ff4a3d',PH='#fbe9cf';
+function arcPt(p0,p1,p2,k){const a=(1-k)*(1-k),b=2*(1-k)*k,c=k*k;return[a*p0[0]+b*p1[0]+c*p2[0],a*p0[1]+b*p1[1]+c*p2[1]]}
+function flight(p0,p1,p2,k,col=FIRE,w=6){if(k<=0)return;const kk=cl(k);X.save();X.globalCompositeOperation='lighter';X.lineCap='round';
+ for(let i=0;i<40;i++){const a0=Math.max(0,kk-(i+1)*.012),a1=Math.max(0,kk-i*.012);const p=arcPt(p0,p1,p2,a0),q=arcPt(p0,p1,p2,a1);X.strokeStyle=col;X.globalAlpha=(1-i/40)*.9;X.lineWidth=w*(1-i/40)+1;X.beginPath();X.moveTo(p[0],p[1]);X.lineTo(q[0],q[1]);X.stroke()}
+ if(k<1){const h=arcPt(p0,p1,p2,kk);const g=X.createRadialGradient(h[0],h[1],0,h[0],h[1],40);g.addColorStop(0,'rgba(255,240,200,1)');g.addColorStop(1,'rgba(255,140,40,0)');X.globalAlpha=1;X.fillStyle=g;X.beginPath();X.arc(h[0],h[1],40,0,7);X.fill()}X.restore()}
+function counter(lab,v,x,y,col=CRE,size=120){txt(lab,x,y-size-10,'34px JB',FIRE,'center');txt(v,x,y,`${size}px AN`,col,'center')}
+// ---------- glacier noir style (File #66 — Mont Blanc jewels)
+const FIRE='#9fe3ff',CRE='#eaf4ff',RD='#ff4a3d',G1='#7fd6ff',ICY='#bfe8ff',EM='#2fe08a',RU='#ff3b5c',SA='#3d7bff',STEEL='#c8d2dc';
+{const g=bg.getContext('2d');const gr=g.createRadialGradient(740,600,80,740,1000,1700);gr.addColorStop(0,'#16324a');gr.addColorStop(.5,'#0a1626');gr.addColorStop(1,'#03070d');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ for(let i=0;i<500;i++){const a=rnd();g.fillStyle=`rgba(220,240,255,${a*.35})`;g.fillRect(rnd()*1480,rnd()*1200,a>.97?2:1,a>.97?2:1)}
+ for(let i=0;i<14;i++){const x=rnd()*1480,y=1300+rnd()*1000,r=220+rnd()*380;const s=g.createRadialGradient(x,y,0,x,y,r);s.addColorStop(0,'rgba(150,200,240,.06)');s.addColorStop(1,'rgba(150,200,240,0)');g.fillStyle=s;g.fillRect(x-r,y-r,2*r,2*r)}}
+const SNOWF=[...Array(90)].map(()=>[rnd()*1080,rnd()*1920,1+rnd()*2.8,40+rnd()*90,rnd()*6]);
+function snow(t,a=1){X.save();X.fillStyle='#ffffff';for(const [x,y,r,sp,ph] of SNOWF){const yy=((y+t*sp)%1920+1920)%1920;X.globalAlpha=a*(.35+.3*Math.sin(t*2+ph));X.beginPath();X.arc(x+Math.sin(t*.9+ph)*30,yy,r,0,7);X.fill()}X.restore()}
+// wireframe mountain (Mont Blanc massif profile) as a 3D ridge mesh
+const MT=[[-3,0],[-2.3,.7],[-1.7,.55],[-1.1,1.25],[-.5,1.05],[0,1.7],[.6,1.35],[1.2,1.5],[1.8,.8],[2.4,.95],[3,0]];
+function mtnH(x){for(let i=0;i<MT.length-1;i++){const [a,ha]=MT[i],[b,hb]=MT[i+1];if(x>=a&&x<=b)return lerp(ha,hb,(x-a)/(b-a))}return 0}
+function mountain(cx,cy,s,ry,a=1,col=ICY){if(a<=0)return;X.save();X.globalAlpha*=a;const P=p=>P3(p,cx,cy,s,ry,.18);
+ glow(()=>{X.beginPath();for(let zi=-4;zi<=4;zi++){const z=zi*.25,f=1-Math.abs(zi)/5;for(let i=0;i<=60;i++){const x=-3+i*.1;const p=P([x,-mtnH(x)*f,z]);i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])}}
+  for(let i=0;i<=30;i++){const x=-3+i*.2;for(let zi=-4;zi<=4;zi++){const z=zi*.25,f=1-Math.abs(zi)/5;const p=P([x,-mtnH(x)*f,z]);zi>-4?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])}}X.stroke()},col,1.6,.7);
+ glow(()=>{X.beginPath();for(let i=0;i<=60;i++){const x=-3+i*.1;const p=P([x,-mtnH(x),0]);i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])}X.stroke()},'#ffffff',3.2,1);
+ X.restore();return P}
+function gem(x,y,r,col,rot=0,a=1){if(a<=0)return;X.save();X.globalAlpha*=a;X.translate(x,y);X.rotate(rot);const pts=[[0,-r],[r*.8,-r*.35],[r*.55,r*.8],[-r*.55,r*.8],[-r*.8,-r*.35]];
+ X.shadowColor=col;X.shadowBlur=26;X.fillStyle=col;X.beginPath();pts.forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.closePath();X.fill();X.shadowBlur=0;
+ X.strokeStyle='rgba(255,255,255,.75)';X.lineWidth=2;X.beginPath();pts.forEach(p=>{X.moveTo(0,-r*.1);X.lineTo(...p)});X.stroke();
+ X.fillStyle='rgba(255,255,255,.55)';X.beginPath();X.moveTo(0,-r);X.lineTo(r*.3,-r*.35);X.lineTo(-r*.25,-r*.3);X.fill();X.restore()}
+function sparkle(x,y,k,s=40){if(k<=0||k>1)return;X.save();X.globalCompositeOperation='lighter';X.strokeStyle='#ffffff';X.globalAlpha=Math.sin(k*Math.PI);X.lineWidth=3;const r=s*Math.sin(k*Math.PI);X.beginPath();X.moveTo(x-r,y);X.lineTo(x+r,y);X.moveTo(x,y-r);X.lineTo(x,y+r);X.stroke();X.restore()}
+const GEMS=[...Array(26)].map((_,i)=>[(rnd()-.5)*520,(rnd()-.5)*160,18+rnd()*22,[EM,RU,SA][i%3],rnd()*3]);
+// metal box (3D wireframe) with lid opening
+function box(cx,cy,s,ry,open,a=1){if(a<=0)return;X.save();X.globalAlpha*=a;const P=p=>P3(p,cx,cy,s,ry,.42);const W=1.4,H=.55,D=.9;
+ const v=[[-W,0,-D],[W,0,-D],[W,0,D],[-W,0,D],[-W,-H,-D],[W,-H,-D],[W,-H,D],[-W,-H,D]].map(P);
+ X.fillStyle='rgba(40,55,70,.85)';X.beginPath();[4,5,6,7].forEach((i,j)=>j?X.lineTo(v[i][0],v[i][1]):X.moveTo(v[i][0],v[i][1]));X.fill();
+ glow(()=>{X.beginPath();[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([i,j])=>{X.moveTo(v[i][0],v[i][1]);X.lineTo(v[j][0],v[j][1])});X.stroke()},STEEL,3,1);
+ // lid hinged at back edge (z=-D, y=-H)
+ const an=-open*1.9;const L=[[-W,0,0],[W,0,0],[W,0,2*D],[-W,0,2*D]].map(([x,y,z])=>{const yy=y*Math.cos(an)-z*Math.sin(an),zz=y*Math.sin(an)+z*Math.cos(an);return P([x,-H+yy-.02,-D+zz])});
+ X.fillStyle='rgba(70,85,100,.9)';X.beginPath();L.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.fill();glow(()=>{X.beginPath();L.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.stroke()},STEEL,3,1);
+ X.restore()}
+function planeIcon(x,y,rot,s=1,col='#ffffff'){X.save();X.translate(x,y);X.rotate(rot);X.scale(s,s);X.fillStyle=col;X.shadowColor=col;X.shadowBlur=18;X.beginPath();
+ X.moveTo(46,0);X.lineTo(30,-6);X.lineTo(4,-6);X.lineTo(-14,-40);X.lineTo(-24,-40);X.lineTo(-10,-6);X.lineTo(-34,-6);X.lineTo(-44,-18);X.lineTo(-50,-18);X.lineTo(-44,0);X.lineTo(-50,18);X.lineTo(-44,18);X.lineTo(-34,6);X.lineTo(-10,6);X.lineTo(-24,40);X.lineTo(-14,40);X.lineTo(4,6);X.lineTo(30,6);X.closePath();X.fill();X.restore()}
+const W2=(lon,lat)=>[540+(lon-40)*12,1100-(lat-18)*14];
+function mapDots(a=1){X.save();X.globalAlpha*=a;X.fillStyle='rgba(190,230,255,.16)';for(let lo=-4;lo<=84;lo+=3)for(let la=8;la<=58;la+=3){const [x,y]=W2(lo,la);X.fillRect(x,y,3,3)}X.restore()}
+function heroPhoto(k){cover('hero',0,0,1080,1920,.5,.5,1.0,'blur(22px) brightness(.3) saturate(.6)');const z=lerp(1.0,1.1,cl(k));cover('hero',0,440,1080,1180,.5,.4,z,'contrast(1.12) brightness(.95) saturate(1.05)');X.strokeStyle='rgba(255,255,255,.25)';X.lineWidth=2;X.strokeRect(0,440,1080,1180)}
+function heroText(){const tg=X.createLinearGradient(0,0,0,600);tg.addColorStop(0,'rgba(2,6,12,.97)');tg.addColorStop(1,'rgba(2,6,12,0)');X.fillStyle=tg;X.fillRect(0,0,1080,600);
+ X.save();X.shadowColor='#000';X.shadowBlur=24;txt("AIR INDIA'S LOST JEWELS",540,262,'92px AN',CRE,'center');txt('FOUND IN THE ICE',540,374,'112px AN',RD,'center');txt('MONT BLANC GLACIER · FRANCE · 2013',540,448,'42px AN',G1,'center');X.restore();
+ X.fillStyle='rgba(2,6,12,.86)';X.fillRect(60,1632,960,46);X.font='500 24px JB';X.fillStyle='#ff6a5a';X.textAlign='left';X.fillText('● REAL PHOTO',80,1664);X.fillStyle=G1;X.fillText('Glacier des Bossons, Mont Blanc (2025)',290,1664)}
+function docHead(w,a,b){txt(a,46,80,'36px TY',INK);txt(b,46,118,'23px CP','#6f6253');X.fillStyle='#b9ad95';X.fillRect(46,136,w-92,3)}
+function scales(cx,cy,tilt,a=1){X.save();X.globalAlpha*=a;glow(()=>{X.beginPath();X.moveTo(cx,cy+420);X.lineTo(cx,cy-20);X.moveTo(cx-120,cy+420);X.lineTo(cx+120,cy+420);
+ const dx=Math.cos(tilt)*330,dy=Math.sin(tilt)*330;X.moveTo(cx-dx,cy-dy);X.lineTo(cx+dx,cy+dy);
+ for(const sg of [-1,1]){const px=cx+sg*dx,py=cy+sg*dy;X.moveTo(px,py);X.lineTo(px-110,py+190);X.moveTo(px,py);X.lineTo(px+110,py+190);X.moveTo(px-130,py+190);X.quadraticCurveTo(px,py+260,px+130,py+190)}X.stroke()},ICY,3.4,1);
+ X.restore();return[[cx-Math.cos(tilt)*330,cy-Math.sin(tilt)*330+200],[cx+Math.cos(tilt)*330,cy+Math.sin(tilt)*330+200]]}
+// glacier tongue cross-section: ice flowing downhill carrying debris
+function glacierFlow(u,a=1){X.save();X.globalAlpha*=a;const top=[[60,600],[1020,1250]];
+ X.fillStyle='rgba(160,215,255,.12)';X.beginPath();X.moveTo(60,600);X.lineTo(1020,1250);X.lineTo(1020,1420);X.lineTo(60,820);X.closePath();X.fill();
+ glow(()=>{X.beginPath();X.moveTo(60,600);X.lineTo(1020,1250);X.moveTo(60,820);X.lineTo(1020,1420);for(let i=0;i<14;i++){const k=((i/14)+u*.05)%1;const x=lerp(60,1020,k);const y0=lerp(600,1250,k),y1=lerp(820,1420,k);X.moveTo(x,y0+6);X.quadraticCurveTo(x+30,(y0+y1)/2,x,y1-6)}X.stroke()},ICY,2.4,.8);
+ X.restore()}
+let SC=[],TOTAL=36,SFX=[];let ENDK=3.4;
+window.setT=(s,T)=>{SC=s;TOTAL=T;SFX=[];const e=SC[SC.length-1];ENDK=e[3]-e[1]+e[4]+.05;
+ for(const sc of SC){const [id,s0,s1]=sc;const add=(dt,k)=>SFX.push([+(s0+dt).toFixed(3),k]);
+  if(id!=='hook')add(0,'whoosh');
+  ({hook:()=>{add(.02,'rise');add(1.3,'whoosh');add(1.35,'thud');add(2.2,'pop');add(3.2,'swing');add(3.6,'stamp')},
+    gems:()=>{add(.4,'scrape');for(let i=0;i<8;i++)add(1.0+i*.12,'pop');for(let i=0;i<10;i++)add(2.4+i*.1,'tick');add(3.6,'stamp')},
+    crash:()=>{add(.3,'jet');add(2.2,'boom');add(2.9,'stamp');add(3.6,'whoosh');add(3.7,'paper')},
+    ice:()=>{add(.2,'scrape');for(let i=0;i<10;i++)add(.6+i*.15,'tick');add(2.3,'whoosh');add(2.4,'paper')},
+    police:()=>{add(.2,'paper');add(.5,'type');add(1.6,'type');add(2.9,'stamp')},
+    split:()=>{add(.4,'swing');for(let i=0;i<6;i++)add(.8+i*.15,'pop');add(2.0,'gavel');add(3.0,'whoosh');add(3.1,'paper')},
+    loop:()=>{add(.3,'scrape');add(1.6,'stamp');add(ENDK,'whoosh');add(ENDK+.05,'glitch');add(ENDK+.15,'thud')}}[id]||(()=>{}))();
+ }};
+window.getSFX=()=>SFX;
+const S={
+ hook(u){
+  if(u<1.42){const k=u/1.3;heroPhoto(k);heroText();
+   bracket(540,1030,lerp(980,560,ease(k*1.5)),cl(u/.12)*(.75+.25*Math.sin(u*22)),RED,lerp(1100,860,ease(k*1.5)));
+   if(u>1.3){X.fillStyle=`rgba(255,255,255,${.85*(1-(u-1.3)/.12)})`;X.fillRect(0,0,1080,1920)}return}
+  const k=u-1.42;X.save();shake(u,3.6,14);snow(u);label('GLACIER DES BOSSONS · SEPT 2013',60,330,G1,30);
+  const P=mountain(540,1050,230,-.35+k*.06,1);
+  // climber walking towards glint
+  const cx=lerp(180,470,ease(cl(k/1.6)));figure(cx,1300,90,u,CRE,1,k<1.6?1:0);
+  // box half-buried in ice
+  box(680,1290,60,-.5,0,cl((k-.4)/.3));sparkle(700,1250,(k-.6)%1.1/1.1,50);sparkle(640,1270,((k-.9)%1.3)/1.3,34);
+  if(k>.8){X.save();X.globalAlpha=cl((k-.8)/.3);label('METAL BOX · IN THE ICE',560,1440,ICY,28);X.restore()}
+  if(k>2.2)stamp('FOUND · 2013',540,560,-.06,2.2,k,86,RED);X.restore();
+ },
+ gems(u){X.save();shake(u,3.6,12);snow(u,.5);label('INSIDE THE BOX',60,330,G1,30);
+  const op=ease(cl((u-.3)/.7));box(540,980,110,-.4+u*.05,op,1);
+  GEMS.forEach(([gx,gy,r,c,ro],i)=>{const t0=.9+i*.04;const k=cl((u-t0)/.5);if(k<=0)return;const x=540+gx*back(k),y=820-120*Math.sin(k*Math.PI*.5)+gy*.6*k;gem(x,lerp(950,y,ease(k)),r,c,ro+u*.6,1)});
+  if(u>1.8){[[RU,'RUBIES'],[EM,'EMERALDS'],[SA,'SAPPHIRES']].forEach(([c,n],i)=>{X.save();X.globalAlpha=cl((u-1.8-i*.2)/.2);gem(230+i*310,1150,26,c,0,1);txt(n,230+i*310,1220,'34px AN',c,'center');X.restore()})}
+  X.fillStyle='rgba(2,6,12,.88)';X.fillRect(80,1280,920,190);const v=Math.round(lerp(0,332000,ease(cl((u-2.4)/1.2))));txt('ESTIMATED VALUE · 2013',540,1325,'28px JB',FIRE,'center');txt('$'+v.toLocaleString('en-US'),540,1440,'110px AN',CRE,'center');
+  if(u>3.6)stamp('UP TO $332,000',540,470,-.05,3.6,u,80,RED);X.restore();
+ },
+ crash(u){
+  if(u<3.6){X.save();shake(u,2.2,18);snow(u,.4);label('AIR INDIA · 24 JANUARY 1966',60,330,G1,30);mapDots(1);
+   const B=W2(72.9,19.1),G=W2(6.1,46.2);txt('MUMBAI',B[0],B[1]+52,'32px JB',G1,'center');X.fillStyle=G1;X.beginPath();X.arc(B[0],B[1],12,0,7);X.fill();
+   txt('MONT BLANC',G[0]+30,G[1]-36,'32px JB',RD,'left');
+   const k=ease(cl((u-.2)/2.0));const mid=[(B[0]+G[0])/2,B[1]-420];const p=arcPt(B,mid,G,k),q=arcPt(B,mid,G,Math.min(1,k+.01));
+   const pts=[];for(let i=0;i<=30;i++)pts.push(arcPt(B,mid,G,i/30*k));if(k>0){X.save();X.setLineDash([16,12]);X.strokeStyle=FIRE;X.lineWidth=5;X.shadowColor=FIRE;X.shadowBlur=10;X.beginPath();pts.forEach((pp,i)=>i?X.lineTo(...pp):X.moveTo(...pp));X.stroke();X.restore()}
+   if(u<2.2)planeIcon(p[0],p[1],Math.atan2(q[1]-p[1],q[0]-p[0]),1.1);
+   if(u>2.2){const kk=(u-2.2);X.save();X.globalCompositeOperation='lighter';const r=Math.max(.01,lerp(10,140,ease(kk/.5)));const g=X.createRadialGradient(G[0],G[1],0,G[0],G[1],r);g.addColorStop(0,`rgba(255,255,255,${cl(1-kk/1.2)})`);g.addColorStop(1,'rgba(255,90,60,0)');X.fillStyle=g;X.beginPath();X.arc(G[0],G[1],r,0,7);X.fill();X.restore()}
+   X.fillStyle='rgba(2,6,12,.88)';X.fillRect(80,1240,920,200);txt('BOEING 707 · "KANGCHENJUNGA"',540,1300,'34px JB',FIRE,'center');txt('117 ON BOARD',540,1410,'100px AN',CRE,'center');
+   if(u>2.9)stamp('NO SURVIVORS',540,560,-.05,2.9,u,84,RED);X.restore();return}
+  photo('plane',540,900,900,540,-.03,u-3.6,0,3.0,'The actual plane, VT-DMN "Kangchenjunga"','Heathrow, July 1965 · 6 months before',.5,.5);
+ },
+ ice(u){
+  if(u<2.3){X.save();snow(u,.6);label('THE GLACIER · A SLOW CONVEYOR',60,330,G1,30);glacierFlow(u);
+   const yr=Math.round(lerp(1966,2013,ease(cl((u-.5)/1.6))));
+   for(let i=0;i<9;i++){const k=cl(.05+i*.09+ease(cl(u/2.2))*.12);const x=lerp(60,1020,k),y=lerp(640,1290,k)+40+(i%3)*40;X.fillStyle=i%3?STEEL:'#ffd27a';X.save();X.translate(x,y);X.rotate(i);X.fillRect(-10,-5,20,10);X.restore()}
+   txt(String(yr),780,620,'170px AN',CRE,'center');txt('YEARS IN THE ICE: '+(yr-1966),780,680,'30px JB',FIRE,'center');X.restore();return}
+  photo('bossons',540,880,860,640,.03,u-2.3,0,2.4,'Glacier des Bossons (2022)','Wreckage still surfaces here',.5,.55);
+ },
+ police(u){snow(u,.4);X.save();shake(u,2.9,10);
+  card(540,930,900,960,-.012,enter(0,u),(w,h)=>{docHead(w,'FOUND PROPERTY · CHAMONIX','Gendarmerie record, Sept 2013 (summary)');
+   typed('ITEM ....... METAL BOX',46,250,'40px CP',cl((u-.3)/.4));typed('CONTENTS ... GEMSTONES',46,330,'40px CP',cl((u-.6)/.4));
+   typed('HANDED IN BY THE FINDER',46,410,'40px CP',cl((u-.9)/.4),'#1d5a2a');
+   typed('CLAIMANTS ............ 6',46,530,'40px CP',cl((u-1.5)/.4),'#7a1010');hl(40,490,820,56,(u-1.9)/.3);
+   typed('PROOF OF OWNERSHIP .. NONE',46,610,'40px CP',cl((u-2.1)/.4),'#7a1010');
+   typed('Owner never identified',46,740,'34px CP',cl((u-2.5)/.4),'#6f6253')});
+  if(u>2.9)stamp('UNCLAIMED',730,1380,-.08,2.9,u,100,RED);X.restore();
+ },
+ split(u){
+  if(u<3.0){X.save();shake(u,2.0,10);snow(u,.4);label('DECEMBER 2021 · THE DECISION',60,330,G1,30);
+   const tilt=Math.sin(u*3)*.12*cl(1-(u-.4)/1.4);const [L,R]=scales(540,720,tilt);
+   GEMS.slice(0,12).forEach(([gx,gy,r,c],i)=>{const side=i%2?R:L;const k=cl((u-.8-Math.floor(i/2)*.15)/.3);if(k<=0)return;gem(side[0]+((i>>1)%3-1)*44,lerp(side[1]-300,side[1]-10-Math.floor(i/6)*30,ease(k)),18,c,i,1)});
+   txt('THE CLIMBER',L[0],L[1]+110,'44px AN',CRE,'center');txt('CHAMONIX',R[0],R[1]+110,'44px AN',CRE,'center');txt('50%',L[0],L[1]+190,'90px AN',G1,'center');txt('50%',R[0],R[1]+190,'90px AN',G1,'center');
+   if(u>2.0)stamp('SPLIT IN TWO',540,560,-.05,2.0,u,84,RED);X.restore();return}
+  photo('mairie',540,880,700,860,-.03,u-3.0,0,2.8,'Chamonix town hall (2013)','The town took half of the gems',.5,.5);
+ },
+ loop(u){
+  if(u>=ENDK){const k=(u-ENDK)/1.5;heroPhoto(1+k*.3);heroText();
+   if(u<ENDK+.15){X.fillStyle=`rgba(255,255,255,${.8*(1-(u-ENDK)/.15)})`;X.fillRect(0,0,1080,1920)}
+   bracket(540,1030,560,.85,RED,860);
+   X.fillStyle='rgba(2,6,12,.82)';X.fillRect(150,1540,780,70);txt('Follow @currentcove_ for File #67',540,1588,'38px CP',CRE,'center');X.fillStyle='rgba(2,6,12,.9)';X.fillRect(30,1630,1020,180);
+   X.font='500 17px JB';X.fillStyle='rgba(240,232,220,.92)';X.textAlign='center';CRED.forEach((s,i)=>X.fillText(s,540,1662+i*28));return}
+  X.save();shake(u,1.6,12);snow(u,.8);label('MONT BLANC · STILL MELTING',60,330,G1,30);mountain(540,1100,240,.3-u*.08,1);
+  for(let i=0;i<5;i++){const k=((u*.4+i*.21)%1);sparkle(300+i*120,1180-i*30,k,40)}
+  if(u>1.6){X.save();X.globalAlpha=cl((u-1.6)/.25);bigbox("THE ICE ISN'T DONE",150,1430,FIRE,64);X.restore()}X.restore();
+ }};
+let CRED=[];
+window.frame=t=>{X.setTransform(1,0,0,1,0,0);X.filter='none';
+ const sc=SC.find(s=>t>=s[1]&&t<s[2])||SC[SC.length-1];const id=sc[0],u=t-sc[1];
+ const whipIn=id==='hook'?1:ease(u/.22);const dx=(1-whipIn)*700;
+ X.save();X.translate(540+dx,960);const z=1.03+.02*Math.sin(t*.25)+.03*cl(u/6);X.scale(z,z);X.translate(-540,-960);
+ X.drawImage(bg,-200,-200-t*6);vign(.6);
+ (S[id]||(()=>{}))(u);
+ X.restore();
+ if(dx>2){X.save();X.globalAlpha=Math.min(.5,dx/900);X.filter='blur(14px)';X.drawImage(C,-60,0);X.restore()}
+ X.save();X.fillStyle='rgba(2,6,12,.8)';X.fillRect(0,40,1080,74);txt('CURRENT COVE FILES · #66',60,90,'30px AN',G1);txt('THE GLACIER JEWELS',1020,90,'30px AN','#ff5a4a','right');X.restore();
+ if(!(id==='hook'&&u<1.42)&&!(id==='loop'&&u>ENDK))caption(sc,t);
+ txt('@currentcove_',540,1868,'30px CP','rgba(246,241,230,.75)','center');
+};
+fetch('media/credits.json').then(r=>r.json()).then(c=>{const f=k=>c[k]?`${c[k].artist||'unknown'} (${c[k].license})`:'';CRED=['Photos: Wikimedia Commons · Glacier des Bossons 2025 – '+f('hero'),'Air India VT-DMN 1965 – '+f('plane')+' · Bossons 2022 – '+f('bossons'),'Chamonix town hall 2013 – '+f('mairie')+' · maps, box & record are illustrations','Sources: CBS/AFP 2021, NPR 2013, UKClimbing 2021 · AI narration']}).catch(()=>0);
+Promise.all([...['58px SER','60px SERI','30px CP','40px AN','40px TY','500 24px JB'].map(f=>document.fonts.load(f)),...Object.values(IMG).map(i=>i.decode().catch(()=>0))]).then(()=>{window.go=true});
+</script></body></html>
