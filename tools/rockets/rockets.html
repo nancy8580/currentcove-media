@@ -1,0 +1,207 @@
+<!doctype html><html><head><meta charset=utf-8><style>
+@font-face{font-family:SER;src:url('file:///root/fonts/DMSerifDisplay-Regular.ttf')}
+@font-face{font-family:SERI;src:url('file:///root/fonts/DMSerifDisplay-Italic.ttf')}
+@font-face{font-family:AN;src:url('file:///root/fonts/Anton-Regular.ttf')}
+@font-face{font-family:TY;src:url('file:///root/fonts/SpecialElite-Regular.ttf')}
+@font-face{font-family:CP;src:url('file:///root/fonts/CourierPrime-Regular.ttf')}
+@font-face{font-family:JB;src:url('file:///root/fonts/jetbrains-mono-latin-500-normal.woff2');font-weight:500}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#04080f}canvas{position:absolute;inset:0}
+</style>
+</head><body><canvas id=c width=1080 height=1920></canvas><script type=module>
+// Current Cove Files #65 — Mysore rockets — gunpowder night.
+const C=document.getElementById('c'),X=C.getContext('2d');
+const RED='#e8372c',GOLD='#e9b44c',GL='#f6d79a',INK='#1d1a16',PAPER='#ece3cf',SNOW='#f6f1e6',NAVY='#0a0d14',LINE='#eef6ff',TEAL='#5fe0c0';
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)},eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+ back=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+let rs=38;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const IMG={};["hero","fort","mchenry"].forEach(n=>{const i=new Image();i.src='media/'+n+'.jpg';IMG[n]=i});
+const has=k=>IMG[k]&&IMG[k].naturalWidth>0;
+const ICE='#9fd0ff',SNW='#f2f7ff',AMB='#ffb000';
+// background: trading-screen grid
+const bg=document.createElement('canvas');bg.width=1480;bg.height=2320;{const g=bg.getContext('2d');const gr=g.createRadialGradient(740,1000,100,740,1100,1500);gr.addColorStop(0,'#0b2a22');gr.addColorStop(.6,'#061611');gr.addColorStop(1,'#020605');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ for(let i=0;i<26;i++){g.strokeStyle=`rgba(120,255,190,${.02+rnd()*.025})`;g.lineWidth=1.5;g.beginPath();const y0=rnd()*2320;for(let x=0;x<=1480;x+=40){const y=y0+Math.sin(x*.004+i)*60+Math.sin(x*.011+i*2)*20;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ for(let i=0;i<1400;i++){g.fillStyle=`rgba(150,255,200,${rnd()*.04})`;g.fillRect(rnd()*1480,rnd()*2320,2+rnd()*8,1)}}
+const tex=document.createElement('canvas');tex.width=540;tex.height=960;{const g=tex.getContext('2d');const im=g.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=rnd()*28;im.data[i]=im.data[i+1]=im.data[i+2]=v>24?0:128;im.data[i+3]=v>24?16:5}g.putImageData(im,0,0)}
+const DUST=[...Array(40)].map(()=>[rnd()*1080,rnd()*1920,1+rnd()*2,8+rnd()*20,rnd()*6]);
+// ---------- primitives
+function shadowed(fn,blur=30,oy=14,a=.45){X.save();X.shadowColor=`rgba(0,0,0,${a})`;X.shadowBlur=blur;X.shadowOffsetY=oy;fn();X.restore()}
+function enter(t0,t,dur=.4){const k=(t-t0)/dur;return{a:cl(k*3),s:lerp(1.18,1,back(k)),y:lerp(-60,0,ease(k)),k}}
+function pinhead(x,y,col=RED){X.save();X.fillStyle='rgba(0,0,0,.4)';X.beginPath();X.arc(x+4,y+6,13,0,7);X.fill();const g=X.createRadialGradient(x-4,y-4,1,x,y,13);g.addColorStop(0,'#ff9a8a');g.addColorStop(1,col);X.fillStyle=g;X.beginPath();X.arc(x,y,12,0,7);X.fill();X.restore()}
+function card(cx,cy,w,h,rot,en,draw,fill=PAPER){if(en.a<=0)return;X.save();X.globalAlpha=en.a;X.translate(cx,cy+en.y);X.rotate(rot);X.scale(en.s,en.s);
+ shadowed(()=>{X.fillStyle=fill;X.fillRect(-w/2,-h/2,w,h)},40,18,.6);X.drawImage(tex,0,0,540,960,-w/2,-h/2,w,h);pinhead(0,-h/2+18);X.translate(-w/2,-h/2);draw&&draw(w,h);X.restore()}
+function stamp(s,cx,cy,rot,t0,t,size=86,col=RED){const k=(t-t0)/.14;if(k<0)return;const sc=lerp(2.4,1,ease(k));X.save();X.globalAlpha=cl(k)*.94;X.translate(cx,cy);X.rotate(rot);X.scale(sc,sc);
+ X.font=`${size}px AN`;const w=X.measureText(s).width+size*.6,h=size*1.25;X.strokeStyle=col;X.lineWidth=size*.08;X.strokeRect(-w/2,-h/2,w,h);X.strokeRect(-w/2+size*.1,-h/2+size*.1,w-size*.2,h-size*.2);
+ X.fillStyle=col;X.textAlign='center';X.textBaseline='middle';X.fillText(s,0,size*.04);
+ X.globalCompositeOperation='destination-out';for(let i=0;i<70;i++){const r=((i*9301+49297)%233280)/233280,q=((i*4447+1931)%9973)/9973;X.globalAlpha=.5;X.fillRect(-w/2+r*w,-h/2+q*h,3+r*6,2+q*4)}X.restore()}
+function txt(s,x,y,font,col=INK,align='left'){X.font=font;X.fillStyle=col;X.textAlign=align;X.textBaseline='alphabetic';X.fillText(s,x,y)}
+function typed(s,x,y,font,k,col=INK,align='left'){const n=Math.floor(cl(k)*s.length);if(n>0)txt(s.slice(0,n)+(k<1&&k>0?'▌':''),x,y,font,col,align)}
+function hl(x,y,w,h,k,c='rgba(255,200,60,.55)'){if(k<=0)return;X.fillStyle=c;X.fillRect(x,y,w*cl(k),h)}
+function shake(t,t0,amp=14){const k=t-t0;if(k<0||k>.35)return;const a=amp*(1-k/.35);X.translate(Math.sin(k*90)*a,Math.cos(k*70)*a)}
+function cover(key,x,y,w,h,fx=.5,fy=.5,z=1,filt='contrast(1.08) saturate(.95)'){const im=IMG[key];if(!has(key))return;const iw=im.naturalWidth,ih=im.naturalHeight;const sr=Math.max(w/iw,h/ih)*z;const sw=w/sr,sh=h/sr;X.save();X.filter=filt;X.drawImage(im,(iw-sw)*fx,(ih-sh)*fy,sw,sh,x,y,w,h);X.restore()}
+function photo(key,x,y,w,h,rot,t,t0,t1,lab,sub,fx=.5,fy=.5,z0=1){if(t<t0||t>t1+.4)return;const kin=back((t-t0)/.4),kout=eio((t-t1)/.4);X.save();X.translate(x-kout*1300,lerp(y+1100,y,kin));X.rotate(rot-kout*.35);
+ shadowed(()=>{X.fillStyle='#f6f2e8';X.fillRect(-w/2-16,-h/2-16,w+32,h+96)},46,18,.6);
+ cover(key,-w/2,-h/2,w,h,fx,fy,z0*(1+.06*cl((t-t0)/(t1-t0))));pinhead(0,-h/2-2);
+ X.font='500 23px JB';X.fillStyle='#2a1f16';X.textAlign='left';X.fillText(lab,-w/2,h/2+44);X.font='500 18px JB';X.fillStyle='#6f6253';X.fillText(sub,-w/2,h/2+70);X.fillStyle='rgba(10,8,6,.82)';X.fillRect(-w/2+10,-h/2+10,190,38);X.textAlign='left';X.font='500 22px JB';X.fillStyle='#ff6a5a';X.fillText('● REAL PHOTO',-w/2+20,-h/2+37);X.restore()}
+function bracket(x,y,s,a,col=RED,sy=s){X.save();X.globalAlpha=a;X.strokeStyle=col;X.lineWidth=7;const q=Math.min(s,sy)*.26;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j])=>{X.beginPath();X.moveTo(x+i*s/2,y+j*sy/2-j*q);X.lineTo(x+i*s/2,y+j*sy/2);X.lineTo(x+i*s/2-i*q,y+j*sy/2);X.stroke()});X.restore()}
+function label(s,x,y,col=GOLD,size=26){X.save();X.font=`500 ${size}px JB`;const w=X.measureText(s).width+28;X.fillStyle='rgba(14,12,10,.9)';X.fillRect(x,y-size-6,w,size+18);X.fillStyle=col;X.fillRect(x,y-size-6,5,size+18);X.textAlign='left';X.fillText(s,x+16,y);X.restore()}
+function bigbox(s,x,y,col,size=72,w=null){X.save();X.font=`${size}px AN`;const ww=w||X.measureText(s).width+60;X.fillStyle='rgba(14,12,10,.92)';X.fillRect(x,y-size-14,ww,size+44);X.fillStyle=col;X.textAlign='left';X.fillText(s,x+30,y+6);X.restore()}
+function dust(t,a=1){X.save();X.fillStyle=`rgba(255,235,200,${.3*a})`;for(const [x,y,r,sp,ph] of DUST){const yy=((y-t*sp)%1920+1920)%1920;X.beginPath();X.arc(x+Math.sin(t+ph)*10,yy,r,0,7);X.fill()}X.restore()}
+function string(pts,k,col=RED){if(k<=0)return;X.save();X.strokeStyle=col;X.lineWidth=4;X.shadowColor='rgba(0,0,0,.5)';X.shadowBlur=6;X.shadowOffsetY=4;X.beginPath();const n=pts.length-1;const m=k*n;
+ for(let i=0;i<=Math.floor(m)&&i<=n;i++){const p=pts[i];i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])}
+ if(m<n){const i=Math.floor(m),f=m-i;X.lineTo(lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f))}X.stroke();X.restore()}
+function vign(a=.6){X.save();const vg=X.createRadialGradient(540,960,350,540,960,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${a})`);X.fillStyle=vg;X.fillRect(0,0,1080,1920);X.restore()}
+function P3(p,cx,cy,s,ry,rx){let [x,y,z]=p;let x1=x*Math.cos(ry)+z*Math.sin(ry),z1=-x*Math.sin(ry)+z*Math.cos(ry);let y1=y*Math.cos(rx)-z1*Math.sin(rx),z2=y*Math.sin(rx)+z1*Math.cos(rx);const q=4/(4+z2);return[cx+x1*s*q,cy+y1*s*q,z2]}
+// ---------- captions
+function caption(sc,t){const [id,s0,s1,v0,vd,text]=sc;const words=text.split(' ');const tot=text.replace(/\*/g,'').length;let acc=0;const shown=[];
+ for(const w of words){const st=v0+vd*acc/tot;acc+=w.replace(/\*/g,'').length+1;if(t>=st-.05)shown.push(w)}
+ if(!shown.length)return;X.save();X.font='60px SER';X.textBaseline='alphabetic';const maxW=900;const L=[[]];let lw=0;
+ const start=Math.floor((shown.length-1)/6)*6;const chunk=shown.slice(start);
+ for(const w of chunk){const ww=X.measureText(w.replace(/\*/g,'')+' ').width;if(lw+ww>maxW&&L[L.length-1].length){L.push([]);lw=0}L[L.length-1].push(w);lw+=ww}
+ const y0=1640-(L.length-1)*36;X.fillStyle='rgba(12,10,8,.7)';X.fillRect(70,y0-64,940,L.length*76+30);
+ L.forEach((ln,i)=>{const full=ln.map(w=>w.replace(/\*/g,'')).join(' ');let x=540-X.measureText(full).width/2;
+  ln.forEach(w=>{const red=w.includes('*');const s=w.replace(/\*/g,'');X.fillStyle=red?'#ff5a4a':'#fbf6ec';X.textAlign='left';X.fillText(s,x,y0+i*76);x+=X.measureText(s+' ').width})});X.restore()}
+// ---------- line-art props
+function glow(fn,col=LINE,w=4,a=1){X.save();X.globalAlpha*=a;X.strokeStyle=col;X.lineWidth=w;X.lineCap='round';X.lineJoin='round';X.shadowColor=col;X.shadowBlur=14;fn();X.restore()}
+
+const FL='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·';
+function flap(s,x,y,size,u,t0,per=.05,col=GOLD){const cw=size*.72,ch=size*1.2;X.save();X.font=`${size}px AN`;X.textAlign='center';X.textBaseline='middle';
+ for(let i=0;i<s.length;i++){const cx=x+i*(cw+6);X.fillStyle='#111318';X.fillRect(cx,y,cw,ch);X.fillStyle='#1b1e25';X.fillRect(cx,y,cw,ch/2-1);X.fillStyle='rgba(0,0,0,.8)';X.fillRect(cx,y+ch/2-1,cw,2);
+  if(s[i]===' ')continue;const settle=t0+i*per+.25;let c=s[i];if(u<t0)continue;if(u<settle)c=FL[Math.floor((u*37+i*11)*3)%FL.length];
+  X.fillStyle=u<settle?'rgba(255,176,0,.6)':col;X.fillText(c,cx+cw/2,y+ch/2+size*.04)}X.restore();return s.length*(cw+6)}// ---------- blueprint props
+function chalk(fn,col=SNW,w=4,a=1){glow(fn,col,w,a)}
+function dline(pts,k,col=AMB,w=6,dash=[18,14]){if(k<=0)return;X.save();X.setLineDash(dash);X.lineDashOffset=-k*60;X.strokeStyle=col;X.lineWidth=w;X.shadowColor=col;X.shadowBlur=12;X.beginPath();const n=pts.length-1,m=cl(k)*n;
+ for(let i=0;i<=Math.floor(m)&&i<=n;i++){i?X.lineTo(pts[i][0],pts[i][1]):X.moveTo(pts[i][0],pts[i][1])}const fi=Math.floor(m);if(fi<n){const f=m-fi;X.lineTo(lerp(pts[fi][0],pts[fi+1][0],f),lerp(pts[fi][1],pts[fi+1][1],f))}X.stroke();X.restore();
+ const fi2=Math.min(n-1,Math.floor(m)),f2=m-fi2;return[lerp(pts[fi2][0],pts[fi2+1][0],f2),lerp(pts[fi2][1],pts[fi2+1][1],f2)]}
+// ---------- ticker noir props
+function figure(x,y,s,u,col=PH,a=1,walk=0,slump=0){X.save();X.translate(x,y);X.scale(s/100,s/100);X.rotate(-slump*1.2);glow(()=>{X.beginPath();X.arc(0,-150,18,0,7);X.stroke();X.beginPath();X.moveTo(0,-132);X.lineTo(0,-60);
+  const sw=walk?Math.sin(u*10)*26:0;X.lineTo(-18+sw,0);X.moveTo(0,-60);X.lineTo(18-sw,0);X.moveTo(0,-115);X.lineTo(-30-sw*.6,-70);X.moveTo(0,-115);X.lineTo(30+sw*.6,-70);X.stroke()},col,5,a);X.restore()}
+const GRN='#e9b44c',RD2='#ff4a3d',PH='#fbe9cf';
+// ---------- gunpowder night style (File #65 — Mysore rockets)
+const EMB='#ff7a2f',FIRE='#ffb347',CRE='#f6ecd8',RD='#ff4a3d',G1='#ffc94a',SMK='#c9b9a6',IRON='#d8dee6',BAM='#e3c27a';
+{const g=bg.getContext('2d');const gr=g.createRadialGradient(740,1500,80,740,1200,1600);gr.addColorStop(0,'#3a140c');gr.addColorStop(.5,'#170807');gr.addColorStop(1,'#050203');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ for(let i=0;i<700;i++){const a=rnd();g.fillStyle=`rgba(255,240,220,${a*.5})`;const r=a>.97?2.2:1;g.fillRect(rnd()*1480,rnd()*1500,r,r)}
+ for(let i=0;i<18;i++){const x=rnd()*1480,y=900+rnd()*1400,r=200+rnd()*380;const s=g.createRadialGradient(x,y,0,x,y,r);s.addColorStop(0,'rgba(140,90,70,.07)');s.addColorStop(1,'rgba(140,90,70,0)');g.fillStyle=s;g.fillRect(x-r,y-r,2*r,2*r)}}
+const EMBERS=[...Array(70)].map(()=>[rnd()*1080,rnd()*1920,1+rnd()*2.5,30+rnd()*70,rnd()*6]);
+function embers(t,a=1){X.save();X.globalCompositeOperation='lighter';for(const [x,y,r,sp,ph] of EMBERS){const yy=((y-t*sp)%1920+1920)%1920;X.globalAlpha=a*(.35+.35*Math.sin(t*3+ph));X.fillStyle=EMB;X.beginPath();X.arc(x+Math.sin(t*.8+ph)*20,yy,r,0,7);X.fill()}X.restore()}
+function smoke(x,y,u,a=1,n=6){X.save();for(let i=0;i<n;i++){const k=((u*.35+i/n)%1);const r=60+k*220;const g=X.createRadialGradient(x+Math.sin(i*2+u)*40,y-k*380,0,x,y-k*380,r);g.addColorStop(0,`rgba(200,180,160,${.16*a*(1-k)})`);g.addColorStop(1,'rgba(200,180,160,0)');X.fillStyle=g;X.fillRect(x-r-60,y-k*380-r,2*r+120,2*r)}X.restore()}
+function burst(x,y,k,col=RD,R=220){if(k<=0||k>1.4)return;X.save();X.globalCompositeOperation='lighter';const f=cl(1-k/1.4);const g=X.createRadialGradient(x,y,0,x,y,R*1.3*ease(k));g.addColorStop(0,`rgba(255,230,180,${.9*f})`);g.addColorStop(.4,`rgba(255,120,50,${.5*f})`);g.addColorStop(1,'rgba(255,60,30,0)');X.fillStyle=g;X.beginPath();X.arc(x,y,Math.max(.01,R*1.3*ease(k)),0,7);X.fill();
+ X.strokeStyle=col;X.lineWidth=3;X.globalAlpha=f;for(let i=0;i<22;i++){const an=i/22*6.283;const d0=R*.3*ease(k),d1=R*ease(k);X.beginPath();X.moveTo(x+Math.cos(an)*d0,y+Math.sin(an)*d0+k*k*40);X.lineTo(x+Math.cos(an)*d1,y+Math.sin(an)*d1+k*k*90);X.stroke()}X.restore()}
+// rocket flying along a quadratic arc with glowing trail
+function arcPt(p0,p1,p2,k){const a=(1-k)*(1-k),b=2*(1-k)*k,c=k*k;return[a*p0[0]+b*p1[0]+c*p2[0],a*p0[1]+b*p1[1]+c*p2[1]]}
+function flight(p0,p1,p2,k,col=FIRE,w=6){if(k<=0)return;const kk=cl(k);X.save();X.globalCompositeOperation='lighter';X.lineCap='round';
+ for(let i=0;i<40;i++){const a0=Math.max(0,kk-(i+1)*.012),a1=Math.max(0,kk-i*.012);const p=arcPt(p0,p1,p2,a0),q=arcPt(p0,p1,p2,a1);X.strokeStyle=col;X.globalAlpha=(1-i/40)*.9;X.lineWidth=w*(1-i/40)+1;X.beginPath();X.moveTo(p[0],p[1]);X.lineTo(q[0],q[1]);X.stroke()}
+ if(k<1){const h=arcPt(p0,p1,p2,kk);const g=X.createRadialGradient(h[0],h[1],0,h[0],h[1],40);g.addColorStop(0,'rgba(255,240,200,1)');g.addColorStop(1,'rgba(255,140,40,0)');X.globalAlpha=1;X.fillStyle=g;X.beginPath();X.arc(h[0],h[1],40,0,7);X.fill()}X.restore()}
+// 3D wireframe Mysore rocket: iron tube + bamboo stick
+function rocket3(cx,cy,s,ry,rx,a=1,o={}){if(a<=0)return;X.save();X.globalAlpha*=a;const P=p=>P3(p,cx,cy,s,ry,rx);const R=.32,L0=-1.1,L1=.0,N=16;
+ glow(()=>{X.beginPath();for(const xx of [L0,(L0+L1)/2,L1]){for(let i=0;i<=N;i++){const an=i/N*6.283;const p=P([xx,Math.cos(an)*R,Math.sin(an)*R]);i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])}}
+  for(let i=0;i<N;i+=2){const an=i/N*6.283;const p=P([L0,Math.cos(an)*R,Math.sin(an)*R]),q=P([L1,Math.cos(an)*R,Math.sin(an)*R]),c=P([L0-.45,0,0]);X.moveTo(p[0],p[1]);X.lineTo(q[0],q[1]);X.moveTo(p[0],p[1]);X.lineTo(c[0],c[1])}X.stroke()},IRON,2.6,.95);
+ glow(()=>{X.beginPath();for(const dz of [-.05,.05]){const p=P([L1-.3,R+.05,dz]),q=P([o.len||3.2,R+.05,dz]);X.moveTo(p[0],p[1]);X.lineTo(q[0],q[1])}for(let i=0;i<6;i++){const xx=.3+i*.5;const p=P([xx,R+.0,-.07]),q=P([xx,R+.1,.07]);X.moveTo(p[0],p[1]);X.lineTo(q[0],q[1])}X.stroke()},BAM,2.4,.9);
+ if(o.flame){const p=P([L1+.05,0,0]);X.save();X.globalCompositeOperation='lighter';const g=X.createRadialGradient(p[0],p[1],0,p[0],p[1],90);g.addColorStop(0,'rgba(255,230,170,.9)');g.addColorStop(1,'rgba(255,90,30,0)');X.fillStyle=g;X.beginPath();X.arc(p[0],p[1],90,0,7);X.fill();X.restore()}
+ if(o.labels){const t1=P([(L0+L1)/2,-R-.25,0]),t2=P([2.2,R+.4,0]);label('IRON TUBE · ~20 CM',t1[0]-200,t1[1]-20,IRON,28);label('BAMBOO STICK · ~1 M',t2[0]-180,t2[1]+70,BAM,28)}
+ X.restore()}
+// simple world sketch for India -> Britain -> USA
+const W=(lon,lat)=>[540+lon*4.6,900-lat*7];
+function worldDots(a=1){X.save();X.globalAlpha*=a;const pts=[[W(77,13),'MYSORE',G1],[W(0,51.5),'WOOLWICH',CRE],[W(-76.6,39.3),'BALTIMORE',RD]];
+ X.fillStyle='rgba(255,240,220,.18)';for(let lo=-120;lo<=120;lo+=6)for(let la=-10;la<=60;la+=6){const [x,y]=W(lo,la);X.fillRect(x,y,3,3)}
+ for(const [[x,y],n,c] of pts){X.fillStyle=c;X.beginPath();X.arc(x,y,13,0,7);X.fill();txt(n,x,y+52,'30px JB',c,'center')}X.restore();return pts.map(p=>p[0])}
+function heroPhoto(k){cover('hero',0,0,1080,1920,.5,.5,1.0,'blur(22px) brightness(.3) saturate(.6)');const z=lerp(1.0,1.1,cl(k));cover('hero',0,440,1080,1180,.5,.45,z,'contrast(1.15) brightness(.95) saturate(1.05)');X.strokeStyle='rgba(255,255,255,.25)';X.lineWidth=2;X.strokeRect(0,440,1080,1180)}
+function heroText(){const tg=X.createLinearGradient(0,0,0,600);tg.addColorStop(0,'rgba(6,3,2,.97)');tg.addColorStop(1,'rgba(6,3,2,0)');X.fillStyle=tg;X.fillRect(0,0,1080,600);
+ X.save();X.shadowColor='#000';X.shadowBlur=24;txt("AMERICA'S ANTHEM ROCKETS",540,262,'86px AN',CRE,'center');txt('CAME FROM INDIA',540,372,'110px AN',RD,'center');txt('MYSORE 1780s → BALTIMORE 1814',540,446,'44px AN',G1,'center');X.restore();
+ X.fillStyle='rgba(6,3,2,.86)';X.fillRect(60,1632,960,46);X.font='500 24px JB';X.fillStyle='#ff6a5a';X.textAlign='left';X.fillText('● REAL PHOTO',80,1664);X.fillStyle=G1;X.fillText('A British Congreve war rocket (museum)',290,1664)}
+function docHead(w,a,b){txt(a,46,80,'36px TY',INK);txt(b,46,118,'23px CP','#6f6253');X.fillStyle='#b9ad95';X.fillRect(46,136,w-92,3)}
+function counter(lab,v,x,y,col=CRE,size=120){txt(lab,x,y-size-10,'34px JB',FIRE,'center');txt(v,x,y,`${size}px AN`,col,'center')}
+function fortLine(cx,cy,s,a=1){X.save();X.globalAlpha*=a;glow(()=>{X.beginPath();for(let i=0;i<=10;i++){const an=-Math.PI/2+i/10*6.283;const r=(i%2?.55:1)*s;const x=cx+Math.cos(an)*r,y=cy+Math.sin(an)*r*.38;i?X.lineTo(x,y):X.moveTo(x,y)}X.stroke()},CRE,3,.8);
+ glow(()=>{X.beginPath();X.moveTo(cx,cy-s*.38);X.lineTo(cx,cy-s*.38-170);X.stroke()},CRE,3,.8);X.fillStyle='rgba(246,236,216,.25)';X.fillRect(cx,cy-s*.38-170,90,56);X.restore()}
+// ---------- SFX
+let SC=[],TOTAL=40,SFX=[];let ENDK=6.6;
+window.setT=(s,T)=>{SC=s;TOTAL=T;SFX=[];const e=SC[SC.length-1];ENDK=Math.min(e[2]-e[1]-1.2,e[3]-e[1]+e[4]+.08);
+ for(const sc of SC){const [id,s0,s1]=sc;const add=(dt,k)=>SFX.push([+(s0+dt).toFixed(3),k]);
+  if(id!=='hook')add(0,'whoosh');
+  ({hook:()=>{add(.02,'rise');add(1.3,'whoosh');add(1.35,'boom');add(2.4,'whoosh');add(3.1,'boom');add(3.5,'stamp')},
+    mysore:()=>{add(.5,'pop');add(1.0,'pop');for(let i=0;i<10;i++)add(2.6+i*.1,'tick');add(3.8,'stamp')},
+    pollilur:()=>{add(.5,'whoosh');add(1.5,'boom');add(1.6,'thud');add(2.4,'stamp')},
+    fall:()=>{add(.2,'paper');add(.5,'type');add(1.3,'type');add(2.0,'stamp');add(3.0,'whoosh');add(3.1,'paper')},
+    copy:()=>{add(.4,'marker');add(1.8,'pop');add(2.4,'pop');add(3.2,'stamp')},
+    glare:()=>{add(.3,'whoosh');add(1.0,'boom');add(1.6,'whoosh');add(2.2,'boom');add(2.6,'type');add(4.0,'whoosh');add(4.1,'paper')},
+    well:()=>{add(.3,'thud');for(let i=0;i<10;i++)add(1.0+i*.1,'tick');add(2.3,'stamp');add(3.6,'stamp');add(ENDK,'whoosh');add(ENDK+.05,'glitch');add(ENDK+.15,'thud')}}[id]||(()=>{}))();
+ }};
+window.getSFX=()=>SFX;
+const S={
+ hook(u){
+  if(u<1.42){const k=u/1.3;heroPhoto(k);heroText();
+   bracket(540,1030,lerp(980,560,ease(k*1.5)),cl(u/.12)*(.75+.25*Math.sin(u*22)),RED,lerp(1100,860,ease(k*1.5)));
+   if(u>1.3){X.fillStyle=`rgba(255,255,255,${.85*(1-(u-1.3)/.12)})`;X.fillRect(0,0,1080,1920)}return}
+  const k=u-1.42;X.save();shake(u,3.1,18);embers(u);fortLine(540,1350,330,1);smoke(540,1380,u,.8);
+  flight([-60,1500],[400,250],[620,700],k/1.0,FIRE);burst(620,700,(k-1.0)/.8,RD,200);
+  flight([1140,1500],[700,300],[400,820],(k-.9)/.8,FIRE);burst(400,820,(k-1.7)/.8,G1,170);
+  X.fillStyle='rgba(6,3,2,.8)';X.fillRect(80,320,920,170);if(k>.3)typed("\"…AND THE ROCKETS' RED GLARE\"",540,420,'50px SERI',cl((k-.3)/1.0),CRE,'center');txt('U.S. NATIONAL ANTHEM · 1814',540,470,'26px JB',G1,'center');
+  if(k>2.0)stamp('MADE IN MYSORE',540,620,-.06,2.0,k,86,RED);X.restore();
+ },
+ mysore(u){X.save();shake(u,3.8,12);embers(u,.7);label('KINGDOM OF MYSORE · 1780s',60,330,G1,30);
+  rocket3(400,780,140,-.5+u*.35,.35,cl(u/.3),{labels:u>.5,flame:u>2.4});
+  X.fillStyle='rgba(6,3,2,.86)';X.fillRect(80,1200,920,260);const km=lerp(0,2,ease(cl((u-2.5)/1.2)));counter('RANGE',u>2.5?km.toFixed(1)+' KM':'—',540,1400,FIRE,140);
+  X.fillStyle='rgba(255,179,71,.25)';X.fillRect(140,1430,800,8);X.fillStyle=FIRE;X.fillRect(140,1430,800*cl((u-2.5)/1.2),8);
+  if(u>3.8)stamp('IRON-CASED',700,560,.07,3.8,u,70,RED);X.restore();
+ },
+ pollilur(u){X.save();shake(u,1.5,24);embers(u,.6);label('POLLILUR · 1780',60,330,G1,30);
+  // British column: blocks
+  glow(()=>{X.beginPath();for(let i=0;i<5;i++)for(let j=0;j<3;j++)X.rect(560+i*70,900+j*70,44,44);X.stroke()},CRE,2.4,.8);txt('BRITISH COLUMN',735,860,'30px JB',CRE,'center');
+  // ammo store
+  const hit=u>1.5;if(!hit||u<1.7){glow(()=>{X.beginPath();X.rect(640,1170,200,110);X.moveTo(640,1170);X.lineTo(840,1280);X.moveTo(840,1170);X.lineTo(640,1280);X.stroke()},G1,3,1);txt('AMMUNITION',740,1320,'30px JB',G1,'center')}
+  flight([60,1500],[260,700],[740,1220],(u-.3)/1.2,FIRE,7);burst(740,1220,(u-1.5)/1.0,RD,320);if(u>1.5)smoke(740,1240,u,1,8);
+  if(u>.4&&u<1.6){txt('ONE STRAY ROCKET',260,640,'44px AN',FIRE,'left')}
+  if(u>2.4)stamp('BRITAIN LOSES',540,1440,-.05,2.4,u,84,RED);X.restore();
+ },
+ fall(u){embers(u,.5);
+  if(u<3.0){X.save();shake(u,2.0,10);card(540,930,900,900,-.012,enter(0,u),(w,h)=>{docHead(w,'SERINGAPATAM · MAY 1799','Captured at the fall of the fort (summary)');
+    typed('LAUNCHERS ......... 600',46,250,'42px CP',cl((u-.3)/.4));typed('LIVE ROCKETS ...... 700',46,340,'42px CP',cl((u-.7)/.4),'#7a1010');hl(40,300,820,58,(u-1.1)/.3);
+    typed('EMPTY CASES ..... 9,000',46,430,'42px CP',cl((u-1.2)/.4));typed('SOME SENT TO BRITAIN',46,560,'40px CP',cl((u-1.6)/.4),'#6f6253');typed('FOR STUDY',46,620,'40px CP',cl((u-1.9)/.3),'#6f6253')});
+   if(u>2.0)stamp('SEIZED',780,1360,-.06,2.0,u,96,RED);X.restore();return}
+  photo('fort',540,880,860,620,-.03,u-3.0,0,3.2,'Srirangapatna fort walls (2011)','Fort fell to the British in 1799',.5,.5);
+ },
+ copy(u){X.save();shake(u,3.2,14);embers(u,.6);label('ROYAL ARSENAL · WOOLWICH · 1801→1805',60,330,G1,30);
+  const [m,w,b]=worldDots(cl(u/.3));dline([m,[(m[0]+w[0])/2,560],w],cl((u-.2)/1.2),FIRE,6);
+  if(u>1.6){rocket3(330,1060,95,-.3+u*.4,.3,cl((u-1.6)/.3));txt('MYSORE',330,1230,'44px AN',G1,'center')}
+  if(u>2.2){rocket3(770,1060,95,-.3+u*.4,.3,cl((u-2.2)/.3),{len:4.2});txt('CONGREVE · 1805',770,1230,'44px AN',CRE,'center')}
+  if(u>2.0)txt('=',550,1090,'120px AN',FIRE,'center');
+  if(u>3.2)stamp('COPIED',540,1450,-.05,3.2,u,84,RED);X.restore();
+ },
+ glare(u){if(u<4.0){X.save();shake(u,1.0,16);shake(u,2.2,16);embers(u);label('BALTIMORE · SEPT 1814',60,330,G1,30);
+   fortLine(540,1300,360,1);txt('FORT McHENRY',540,1420,'34px JB',CRE,'center');
+   flight([1140,1100],[900,300],[600,760],(u-.1)/.9,RD);burst(600,760,(u-1.0)/.9,RD,240);flight([1140,1250],[850,350],[420,900],(u-1.3)/.9,RD);burst(420,900,(u-2.2)/.9,FIRE,200);
+   X.fillStyle='rgba(6,3,2,.85)';X.fillRect(80,420,920,110);if(u>2.5)typed("\"THE ROCKETS' RED GLARE\"",540,495,'56px SERI',cl((u-2.5)/.9),RD,'center');X.restore();return}
+  photo('mchenry',540,880,860,620,.03,u-4.0,0,2.4,'Fort McHenry, Baltimore (2012)','The fort the rockets were fired at',.5,.5);
+ },
+ well(u){
+  if(u>=ENDK){const k=(u-ENDK)/1.5;heroPhoto(1+k*.3);heroText();
+   if(u<ENDK+.15){X.fillStyle=`rgba(255,255,255,${.8*(1-(u-ENDK)/.15)})`;X.fillRect(0,0,1080,1920)}
+   bracket(540,1030,560,.85,RED,860);
+   X.fillStyle='rgba(6,3,2,.82)';X.fillRect(150,1540,780,70);txt('Follow @currentcove_ for File #66',540,1588,'38px CP',CRE,'center');X.fillStyle='rgba(6,3,2,.9)';X.fillRect(30,1630,1020,180);
+   X.font='500 17px JB';X.fillStyle='rgba(240,232,220,.92)';X.textAlign='center';CRED.forEach((s,i)=>X.fillText(s,540,1662+i*28));return}
+  X.save();shake(u,2.3,14);embers(u,.5);label('SHIVAMOGGA · KARNATAKA · 2018',60,330,G1,30);
+  // well cross-section
+  const top=540,bot=1140;glow(()=>{X.beginPath();X.moveTo(320,top);X.lineTo(320,bot);X.lineTo(760,bot);X.lineTo(760,top);for(let y=top;y<bot;y+=56){X.moveTo(260,y);X.lineTo(320,y);X.moveTo(760,y);X.lineTo(820,y)}X.stroke()},SMK,3,.85);
+  glow(()=>{X.beginPath();X.ellipse(540,top,220,40,0,0,7);X.stroke()},SMK,3,.85);
+  const n=Math.floor(lerp(0,60,ease(cl((u-.3)/1.6))));for(let i=0;i<n;i++){const r=((i*9301+49297)%233280)/233280,q=((i*4447+1931)%9973)/9973;const x=350+r*380,y=bot-20-q*140*(i/60);X.save();X.translate(x,y);X.rotate(r*3-1.5);X.fillStyle='#6a5d50';X.fillRect(-28,-7,56,14);X.fillStyle=BAM;X.globalAlpha=.6;X.fillRect(28,-2,40,4);X.restore()}
+  smoke(540,1050,u,1.1,7);
+  X.fillStyle='rgba(6,3,2,.88)';X.fillRect(80,1180,920,160);txt(Math.round(lerp(0,1000,ease(cl((u-.9)/1.2))))+(u>2.1?'+':'')+' ROCKETS',540,1300,'110px AN',CRE,'center');
+  if(u>2.3)stamp('FOUND IN A WELL',540,450,-.04,2.3,u,80,RED);
+  if(u>3.6){X.save();X.globalAlpha=cl((u-3.6)/.2);bigbox('IT SMELLED OF GUNPOWDER',150,1450,FIRE,52);X.restore()}
+  X.restore();
+ }};
+let CRED=[];
+window.frame=t=>{X.setTransform(1,0,0,1,0,0);X.filter='none';
+ const sc=SC.find(s=>t>=s[1]&&t<s[2])||SC[SC.length-1];const id=sc[0],u=t-sc[1];
+ const whipIn=id==='hook'?1:ease(u/.22);const dx=(1-whipIn)*700;
+ X.save();X.translate(540+dx,960);const z=1.03+.02*Math.sin(t*.25)+.03*cl(u/6);X.scale(z,z);X.translate(-540,-960);
+ X.drawImage(bg,-200,-200-t*6);vign(.6);
+ (S[id]||(()=>{}))(u);
+ X.restore();
+ if(dx>2){X.save();X.globalAlpha=Math.min(.5,dx/900);X.filter='blur(14px)';X.drawImage(C,-60,0);X.restore()}
+ X.save();X.fillStyle='rgba(6,3,2,.8)';X.fillRect(0,40,1080,74);txt('CURRENT COVE FILES · #65',60,90,'30px AN',G1);txt('THE ROCKETS OF MYSORE',1020,90,'30px AN','#ff5a4a','right');X.restore();
+ if(!(id==='hook'&&u<1.42)&&!(id==='well'&&u>ENDK))caption(sc,t);
+ txt('@currentcove_',540,1868,'30px CP','rgba(246,241,230,.75)','center');
+};
+fetch('media/credits.json').then(r=>r.json()).then(c=>{const f=k=>c[k]?`${c[k].artist||'unknown'} (${c[k].license})`:'';CRED=['Photos: Wikimedia Commons · Congreve rocket, Leipzig – '+f('hero'),'Srirangapatna fort 2011 – '+f('fort')+' · Fort McHenry 2012 – '+f('mchenry'),'Rockets, maps & document are illustrations / summaries','Sources: Wikipedia (Mysorean rockets), Archaeology mag. 2018 · AI narration']}).catch(()=>0);
+Promise.all([...['58px SER','60px SERI','30px CP','40px AN','40px TY','500 24px JB'].map(f=>document.fonts.load(f)),...Object.values(IMG).map(i=>i.decode().catch(()=>0))]).then(()=>{window.go=true});
+</script></body></html>
