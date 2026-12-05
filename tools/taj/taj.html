@@ -1,0 +1,258 @@
+<!doctype html><html><head><meta charset=utf-8><style>
+@font-face{font-family:SER;src:url('file:///root/fonts/DMSerifDisplay-Regular.ttf')}
+@font-face{font-family:SERI;src:url('file:///root/fonts/DMSerifDisplay-Italic.ttf')}
+@font-face{font-family:AN;src:url('file:///root/fonts/Anton-Regular.ttf')}
+@font-face{font-family:TY;src:url('file:///root/fonts/SpecialElite-Regular.ttf')}
+@font-face{font-family:CP;src:url('file:///root/fonts/CourierPrime-Regular.ttf')}
+@font-face{font-family:JB;src:url('file:///root/fonts/jetbrains-mono-latin-500-normal.woff2');font-weight:500}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#04080f}canvas{position:absolute;inset:0}
+</style>
+</head><body><canvas id=c width=1080 height=1920></canvas><script type="importmap">{"imports":{"d3-geo":"../geo/node_modules/d3-geo/src/index.js","d3-array":"../geo/node_modules/d3-array/dist/d3-array.mjs","internmap":"../geo/node_modules/internmap/src/index.js","topojson-client":"../geo/node_modules/topojson-client/src/index.js"}}</script><script type=module>
+import {geoMercator,geoPath} from "d3-geo";import * as topo from "topojson-client";import W from "../geo/world50.js";
+// Current Cove Files #73 — Taj Mahal camouflage — blackout moon.
+const C=document.getElementById('c'),X=C.getContext('2d');
+const RED='#e8372c',GOLD='#e9b44c',GL='#f6d79a',INK='#1d1a16',PAPER='#ece3cf',SNOW='#f6f1e6',NAVY='#0a0d14',LINE='#eef6ff',TEAL='#5fe0c0';
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)},eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+ back=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+let rs=38;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const IMG={};["hero","scaf","minaret","dusk"].forEach(n=>{const i=new Image();i.src='media/'+n+'.jpg';IMG[n]=i});
+const has=k=>IMG[k]&&IMG[k].naturalWidth>0;
+const ICE='#9fd0ff',SNW='#f2f7ff',AMB='#ffb000';
+// background: trading-screen grid
+const bg=document.createElement('canvas');bg.width=1480;bg.height=2320;{const g=bg.getContext('2d');const gr=g.createRadialGradient(740,1000,100,740,1100,1500);gr.addColorStop(0,'#0b2a22');gr.addColorStop(.6,'#061611');gr.addColorStop(1,'#020605');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ for(let i=0;i<26;i++){g.strokeStyle=`rgba(120,255,190,${.02+rnd()*.025})`;g.lineWidth=1.5;g.beginPath();const y0=rnd()*2320;for(let x=0;x<=1480;x+=40){const y=y0+Math.sin(x*.004+i)*60+Math.sin(x*.011+i*2)*20;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ for(let i=0;i<1400;i++){g.fillStyle=`rgba(150,255,200,${rnd()*.04})`;g.fillRect(rnd()*1480,rnd()*2320,2+rnd()*8,1)}}
+const tex=document.createElement('canvas');tex.width=540;tex.height=960;{const g=tex.getContext('2d');const im=g.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=rnd()*28;im.data[i]=im.data[i+1]=im.data[i+2]=v>24?0:128;im.data[i+3]=v>24?16:5}g.putImageData(im,0,0)}
+const DUST=[...Array(40)].map(()=>[rnd()*1080,rnd()*1920,1+rnd()*2,8+rnd()*20,rnd()*6]);
+// ---------- primitives
+function shadowed(fn,blur=30,oy=14,a=.45){X.save();X.shadowColor=`rgba(0,0,0,${a})`;X.shadowBlur=blur;X.shadowOffsetY=oy;fn();X.restore()}
+function enter(t0,t,dur=.4){const k=(t-t0)/dur;return{a:cl(k*3),s:lerp(1.18,1,back(k)),y:lerp(-60,0,ease(k)),k}}
+function pinhead(x,y,col=RED){X.save();X.fillStyle='rgba(0,0,0,.4)';X.beginPath();X.arc(x+4,y+6,13,0,7);X.fill();const g=X.createRadialGradient(x-4,y-4,1,x,y,13);g.addColorStop(0,'#ff9a8a');g.addColorStop(1,col);X.fillStyle=g;X.beginPath();X.arc(x,y,12,0,7);X.fill();X.restore()}
+function card(cx,cy,w,h,rot,en,draw,fill=PAPER){if(en.a<=0)return;X.save();X.globalAlpha=en.a;X.translate(cx,cy+en.y);X.rotate(rot);X.scale(en.s,en.s);
+ shadowed(()=>{X.fillStyle=fill;X.fillRect(-w/2,-h/2,w,h)},40,18,.6);X.drawImage(tex,0,0,540,960,-w/2,-h/2,w,h);pinhead(0,-h/2+18);X.translate(-w/2,-h/2);draw&&draw(w,h);X.restore()}
+function stamp(s,cx,cy,rot,t0,t,size=86,col=RED){const k=(t-t0)/.14;if(k<0)return;const sc=lerp(2.4,1,ease(k));X.save();X.globalAlpha=cl(k)*.94;X.translate(cx,cy);X.rotate(rot);X.scale(sc,sc);
+ X.font=`${size}px AN`;const w=X.measureText(s).width+size*.6,h=size*1.25;X.strokeStyle=col;X.lineWidth=size*.08;X.strokeRect(-w/2,-h/2,w,h);X.strokeRect(-w/2+size*.1,-h/2+size*.1,w-size*.2,h-size*.2);
+ X.fillStyle=col;X.textAlign='center';X.textBaseline='middle';X.fillText(s,0,size*.04);
+ X.globalCompositeOperation='destination-out';for(let i=0;i<70;i++){const r=((i*9301+49297)%233280)/233280,q=((i*4447+1931)%9973)/9973;X.globalAlpha=.5;X.fillRect(-w/2+r*w,-h/2+q*h,3+r*6,2+q*4)}X.restore()}
+function txt(s,x,y,font,col=INK,align='left'){X.font=font;X.fillStyle=col;X.textAlign=align;X.textBaseline='alphabetic';X.fillText(s,x,y)}
+function typed(s,x,y,font,k,col=INK,align='left'){const n=Math.floor(cl(k)*s.length);if(n>0)txt(s.slice(0,n)+(k<1&&k>0?'▌':''),x,y,font,col,align)}
+function hl(x,y,w,h,k,c='rgba(255,200,60,.55)'){if(k<=0)return;X.fillStyle=c;X.fillRect(x,y,w*cl(k),h)}
+function shake(t,t0,amp=14){const k=t-t0;if(k<0||k>.35)return;const a=amp*(1-k/.35);X.translate(Math.sin(k*90)*a,Math.cos(k*70)*a)}
+function cover(key,x,y,w,h,fx=.5,fy=.5,z=1,filt='contrast(1.08) saturate(.95)'){const im=IMG[key];if(!has(key))return;const iw=im.naturalWidth,ih=im.naturalHeight;const sr=Math.max(w/iw,h/ih)*z;const sw=w/sr,sh=h/sr;X.save();X.filter=filt;X.drawImage(im,(iw-sw)*fx,(ih-sh)*fy,sw,sh,x,y,w,h);X.restore()}
+function photo(key,x,y,w,h,rot,t,t0,t1,lab,sub,fx=.5,fy=.5,z0=1){if(t<t0||t>t1+.4)return;const kin=back((t-t0)/.4),kout=eio((t-t1)/.4);X.save();X.translate(x-kout*1300,lerp(y+1100,y,kin));X.rotate(rot-kout*.35);
+ shadowed(()=>{X.fillStyle='#f6f2e8';X.fillRect(-w/2-16,-h/2-16,w+32,h+96)},46,18,.6);
+ cover(key,-w/2,-h/2,w,h,fx,fy,z0*(1+.06*cl((t-t0)/(t1-t0))));pinhead(0,-h/2-2);
+ X.font='500 23px JB';X.fillStyle='#2a1f16';X.textAlign='left';X.fillText(lab,-w/2,h/2+44);X.font='500 18px JB';X.fillStyle='#6f6253';X.fillText(sub,-w/2,h/2+70);X.fillStyle='rgba(10,8,6,.82)';X.fillRect(-w/2+10,-h/2+10,190,38);X.textAlign='left';X.font='500 22px JB';X.fillStyle='#ff6a5a';X.fillText('● REAL PHOTO',-w/2+20,-h/2+37);X.restore()}
+function bracket(x,y,s,a,col=RED,sy=s){X.save();X.globalAlpha=a;X.strokeStyle=col;X.lineWidth=7;const q=Math.min(s,sy)*.26;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j])=>{X.beginPath();X.moveTo(x+i*s/2,y+j*sy/2-j*q);X.lineTo(x+i*s/2,y+j*sy/2);X.lineTo(x+i*s/2-i*q,y+j*sy/2);X.stroke()});X.restore()}
+function label(s,x,y,col=GOLD,size=26){X.save();X.font=`500 ${size}px JB`;const w=X.measureText(s).width+28;X.fillStyle='rgba(14,12,10,.9)';X.fillRect(x,y-size-6,w,size+18);X.fillStyle=col;X.fillRect(x,y-size-6,5,size+18);X.textAlign='left';X.fillText(s,x+16,y);X.restore()}
+function bigbox(s,x,y,col,size=72,w=null){X.save();X.font=`${size}px AN`;const ww=w||X.measureText(s).width+60;X.fillStyle='rgba(14,12,10,.92)';X.fillRect(x,y-size-14,ww,size+44);X.fillStyle=col;X.textAlign='left';X.fillText(s,x+30,y+6);X.restore()}
+function dust(t,a=1){X.save();X.fillStyle=`rgba(255,235,200,${.3*a})`;for(const [x,y,r,sp,ph] of DUST){const yy=((y-t*sp)%1920+1920)%1920;X.beginPath();X.arc(x+Math.sin(t+ph)*10,yy,r,0,7);X.fill()}X.restore()}
+function string(pts,k,col=RED){if(k<=0)return;X.save();X.strokeStyle=col;X.lineWidth=4;X.shadowColor='rgba(0,0,0,.5)';X.shadowBlur=6;X.shadowOffsetY=4;X.beginPath();const n=pts.length-1;const m=k*n;
+ for(let i=0;i<=Math.floor(m)&&i<=n;i++){const p=pts[i];i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])}
+ if(m<n){const i=Math.floor(m),f=m-i;X.lineTo(lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f))}X.stroke();X.restore()}
+function vign(a=.6){X.save();const vg=X.createRadialGradient(540,960,350,540,960,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${a})`);X.fillStyle=vg;X.fillRect(0,0,1080,1920);X.restore()}
+function P3(p,cx,cy,s,ry,rx){let [x,y,z]=p;let x1=x*Math.cos(ry)+z*Math.sin(ry),z1=-x*Math.sin(ry)+z*Math.cos(ry);let y1=y*Math.cos(rx)-z1*Math.sin(rx),z2=y*Math.sin(rx)+z1*Math.cos(rx);const q=4/(4+z2);return[cx+x1*s*q,cy+y1*s*q,z2]}
+// ---------- captions
+function caption(sc,t){const [id,s0,s1,v0,vd,text]=sc;const words=text.split(' ');const tot=text.replace(/\*/g,'').length;let acc=0;const shown=[];
+ for(const w of words){const st=v0+vd*acc/tot;acc+=w.replace(/\*/g,'').length+1;if(t>=st-.05)shown.push(w)}
+ if(!shown.length)return;X.save();X.font='60px SER';X.textBaseline='alphabetic';const maxW=900;const L=[[]];let lw=0;
+ const start=Math.floor((shown.length-1)/6)*6;const chunk=shown.slice(start);
+ for(const w of chunk){const ww=X.measureText(w.replace(/\*/g,'')+' ').width;if(lw+ww>maxW&&L[L.length-1].length){L.push([]);lw=0}L[L.length-1].push(w);lw+=ww}
+ const y0=1640-(L.length-1)*36;X.fillStyle='rgba(12,10,8,.7)';X.fillRect(70,y0-64,940,L.length*76+30);
+ L.forEach((ln,i)=>{const full=ln.map(w=>w.replace(/\*/g,'')).join(' ');let x=540-X.measureText(full).width/2;
+  ln.forEach(w=>{const red=w.includes('*');const s=w.replace(/\*/g,'');X.fillStyle=red?'#ff5a4a':'#fbf6ec';X.textAlign='left';X.fillText(s,x,y0+i*76);x+=X.measureText(s+' ').width})});X.restore()}
+// ---------- line-art props
+function glow(fn,col=LINE,w=4,a=1){X.save();X.globalAlpha*=a;X.strokeStyle=col;X.lineWidth=w;X.lineCap='round';X.lineJoin='round';X.shadowColor=col;X.shadowBlur=14;fn();X.restore()}
+function figure(x,y,s,u,col=PH,a=1,walk=0,slump=0){X.save();X.translate(x,y);X.scale(s/100,s/100);X.rotate(-slump*1.2);glow(()=>{X.beginPath();X.arc(0,-150,18,0,7);X.stroke();X.beginPath();X.moveTo(0,-132);X.lineTo(0,-60);
+  const sw=walk?Math.sin(u*10)*26:0;X.lineTo(-18+sw,0);X.moveTo(0,-60);X.lineTo(18-sw,0);X.moveTo(0,-115);X.lineTo(-30-sw*.6,-70);X.moveTo(0,-115);X.lineTo(30+sw*.6,-70);X.stroke()},col,5,a);X.restore()}
+const GRN='#e9b44c',RD2='#ff4a3d',PH='#fbe9cf';
+function arcPt(p0,p1,p2,k){const a=(1-k)*(1-k),b=2*(1-k)*k,c=k*k;return[a*p0[0]+b*p1[0]+c*p2[0],a*p0[1]+b*p1[1]+c*p2[1]]}
+function flight(p0,p1,p2,k,col=FIRE,w=6){if(k<=0)return;const kk=cl(k);X.save();X.globalCompositeOperation='lighter';X.lineCap='round';
+ for(let i=0;i<40;i++){const a0=Math.max(0,kk-(i+1)*.012),a1=Math.max(0,kk-i*.012);const p=arcPt(p0,p1,p2,a0),q=arcPt(p0,p1,p2,a1);X.strokeStyle=col;X.globalAlpha=(1-i/40)*.9;X.lineWidth=w*(1-i/40)+1;X.beginPath();X.moveTo(p[0],p[1]);X.lineTo(q[0],q[1]);X.stroke()}
+ if(k<1){const h=arcPt(p0,p1,p2,kk);const g=X.createRadialGradient(h[0],h[1],0,h[0],h[1],40);g.addColorStop(0,'rgba(255,240,200,1)');g.addColorStop(1,'rgba(255,140,40,0)');X.globalAlpha=1;X.fillStyle=g;X.beginPath();X.arc(h[0],h[1],40,0,7);X.fill()}X.restore()}
+function counter(lab,v,x,y,col=CRE,size=120){txt(lab,x,y-size-10,'34px JB',FIRE,'center');txt(v,x,y,`${size}px AN`,col,'center')}
+function ring(P,f,n=16){const o=[];for(let i=0;i<=n;i++)o.push(P(f(i/n*Math.PI*2)));return o}
+function poly(pts,close){X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));if(close)X.closePath();X.stroke()}
+function docHead(w,a,b){txt(a,46,80,'36px TY',INK);txt(b,46,118,'23px CP','#6f6253');X.fillStyle='#b9ad95';X.fillRect(46,136,w-92,3)}
+function flap(s,x,y,t0,t,size=110,col=CRE){const ch='0123456789';let o='';for(let i=0;i<s.length;i++){const k=(t-t0-i*.08)/.5;o+=k>=1||!/[0-9]/.test(s[i])?s[i]:ch[Math.floor((t*30+i*3)%10)]}
+ X.save();X.font=`${size}px AN`;const w=X.measureText(s).width+60;X.fillStyle='rgba(10,4,6,.92)';X.fillRect(x-w/2,y-size-10,w,size+40);X.strokeStyle='rgba(242,196,99,.5)';X.lineWidth=2;X.strokeRect(x-w/2,y-size-10,w,size+40);X.fillStyle='rgba(242,196,99,.15)';X.fillRect(x-w/2,y-size/2+8,w,3);txt(o,x,y+8,`${size}px AN`,col,'center');X.restore()}
+// ---------- blackout moon style (File #75 — the Taj Mahal camouflage)
+const CRE='#f3efe6',RD='#ff4a3d',MOON='#dfe8ff',MW='#f4f7ff',CLOTH='#3f7a3a',CL2='#5fa04f',AMBR='#ffc247',IND='#8fa6ff',FIRE='#ffb14a';
+{const g=bg.getContext('2d');const gr=g.createLinearGradient(0,0,0,2320);gr.addColorStop(0,'#05081a');gr.addColorStop(.55,'#0b1030');gr.addColorStop(1,'#120a14');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ for(let i=0;i<900;i++){const a=rnd()*.7;g.fillStyle=`rgba(230,236,255,${a*a})`;const r=rnd()*1.8+.3;g.beginPath();g.arc(rnd()*1480,rnd()*1500,r,0,7);g.fill()}
+ const mg=g.createRadialGradient(1120,420,10,1120,420,420);mg.addColorStop(0,'rgba(230,236,255,.35)');mg.addColorStop(.12,'rgba(230,236,255,.12)');mg.addColorStop(1,'rgba(230,236,255,0)');g.fillStyle=mg;g.fillRect(0,0,1480,1200);
+ g.fillStyle='rgba(240,244,255,.92)';g.beginPath();g.arc(1120,420,58,0,7);g.fill();g.fillStyle='rgba(5,8,26,1)';g.beginPath();g.arc(1146,404,52,0,7);g.fill();
+ g.strokeStyle='rgba(143,166,255,.05)';g.lineWidth=2;for(let i=0;i<40;i++){g.beginPath();g.moveTo(0,1500+i*24);g.lineTo(1480,1500+i*24);g.stroke()}}
+function searchlights(t,a=1,cx=540,base=1700){X.save();X.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const an=-Math.PI/2+Math.sin(t*.7+i*2.1)*.55;const x0=cx-360+i*360;
+ const g=X.createLinearGradient(x0,base,x0+Math.cos(an)*1500,base+Math.sin(an)*1500);g.addColorStop(0,`rgba(200,215,255,${.22*a})`);g.addColorStop(1,'rgba(200,215,255,0)');X.fillStyle=g;X.beginPath();X.moveTo(x0,base);
+ X.lineTo(x0+Math.cos(an-.06)*1600,base+Math.sin(an-.06)*1600);X.lineTo(x0+Math.cos(an+.06)*1600,base+Math.sin(an+.06)*1600);X.closePath();X.fill()}X.restore()}
+// 3D wireframe Taj (y down, ground y=0; x,z plinth)
+const onion=h=>{/* h 0..1 up the dome; radius */ if(h<.08)return .30; const k=(h-.08)/.92; return Math.max(0,.30+.10*Math.sin(Math.min(1,k*1.6)*Math.PI*.55)-(k>.45?.40*Math.pow((k-.45)/.55,1.4):0))};
+function tajParts(){return{plinthH:.12,bH:.62,b:.56,dome0:.62+.12,domeH:.78,min:[[.95,.95],[-.95,.95],[.95,-.95],[-.95,-.95]],minH:1.05,minR:.06}}
+function taj(cx,cy,s,ry,rx,u,a=1,col=MOON,veil=0,lights=1){if(a<=0)return;const T=tajParts();X.save();X.globalAlpha*=a;const P=p=>P3(p,cx,cy,s,ry,rx);
+ const pl=-T.plinthH, top=pl-T.bH, d0=top-.12;
+ glow(()=>{
+  // plinth
+  for(const y of [0,pl])poly([[-1.1,y,-1.1],[1.1,y,-1.1],[1.1,y,1.1],[-1.1,y,1.1]].map(P),1);
+  for(const [x,z] of [[-1.1,-1.1],[1.1,-1.1],[1.1,1.1],[-1.1,1.1]])poly([[x,0,z],[x,pl,z]].map(P));
+  // main building (chamfered square)
+  const b=T.b,c=.16;const oct=y=>[[-b+c,y,-b],[b-c,y,-b],[b,y,-b+c],[b,y,b-c],[b-c,y,b],[-b+c,y,b],[-b,y,b-c],[-b,y,-b+c]];
+  for(const y of [pl,top,pl+(top-pl)*.5])poly(oct(y).map(P),1);
+  oct(0).forEach(([x,,z])=>poly([[x,pl,z],[x,top,z]].map(P)));
+  // iwan arches on 4 faces
+  for(let f=0;f<4;f++){const an=f*Math.PI/2;const R=(x,y)=>[Math.cos(an)*x+Math.sin(an)*(b+.001),y,-Math.sin(an)*x+Math.cos(an)*(b+.001)];
+   const pts=[];for(let i=0;i<=12;i++){const q=i/12;const x=-.16+.32*q;const y=pl-.32-Math.sin(q*Math.PI)*.14-(Math.abs(q-.5)<.08?.04:0);pts.push(R(x,y))}poly([R(-.16,pl),...pts,R(.16,pl)].map(P));poly([R(-.22,pl),R(-.22,top+.05),R(.22,top+.05),R(.22,pl)].map(P))}
+  // drum + onion dome
+  for(const y of [top,d0])poly(ring(P,th=>[Math.cos(th)*.28,y,Math.sin(th)*.28],20));
+  for(const th of [0,Math.PI/2,Math.PI,1.5*Math.PI,Math.PI/4,3*Math.PI/4,5*Math.PI/4,7*Math.PI/4]){const pts=[];for(let h=0;h<=1.001;h+=.05)pts.push(P([Math.cos(th)*onion(h),d0-h*T.domeH,Math.sin(th)*onion(h)]));poly(pts)}
+  for(let h=0;h<=.9;h+=.11)poly(ring(P,th=>[Math.cos(th)*onion(h),d0-h*T.domeH,Math.sin(th)*onion(h)],22));
+  poly([[0,d0-T.domeH,0],[0,d0-T.domeH-.16,0]].map(P));
+  // chhatris
+  for(const [x,z] of [[.36,.36],[-.36,.36],[.36,-.36],[-.36,-.36]]){poly(ring(P,th=>[x+Math.cos(th)*.08,top,z+Math.sin(th)*.08],10));const pts=[];for(let i=0;i<=8;i++){const th=i/8*Math.PI;pts.push(P([x+Math.cos(th)*.08,top-.06-Math.sin(th)*.1,z]))}poly(pts)}
+  // minarets
+  for(const [x,z] of T.min){for(const y of [pl,pl-.35,pl-.7,pl-T.minH])poly(ring(P,th=>[x+Math.cos(th)*T.minR,y,z+Math.sin(th)*T.minR],10));
+   for(const th of [0,Math.PI/2,Math.PI,1.5*Math.PI])poly([[x+Math.cos(th)*T.minR,pl,z+Math.sin(th)*T.minR],[x+Math.cos(th)*T.minR*.8,pl-T.minH,z+Math.sin(th)*T.minR*.8]].map(P));
+   const pts=[];for(let i=0;i<=8;i++){const th=i/8*Math.PI;pts.push(P([x+Math.cos(th)*.08,pl-T.minH-Math.sin(th)*.12,z]))}poly(pts)}
+ },col,2.6,1);
+ // floodlights glow on the white marble
+ if(lights>0){const p=P([0,d0-T.domeH*.45,0]);X.save();X.globalCompositeOperation='lighter';const g=X.createRadialGradient(p[0],p[1],0,p[0],p[1],s*.9);g.addColorStop(0,`rgba(220,230,255,${.22*lights})`);g.addColorStop(1,'rgba(220,230,255,0)');X.fillStyle=g;X.beginPath();X.arc(p[0],p[1],s*.9,0,7);X.fill();X.restore()}
+ // green veil: drops from the top of each part
+ if(veil>0){X.save();const drape=(pts)=>{X.fillStyle=CLOTH;X.globalAlpha=.93;X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.fill();X.globalAlpha=.5;X.strokeStyle=CL2;X.lineWidth=2;
+   const n=pts.length/2|0;for(let i=1;i<6;i++){const f=i/6;const L=pts[Math.floor(f*(n-1))],R=pts[pts.length-1-Math.floor(f*(n-1))];}X.restore();X.save()};
+  // dome silhouette
+  const H=T.domeH,hTop=1;const hBot=Math.max(0,1-veil*1.25);const left=[],right=[];
+  for(let h=hTop;h>=hBot-1e-6;h-=.04){const pc=P([0,d0-h*H,0]);const r=Math.max(onion(Math.min(h,1)),.02)*s*(4/(4+pc[2]))*1.06;left.push([pc[0]-r,pc[1]]);right.unshift([pc[0]+r,pc[1]])}
+  const tip=P([0,d0-H-.16,0]);if(left.length>1){X.save();X.fillStyle=CLOTH;X.globalAlpha=.94;X.beginPath();X.moveTo(tip[0],tip[1]);left.forEach(p=>X.lineTo(p[0],p[1]+Math.sin(p[0]*.05+u*3)*3));right.forEach(p=>X.lineTo(p[0],p[1]+Math.sin(p[0]*.05+u*3)*3));X.closePath();X.fill();
+   X.strokeStyle=CL2;X.lineWidth=3;X.globalAlpha=.6;for(let i=-3;i<=3;i++){X.beginPath();X.moveTo(tip[0],tip[1]+10);const lb=left[left.length-1],rb=right[0];X.quadraticCurveTo(tip[0]+i*s*.06,(tip[1]+lb[1])/2,lerp(lb[0],rb[0],(i+3)/6),lb[1]+Math.sin(i+u*3)*4);X.stroke()}X.restore()}
+  // minaret sleeves
+  for(const [x,z] of T.min){const k=cl(veil*1.3-.15);if(k<=0)continue;const t0=P([x,pl-T.minH-.12,z]),b0=P([x,pl-T.minH-.12+(T.minH+.12)*k,z]);const w=.11*s*(4/(4+t0[2]));
+   X.save();X.fillStyle=CLOTH;X.globalAlpha=.94;X.beginPath();X.moveTo(t0[0]-w*.6,t0[1]);X.lineTo(t0[0]+w*.6,t0[1]);X.lineTo(b0[0]+w,b0[1]);X.lineTo(b0[0]-w,b0[1]);X.closePath();X.fill();
+   X.strokeStyle=CL2;X.globalAlpha=.6;X.lineWidth=2;for(let i=-1;i<=1;i++){X.beginPath();X.moveTo(t0[0]+i*w*.3,t0[1]);X.lineTo(b0[0]+i*w*.7,b0[1]);X.stroke()}X.restore()}
+  X.restore()}
+ X.restore()}
+function bamboo(cx,cy,s,ry,rx,k,a=1){if(k<=0)return;const T=tajParts();const pl=-T.plinthH,top=pl-T.bH,d0=top-.12;const P=p=>P3(p,cx,cy,s,ry,rx);X.save();X.globalAlpha*=a;
+ glow(()=>{const n=14;for(let i=0;i<n;i++){if(i/n>k*1.2)break;const th=i/n*Math.PI*2;const r=.48;poly([[Math.cos(th)*r,top,Math.sin(th)*r],[Math.cos(th)*r*.35,d0-T.domeH-.05,Math.sin(th)*r*.35]].map(P))}
+  for(let j=0;j<8;j++){if(j/8>k)break;const f=j/8;const r=lerp(.48,.2,f);poly(ring(P,th=>[Math.cos(th)*r,top-(T.domeH+.15)*f,Math.sin(th)*r],16))}},'#d8b26a',3.5,1);X.restore()}
+// map
+const proj=geoMercator().center([75.6,29.6]).scale(4200).translate([540,900]);const gp=geoPath(proj,X);const land=topo.feature(W,W.objects.countries);
+const BASE={SRINAGAR:[74.77,34.0],PATHANKOT:[75.63,32.23],AMRITSAR:[74.8,31.7],AMBALA:[76.8,30.37],AGRA:[77.96,27.16],JODHPUR:[73.05,26.25],UTTARLAI:[71.48,25.81]};
+const ORIG={SRINAGAR:[73.1,33.6],PATHANKOT:[72.6,32.1],AMRITSAR:[73.2,31.4],AMBALA:[72.6,32.0],AGRA:[71.5,30.3],JODHPUR:[70.0,28.0],UTTARLAI:[69.2,27.2]};
+function mapd(a=1){X.save();X.globalAlpha*=a;X.beginPath();gp(land);X.fillStyle='rgba(16,22,52,.94)';X.fill();X.strokeStyle='rgba(143,166,255,.5)';X.lineWidth=3;X.stroke();
+ X.strokeStyle='rgba(143,166,255,.07)';X.lineWidth=1;for(let i=0;i<30;i++){X.beginPath();X.moveTo(0,i*70);X.lineTo(1080,i*70);X.stroke();X.beginPath();X.moveTo(i*70,0);X.lineTo(i*70,1920);X.stroke()}X.restore()}
+function boom(x,y,k){if(k<=0||k>1)return;X.save();X.globalCompositeOperation='lighter';const r=20+90*ease(k);const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,240,200,${1-k})`);g.addColorStop(.5,`rgba(255,120,40,${.8*(1-k)})`);g.addColorStop(1,'rgba(255,60,20,0)');X.fillStyle=g;X.beginPath();X.arc(x,y,r,0,7);X.fill();
+ X.strokeStyle=`rgba(255,200,120,${1-k})`;X.lineWidth=4;X.beginPath();X.arc(x,y,r*1.2,0,7);X.stroke();X.restore()}
+function jetIcon(x,y,an,sz=30,col=RD){X.save();X.translate(x,y);X.rotate(an);X.fillStyle=col;X.shadowColor=col;X.shadowBlur=14;X.beginPath();X.moveTo(sz,0);X.lineTo(-sz*.6,-sz*.7);X.lineTo(-sz*.3,0);X.lineTo(-sz*.6,sz*.7);X.closePath();X.fill();X.restore()}
+function lamp(x,y,on,sz=34){X.save();X.translate(x,y);if(on>0){X.globalCompositeOperation='lighter';const g=X.createRadialGradient(0,0,0,0,0,sz*2.4);g.addColorStop(0,`rgba(255,230,160,${.6*on})`);g.addColorStop(1,'rgba(255,230,160,0)');X.fillStyle=g;X.beginPath();X.arc(0,0,sz*2.4,0,7);X.fill();X.globalCompositeOperation='source-over'}
+ X.fillStyle=on>.5?'#ffe7a8':'#2a2f45';X.strokeStyle='#8fa6ff';X.lineWidth=3;X.beginPath();X.arc(0,0,sz*.6,0,7);X.fill();X.stroke();X.fillRect(-sz*.25,sz*.55,sz*.5,sz*.35);X.restore()}
+function reticle(x,y,r,u,col=RD){X.save();X.strokeStyle=col;X.lineWidth=4;X.shadowColor=col;X.shadowBlur=12;X.beginPath();X.arc(x,y,r,0,7);X.stroke();X.beginPath();X.arc(x,y,r*.55,u*2,u*2+4.5);X.stroke();
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){X.beginPath();X.moveTo(x+dx*r*.75,y+dy*r*.75);X.lineTo(x+dx*r*1.3,y+dy*r*1.3);X.stroke()}X.restore()}
+function silhouette(y){X.save();X.fillStyle='#03040c';X.beginPath();X.moveTo(0,1920);X.lineTo(0,y);for(let x=0;x<=1080;x+=40){X.lineTo(x,y-((x*37)%90)*.4-(x%160<40?30:0))}X.lineTo(1080,1920);X.closePath();X.fill();X.restore()}
+let SC=[],TOTAL=36,SFX=[];let ENDK=3.4;
+window.setT=(s,T)=>{SC=s;TOTAL=T;SFX=[];const e=SC[SC.length-1];ENDK=e[3]-e[1]+e[4]+.05;
+ for(const sc of SC){const [id,s0,s1]=sc;const add=(dt,k)=>SFX.push([+(s0+dt).toFixed(3),k]);
+  if(id!=='hook')add(0,'whoosh');
+  ({hook:()=>{add(.02,'rise');add(1.3,'whoosh');add(1.6,'scrape');add(2.6,'stamp')},
+    strike:()=>{add(.3,'beep');for(let i=0;i<7;i++)add(.6+i*.25,'jet');add(2.3,'boom');add(2.9,'boom');add(3.2,'alarm');add(3.6,'stamp')},
+    beacon:()=>{add(.3,'rise');add(1.4,'beep');add(1.9,'beep');add(2.4,'alarm');add(2.6,'pop');add(3.0,'whoosh');add(3.2,'paper')},
+    cloth:()=>{add(.2,'scrape');add(1.6,'whoosh');for(let i=0;i<5;i++)add(2.4+i*.25,'tick');add(3.8,'stamp')},
+    bamboo:()=>{add(.15,'paper');add(1.0,'pop');add(2.8,'whoosh');for(let i=0;i<8;i++)add(3.0+i*.22,'tick');add(5.0,'stamp')},
+    plan:()=>{add(.1,'paper');add(.5,'type');add(2.6,'marker');add(3.2,'marker');add(4.0,'stamp')},
+    loop:()=>{add(.05,'rise');add(.8,'stamp');add(2.0,'pop');add(ENDK,'whoosh');add(ENDK+.05,'glitch');add(ENDK+.15,'thud')}}[id]||(()=>{}))();
+ }};
+window.getSFX=()=>SFX;
+function heroPhoto(k){cover('hero',0,0,1080,1920,.5,.5,1.0,'blur(22px) brightness(.3) saturate(.6)');const z=lerp(1.0,1.1,cl(k));cover('hero',0,520,1080,1080,.45,.5,z,'contrast(1.15) brightness(1.0)');X.strokeStyle='rgba(255,255,255,.25)';X.lineWidth=2;X.strokeRect(0,520,1080,1080)}
+function heroText(){const tg=X.createLinearGradient(0,0,0,640);tg.addColorStop(0,'rgba(4,6,18,.97)');tg.addColorStop(1,'rgba(4,6,18,0)');X.fillStyle=tg;X.fillRect(0,0,1080,640);
+ X.save();X.shadowColor='#000';X.shadowBlur=24;txt('INDIA MADE THE TAJ MAHAL',540,262,'84px AN',CRE,'center');txt('DISAPPEAR',540,384,'130px AN',RD,'center');txt('1971 WAR · AGRA',540,456,'40px AN',IND,'center');X.restore();
+ X.fillStyle='rgba(4,6,18,.86)';X.fillRect(60,1632,960,46);X.font='500 24px JB';X.fillStyle='#ff6a5a';X.textAlign='left';X.fillText('● REAL PHOTO',80,1664);X.fillStyle=IND;X.fillText('The Taj Mahal at night, July 1945',290,1664)}
+function archive(key,x,y,w,h,rot,t,t0,t1,lab,sub,tag,fx=.5,fy=.5,z0=1){if(t<t0||t>t1+.4)return;const kin=back((t-t0)/.4),kout=eio((t-t1)/.4);X.save();X.translate(x+kout*1300,lerp(y-1100,y,kin));X.rotate(rot+kout*.35);
+ shadowed(()=>{X.fillStyle='#efe6d0';X.fillRect(-w/2-16,-h/2-16,w+32,h+96)},46,18,.6);cover(key,-w/2,-h/2,w,h,fx,fy,z0*(1+.08*cl((t-t0)/(t1-t0))),'contrast(1.1)');pinhead(0,-h/2-2);
+ X.font='500 23px JB';X.fillStyle='#2a1f16';X.textAlign='left';X.fillText(lab,-w/2,h/2+44);X.font='500 18px JB';X.fillStyle='#6f6253';X.fillText(sub,-w/2,h/2+70);X.font='500 22px JB';const tw=X.measureText(tag).width+30;X.fillStyle='rgba(10,8,6,.82)';X.fillRect(-w/2+10,-h/2+10,tw,38);X.fillStyle='#ff6a5a';X.fillText(tag,-w/2+20,-h/2+37);X.restore()}
+const S={
+ hook(u){
+  if(u<1.42){const k=u/1.3;heroPhoto(k);heroText();
+   bracket(540,1010,lerp(1000,560,ease(k*1.5)),cl(u/.12)*(.75+.25*Math.sin(u*22)),RED,lerp(1000,560,ease(k*1.5)));
+   if(u>1.3){X.fillStyle=`rgba(255,255,255,${.85*(1-(u-1.3)/.12)})`;X.fillRect(0,0,1080,1920)}return}
+  X.save();shake(u,2.6,14);searchlights(u,1);label('AGRA · DECEMBER 1971',60,330,IND,30);
+  const v=cl((u-1.55)/1.0);taj(540,1130,300,.12+u*.05,.28,u,1,MOON,v,1-v);silhouette(1560);
+  flap('1971',540,560,1.45,u,110,CRE);
+  if(u>2.6)stamp('HIDDEN',790,1440,-.08,2.6,u,96,RED);X.restore();
+ },
+ strike(u){X.save();shake(u,2.3,16);shake(u,2.9,12);mapd(cl(u/.2));label('3 DEC 1971 · PAKISTAN AIR FORCE STRIKES',60,330,AMBR,28);
+  const keys=Object.keys(BASE);keys.forEach((k,i)=>{const t0=.5+i*.22;const p=proj(ORIG[k]),q=proj(BASE[k]);const m=[(p[0]+q[0])/2,(p[1]+q[1])/2-60];const kk=cl((u-t0)/.9);
+   if(kk>0){X.save();X.setLineDash([14,10]);X.strokeStyle=k==='AGRA'?RD:'rgba(255,177,74,.85)';X.lineWidth=k==='AGRA'?6:4;X.beginPath();X.moveTo(p[0],p[1]);for(let j=1;j<=30*kk;j++){const s=arcPt(p,m,q,j/30);X.lineTo(s[0],s[1])}X.stroke();X.restore();
+    if(kk<1){const h=arcPt(p,m,q,kk),h2=arcPt(p,m,q,Math.min(1,kk+.02));jetIcon(h[0],h[1],Math.atan2(h2[1]-h[1],h2[0]-h[0]),k==='AGRA'?34:24,k==='AGRA'?RD:FIRE)}
+    else{boom(q[0],q[1],(u-t0-.9)/.8)}}
+   if(u>t0+.9){const e=back((u-t0-.9)/.3);pinhead(q[0],q[1]-16*e,k==='AGRA'?RED:'#ffb14a');X.save();X.globalAlpha=cl((u-t0-.9)/.2);const big=k==='AGRA';const f=big?'56px AN':'30px AN';X.font=f;const w=X.measureText(k).width+24;
+    const right=['UTTARLAI','JODHPUR'].includes(k);const x=right?q[0]-30-w:q[0]+26;X.fillStyle='rgba(4,6,18,.88)';X.fillRect(x,q[1]-(big?50:32),w,big?68:44);txt(k,x+12,q[1]+(big?8:2),f,big?RD:CRE);X.restore()}});
+  const ag=proj(BASE.AGRA);if(u>2.6){const pul=(u*1.6)%1;X.save();X.strokeStyle=`rgba(255,74,61,${1-pul})`;X.lineWidth=5;X.beginPath();X.arc(ag[0],ag[1],20+pul*90,0,7);X.stroke();X.restore()}
+  if(u>3.2&&Math.floor(u*5)%2===0){X.fillStyle='rgba(255,40,40,.1)';X.fillRect(0,0,1080,1920)}
+  if(u>3.6)stamp('TARGET: AGRA',540,1380,-.05,3.6,u,92,RED);X.restore();
+ },
+ beacon(u){X.save();shake(u,2.4,10);
+  if(u<3.0){searchlights(u,.8);label('THE TAJ · SAME CITY AS THE AIRBASE',60,330,IND,28);
+   taj(540,1150,330,.3+u*.12,.22,u,1,MW,0,1.3);silhouette(1580);
+   const k=ease(cl((u-.9)/1.2));reticle(lerp(880,540,k),lerp(600,820,k),lerp(160,120,k),u,u>2.4?RD:'#ffd27a');
+   if(u>1.2){X.save();X.globalAlpha=cl((u-1.2)/.2);bigbox('WHITE MARBLE',90,560,MW,64);X.restore()}
+   if(u>1.7){X.save();X.globalAlpha=cl((u-1.7)/.2);bigbox('~73 M TALL',90,680,AMBR,64);X.restore()}
+   if(u>2.4){X.save();X.globalAlpha=cl((u-2.4)/.2);label('LOCKED ON',650,1000,RD,32);X.restore()}X.restore();return}
+  archive('dusk',540,860,920,560,-.03,u,3.0,6,'The Taj seen across the Yamuna, Agra','Photo 2010 · visible for miles','● REAL PHOTO',.6,.45,1.25);
+  if(u>3.3)stamp('NO PILOT COULD MISS',540,1360,-.05,3.3,u,70,RED);X.restore();
+ },
+ cloth(u){X.save();shake(u,3.8,12);
+  if(u<3.1){searchlights(u,cl(1-(u-2.2)/.8));label('CAMOUFLAGE · GREEN CLOTH',60,330,CL2,30);
+   const v=ease(cl((u-.2)/1.8));taj(540,1150,330,-.15+u*.06,.24,u,1,MOON,v,cl(1-(u-2.3)/.8));silhouette(1580);
+   for(let i=0;i<5;i++)lamp(220+i*160,1480,u>2.4+i*.25?0:1,30);
+   if(u>2.4){X.save();X.globalAlpha=cl((u-2.4)/.2);bigbox('LIGHTS: OFF',90,600,AMBR,64);X.restore()}
+   if(u>2.6){X.fillStyle=`rgba(0,0,0,${.35*cl((u-2.6)/.5)})`;X.fillRect(0,0,1080,1920)}X.restore();return}
+  archive('minaret',540,860,620,820,.03,u,3.1,6,'One of the four minarets','Photo 2020 · these were veiled too','● REAL PHOTO',.5,.5);
+  if(u>3.8)stamp('CAMOUFLAGED',540,1420,-.06,3.8,u,92,'#5fd37a');X.restore();
+ },
+ bamboo(u){X.save();shake(u,5.0,12);
+  if(u<2.8){X.fillStyle='rgba(30,22,10,.35)';X.fillRect(0,0,1080,1920);label('WORLD WAR II · c.1943',60,330,AMBR,30);
+   archive('scaf',540,880,760,900,-.02,u,.05,2.6,'Bamboo scaffolding over the dome, c.1943','Aerial photo · John Atherton · CC BY-SA','● REAL PHOTO',.62,.62,1.6);
+   if(u>1.0){X.save();X.globalAlpha=cl((u-1.0)/.2);const r=back((u-1.0)/.3);bracket(560,840,240*r,1,RED,220*r);label('THE DOME',660,720,RD,30);X.restore()}X.restore();return}
+  const v=u-2.8;searchlights(u,.5);flap('1942',800,560,2.8,u,96,CRE);
+  taj(470,1180,330,1.1+u*.1,.25,u,1,MOON,0,.4);bamboo(470,1180,330,1.1+u*.1,.25,cl(v/1.8),1);silhouette(1580);
+  if(v>1.6){X.save();X.globalAlpha=cl((v-1.6)/.3);bigbox('FROM THE AIR:',90,600,CRE,58);bigbox('"JUST BAMBOO"',90,720,AMBR,70);X.restore()}
+  if(u>5.0)stamp('DISGUISED',780,1440,-.08,5.0,u,92,RED);X.restore();
+ },
+ plan(u){X.save();shake(u,4.0,14);label('DECEMBER 2001 · TENSION AGAIN',60,330,IND,30);
+  card(540,880,920,860,.012,enter(.05,u),(w,h)=>{docHead(w,'NEWS REPORT · AGRA, 28 DEC 2001','AFP via Dawn (summary)');
+   typed('"TAJ MAHAL TO TAKE THE VEIL',46,240,'40px TY',cl((u-.3)/.5),INK);typed('IN EVENT OF WAR"',46,295,'40px TY',cl((u-.8)/.3),INK);
+   typed('COVER ......... DOME + MINARETS',46,400,'36px CP',cl((u-1.2)/.3),INK);
+   typed('LADDERS ....... ARRANGED',46,470,'36px CP',cl((u-1.5)/.3),'#7a1010');
+   typed('ROPES ......... BEING BROUGHT IN',46,540,'36px CP',cl((u-1.8)/.3),'#7a1010');
+   typed('LAST TIME ..... 1971 WAR',46,610,'36px CP',cl((u-2.1)/.3),INK);
+   hl(40,430,560,58,(u-2.6)/.3);hl(40,500,700,58,(u-3.2)/.3);
+   txt('Source: Dawn / AFP, 29 Dec 2001 · ASI officials in Agra',46,h-40,'22px CP','#6f6253')});
+  if(u>4.0)stamp('READY TO VEIL',540,1420,-.05,4.0,u,92,RED);X.restore();
+ },
+ loop(u){
+  if(u>=ENDK){const k=(u-ENDK)/1.5;heroPhoto(1+k*.3);heroText();
+   if(u<ENDK+.15){X.fillStyle=`rgba(255,255,255,${.8*(1-(u-ENDK)/.15)})`;X.fillRect(0,0,1080,1920)}
+   bracket(540,1010,560,.85,RED,560);
+   X.fillStyle='rgba(4,6,18,.82)';X.fillRect(150,1500,780,70);txt('Follow @currentcove_ for File #76',540,1548,'38px CP',CRE,'center');X.fillStyle='rgba(4,6,18,.92)';X.fillRect(30,1600,1020,210);
+   X.font='500 17px JB';X.fillStyle='rgba(240,232,220,.92)';X.textAlign='center';CRED.forEach((s,i)=>X.fillText(s,540,1632+i*28));return}
+  X.save();shake(u,.8,14);searchlights(u,.9);label('1942 · 1971 · 2001',60,330,IND,30);
+  const v=cl(1-u/1.4);taj(540,1150,320,.1+u*.08,.24,u,1,MW,v,1-v);silhouette(1580);
+  if(u>.8)stamp('NEVER HIT',790,560,-.08,.8,u,96,'#5fd37a');
+  if(u>2.0){X.save();X.globalAlpha=cl((u-2.0)/.25);bigbox('WHICH WOULD YOU HIDE FIRST?',70,1460,CRE,62,940);X.restore()}
+  X.restore();
+ }};
+let CRED=[];
+window.frame=t=>{X.setTransform(1,0,0,1,0,0);X.filter='none';
+ const sc=SC.find(s=>t>=s[1]&&t<s[2])||SC[SC.length-1];const id=sc[0],u=t-sc[1];
+ const whipIn=id==='hook'?1:ease(u/.22);const dx=(1-whipIn)*700;
+ X.save();X.translate(540+dx,960);const z=1.03+.02*Math.sin(t*.25)+.03*cl(u/6);X.scale(z,z);X.translate(-540,-960);
+ X.drawImage(bg,-200,-200-t*6);vign(.6);
+ (S[id]||(()=>{}))(u);
+ X.restore();
+ const bare=(id==='hook'&&u<1.42)||(id==='loop'&&u>ENDK);
+ if(dx>2){X.save();X.globalAlpha=Math.min(.5,dx/900);X.filter='blur(14px)';X.drawImage(C,-60,0);X.restore()}
+ X.save();X.fillStyle='rgba(4,6,18,.8)';X.fillRect(0,40,1080,74);txt('CURRENT COVE FILES · #75',60,90,'30px AN',IND);txt('THE VANISHING TAJ',1020,90,'30px AN','#ff5a4a','right');X.restore();
+ if(!bare)caption(sc,t);
+ txt('@currentcove_',540,1868,'30px CP','rgba(246,241,230,.75)','center');
+};
+fetch('media/credits.json').then(r=>r.json()).then(c=>{const f=k=>c[k]?`${(c[k].artist||'unknown').slice(0,40)} (${c[k].license})`:'';CRED=['Photos (Wikimedia Commons): Taj at night 1945 – '+f('hero'),'Dome scaffolding c.1943 – '+f('scaf'),'Minaret 2020 – '+f('minaret')+' · Taj at dusk 2010 – '+f('dusk'),'3D models, map and document card are illustrative reconstructions','Sources: Dawn/AFP 2001, Outlook Traveller, WION, Wikipedia · AI narration']}).catch(()=>0);
+Promise.all([...['58px SER','60px SERI','30px CP','40px AN','40px TY','500 24px JB'].map(f=>document.fonts.load(f)),...Object.values(IMG).map(i=>i.decode().catch(()=>0))]).then(()=>{window.go=true});
+</script></body></html>
