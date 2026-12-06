@@ -1,0 +1,219 @@
+<!doctype html><html><head><meta charset=utf-8><style>
+@font-face{font-family:SER;src:url('file:///root/fonts/DMSerifDisplay-Regular.ttf')}
+@font-face{font-family:SERI;src:url('file:///root/fonts/DMSerifDisplay-Italic.ttf')}
+@font-face{font-family:AN;src:url('file:///root/fonts/Anton-Regular.ttf')}
+@font-face{font-family:TY;src:url('file:///root/fonts/SpecialElite-Regular.ttf')}
+@font-face{font-family:CP;src:url('file:///root/fonts/CourierPrime-Regular.ttf')}
+@font-face{font-family:JB;src:url('file:///root/fonts/jetbrains-mono-latin-500-normal.woff2');font-weight:500}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#04080f}canvas{position:absolute;inset:0}
+</style>
+</head><body><canvas id=c width=1080 height=1920></canvas><script type="importmap">{"imports":{"d3-geo":"../geo/node_modules/d3-geo/src/index.js","d3-array":"../geo/node_modules/d3-array/dist/d3-array.mjs","internmap":"../geo/node_modules/internmap/src/index.js","topojson-client":"../geo/node_modules/topojson-client/src/index.js"}}</script><script type=module>
+import {geoOrthographic,geoPath,geoGraticule10} from "d3-geo";import * as topo from "topojson-client";import W from "../geo/world.js";
+// Current Cove Files #78 — The Nizam's gold tiffin heist — security-cam noir.
+const C=document.getElementById('c'),X=C.getContext('2d');
+const RED='#e8372c',GOLD='#e9b44c',GL='#f6d79a',INK='#1d1a16',PAPER='#ece3cf',SNOW='#f6f1e6',NAVY='#0a0d14',LINE='#eef6ff',TEAL='#5fe0c0';
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)},eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+ back=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+let rs=38;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const IMG={};["front","hero","museum","mumbai"].forEach(n=>{const i=new Image();i.src='media/'+n+'.jpg';IMG[n]=i});
+const has=k=>IMG[k]&&IMG[k].naturalWidth>0;
+const ICE='#9fd0ff',SNW='#f2f7ff',AMB='#ffb000';
+// background: trading-screen grid
+const bg=document.createElement('canvas');bg.width=1480;bg.height=2320;{const g=bg.getContext('2d');const gr=g.createRadialGradient(740,1000,100,740,1100,1500);gr.addColorStop(0,'#0b2a22');gr.addColorStop(.6,'#061611');gr.addColorStop(1,'#020605');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ for(let i=0;i<26;i++){g.strokeStyle=`rgba(120,255,190,${.02+rnd()*.025})`;g.lineWidth=1.5;g.beginPath();const y0=rnd()*2320;for(let x=0;x<=1480;x+=40){const y=y0+Math.sin(x*.004+i)*60+Math.sin(x*.011+i*2)*20;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ for(let i=0;i<1400;i++){g.fillStyle=`rgba(150,255,200,${rnd()*.04})`;g.fillRect(rnd()*1480,rnd()*2320,2+rnd()*8,1)}}
+const tex=document.createElement('canvas');tex.width=540;tex.height=960;{const g=tex.getContext('2d');const im=g.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=rnd()*28;im.data[i]=im.data[i+1]=im.data[i+2]=v>24?0:128;im.data[i+3]=v>24?16:5}g.putImageData(im,0,0)}
+const DUST=[...Array(40)].map(()=>[rnd()*1080,rnd()*1920,1+rnd()*2,8+rnd()*20,rnd()*6]);
+// ---------- primitives
+function shadowed(fn,blur=30,oy=14,a=.45){X.save();X.shadowColor=`rgba(0,0,0,${a})`;X.shadowBlur=blur;X.shadowOffsetY=oy;fn();X.restore()}
+function enter(t0,t,dur=.4){const k=(t-t0)/dur;return{a:cl(k*3),s:lerp(1.18,1,back(k)),y:lerp(-60,0,ease(k)),k}}
+function pinhead(x,y,col=RED){X.save();X.fillStyle='rgba(0,0,0,.4)';X.beginPath();X.arc(x+4,y+6,13,0,7);X.fill();const g=X.createRadialGradient(x-4,y-4,1,x,y,13);g.addColorStop(0,'#ff9a8a');g.addColorStop(1,col);X.fillStyle=g;X.beginPath();X.arc(x,y,12,0,7);X.fill();X.restore()}
+function card(cx,cy,w,h,rot,en,draw,fill=PAPER){if(en.a<=0)return;X.save();X.globalAlpha=en.a;X.translate(cx,cy+en.y);X.rotate(rot);X.scale(en.s,en.s);
+ shadowed(()=>{X.fillStyle=fill;X.fillRect(-w/2,-h/2,w,h)},40,18,.6);X.drawImage(tex,0,0,540,960,-w/2,-h/2,w,h);pinhead(0,-h/2+18);X.translate(-w/2,-h/2);draw&&draw(w,h);X.restore()}
+function stamp(s,cx,cy,rot,t0,t,size=86,col=RED){const k=(t-t0)/.14;if(k<0)return;const sc=lerp(2.4,1,ease(k));X.save();X.globalAlpha=cl(k)*.94;X.translate(cx,cy);X.rotate(rot);X.scale(sc,sc);
+ X.font=`${size}px AN`;const w=X.measureText(s).width+size*.6,h=size*1.25;X.strokeStyle=col;X.lineWidth=size*.08;X.strokeRect(-w/2,-h/2,w,h);X.strokeRect(-w/2+size*.1,-h/2+size*.1,w-size*.2,h-size*.2);
+ X.fillStyle=col;X.textAlign='center';X.textBaseline='middle';X.fillText(s,0,size*.04);
+ X.globalCompositeOperation='destination-out';for(let i=0;i<70;i++){const r=((i*9301+49297)%233280)/233280,q=((i*4447+1931)%9973)/9973;X.globalAlpha=.5;X.fillRect(-w/2+r*w,-h/2+q*h,3+r*6,2+q*4)}X.restore()}
+function txt(s,x,y,font,col=INK,align='left'){X.font=font;X.fillStyle=col;X.textAlign=align;X.textBaseline='alphabetic';X.fillText(s,x,y)}
+function typed(s,x,y,font,k,col=INK,align='left'){const n=Math.floor(cl(k)*s.length);if(n>0)txt(s.slice(0,n)+(k<1&&k>0?'▌':''),x,y,font,col,align)}
+function hl(x,y,w,h,k,c='rgba(255,200,60,.55)'){if(k<=0)return;X.fillStyle=c;X.fillRect(x,y,w*cl(k),h)}
+function shake(t,t0,amp=14){const k=t-t0;if(k<0||k>.35)return;const a=amp*(1-k/.35);X.translate(Math.sin(k*90)*a,Math.cos(k*70)*a)}
+function cover(key,x,y,w,h,fx=.5,fy=.5,z=1,filt='contrast(1.08) saturate(.95)'){const im=IMG[key];if(!has(key))return;const iw=im.naturalWidth,ih=im.naturalHeight;const sr=Math.max(w/iw,h/ih)*z;const sw=w/sr,sh=h/sr;X.save();X.filter=filt;X.drawImage(im,(iw-sw)*fx,(ih-sh)*fy,sw,sh,x,y,w,h);X.restore()}
+function photo(key,x,y,w,h,rot,t,t0,t1,lab,sub,fx=.5,fy=.5,z0=1){if(t<t0||t>t1+.4)return;const kin=back((t-t0)/.4),kout=eio((t-t1)/.4);X.save();X.translate(x-kout*1300,lerp(y+1100,y,kin));X.rotate(rot-kout*.35);
+ shadowed(()=>{X.fillStyle='#f6f2e8';X.fillRect(-w/2-16,-h/2-16,w+32,h+96)},46,18,.6);
+ cover(key,-w/2,-h/2,w,h,fx,fy,z0*(1+.06*cl((t-t0)/(t1-t0))));pinhead(0,-h/2-2);
+ X.font='500 23px JB';X.fillStyle='#2a1f16';X.textAlign='left';X.fillText(lab,-w/2,h/2+44);X.font='500 18px JB';X.fillStyle='#6f6253';X.fillText(sub,-w/2,h/2+70);X.fillStyle='rgba(10,8,6,.82)';X.fillRect(-w/2+10,-h/2+10,190,38);X.textAlign='left';X.font='500 22px JB';X.fillStyle='#ff6a5a';X.fillText('● REAL PHOTO',-w/2+20,-h/2+37);X.restore()}
+function bracket(x,y,s,a,col=RED,sy=s){X.save();X.globalAlpha=a;X.strokeStyle=col;X.lineWidth=7;const q=Math.min(s,sy)*.26;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j])=>{X.beginPath();X.moveTo(x+i*s/2,y+j*sy/2-j*q);X.lineTo(x+i*s/2,y+j*sy/2);X.lineTo(x+i*s/2-i*q,y+j*sy/2);X.stroke()});X.restore()}
+function label(s,x,y,col=GOLD,size=26){X.save();X.font=`500 ${size}px JB`;const w=X.measureText(s).width+28;X.fillStyle='rgba(14,12,10,.9)';X.fillRect(x,y-size-6,w,size+18);X.fillStyle=col;X.fillRect(x,y-size-6,5,size+18);X.textAlign='left';X.fillText(s,x+16,y);X.restore()}
+function bigbox(s,x,y,col,size=72,w=null){X.save();X.font=`${size}px AN`;const ww=w||X.measureText(s).width+60;X.fillStyle='rgba(14,12,10,.92)';X.fillRect(x,y-size-14,ww,size+44);X.fillStyle=col;X.textAlign='left';X.fillText(s,x+30,y+6);X.restore()}
+function dust(t,a=1){X.save();X.fillStyle=`rgba(255,235,200,${.3*a})`;for(const [x,y,r,sp,ph] of DUST){const yy=((y-t*sp)%1920+1920)%1920;X.beginPath();X.arc(x+Math.sin(t+ph)*10,yy,r,0,7);X.fill()}X.restore()}
+function string(pts,k,col=RED){if(k<=0)return;X.save();X.strokeStyle=col;X.lineWidth=4;X.shadowColor='rgba(0,0,0,.5)';X.shadowBlur=6;X.shadowOffsetY=4;X.beginPath();const n=pts.length-1;const m=k*n;
+ for(let i=0;i<=Math.floor(m)&&i<=n;i++){const p=pts[i];i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])}
+ if(m<n){const i=Math.floor(m),f=m-i;X.lineTo(lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f))}X.stroke();X.restore()}
+function vign(a=.6){X.save();const vg=X.createRadialGradient(540,960,350,540,960,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${a})`);X.fillStyle=vg;X.fillRect(0,0,1080,1920);X.restore()}
+function P3(p,cx,cy,s,ry,rx){let [x,y,z]=p;let x1=x*Math.cos(ry)+z*Math.sin(ry),z1=-x*Math.sin(ry)+z*Math.cos(ry);let y1=y*Math.cos(rx)-z1*Math.sin(rx),z2=y*Math.sin(rx)+z1*Math.cos(rx);const q=4/(4+z2);return[cx+x1*s*q,cy+y1*s*q,z2]}
+// ---------- captions
+function caption(sc,t){const [id,s0,s1,v0,vd,text]=sc;const words=text.split(' ');const tot=text.replace(/\*/g,'').length;let acc=0;const shown=[];
+ for(const w of words){const st=v0+vd*acc/tot;acc+=w.replace(/\*/g,'').length+1;if(t>=st-.05)shown.push(w)}
+ if(!shown.length)return;X.save();X.font='60px SER';X.textBaseline='alphabetic';const maxW=900;const L=[[]];let lw=0;
+ const start=Math.floor((shown.length-1)/6)*6;const chunk=shown.slice(start);
+ for(const w of chunk){const ww=X.measureText(w.replace(/\*/g,'')+' ').width;if(lw+ww>maxW&&L[L.length-1].length){L.push([]);lw=0}L[L.length-1].push(w);lw+=ww}
+ const y0=1640-(L.length-1)*36;X.fillStyle='rgba(12,10,8,.7)';X.fillRect(70,y0-64,940,L.length*76+30);
+ L.forEach((ln,i)=>{const full=ln.map(w=>w.replace(/\*/g,'')).join(' ');let x=540-X.measureText(full).width/2;
+  ln.forEach(w=>{const red=w.includes('*');const s=w.replace(/\*/g,'');X.fillStyle=red?'#ff5a4a':'#fbf6ec';X.textAlign='left';X.fillText(s,x,y0+i*76);x+=X.measureText(s+' ').width})});X.restore()}
+// ---------- line-art props
+function glow(fn,col=LINE,w=4,a=1){X.save();X.globalAlpha*=a;X.strokeStyle=col;X.lineWidth=w;X.lineCap='round';X.lineJoin='round';X.shadowColor=col;X.shadowBlur=14;fn();X.restore()}
+function figure(x,y,s,u,col=PH,a=1,walk=0,slump=0){X.save();X.translate(x,y);X.scale(s/100,s/100);X.rotate(-slump*1.2);glow(()=>{X.beginPath();X.arc(0,-150,18,0,7);X.stroke();X.beginPath();X.moveTo(0,-132);X.lineTo(0,-60);
+  const sw=walk?Math.sin(u*10)*26:0;X.lineTo(-18+sw,0);X.moveTo(0,-60);X.lineTo(18-sw,0);X.moveTo(0,-115);X.lineTo(-30-sw*.6,-70);X.moveTo(0,-115);X.lineTo(30+sw*.6,-70);X.stroke()},col,5,a);X.restore()}
+const GRN='#e9b44c',RD2='#ff4a3d',PH='#fbe9cf';
+function arcPt(p0,p1,p2,k){const a=(1-k)*(1-k),b=2*(1-k)*k,c=k*k;return[a*p0[0]+b*p1[0]+c*p2[0],a*p0[1]+b*p1[1]+c*p2[1]]}
+function flight(p0,p1,p2,k,col=FIRE,w=6){if(k<=0)return;const kk=cl(k);X.save();X.globalCompositeOperation='lighter';X.lineCap='round';
+ for(let i=0;i<40;i++){const a0=Math.max(0,kk-(i+1)*.012),a1=Math.max(0,kk-i*.012);const p=arcPt(p0,p1,p2,a0),q=arcPt(p0,p1,p2,a1);X.strokeStyle=col;X.globalAlpha=(1-i/40)*.9;X.lineWidth=w*(1-i/40)+1;X.beginPath();X.moveTo(p[0],p[1]);X.lineTo(q[0],q[1]);X.stroke()}
+ if(k<1){const h=arcPt(p0,p1,p2,kk);const g=X.createRadialGradient(h[0],h[1],0,h[0],h[1],40);g.addColorStop(0,'rgba(255,240,200,1)');g.addColorStop(1,'rgba(255,140,40,0)');X.globalAlpha=1;X.fillStyle=g;X.beginPath();X.arc(h[0],h[1],40,0,7);X.fill()}X.restore()}
+function counter(lab,v,x,y,col=CRE,size=120){txt(lab,x,y-size-10,'34px JB',FIRE,'center');txt(v,x,y,`${size}px AN`,col,'center')}
+function ring(P,f,n=16){const o=[];for(let i=0;i<=n;i++)o.push(P(f(i/n*Math.PI*2)));return o}
+function poly(pts,close){X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));if(close)X.closePath();X.stroke()}
+function docHead(w,a,b){txt(a,46,80,'36px TY',INK);txt(b,46,118,'23px CP','#6f6253');X.fillStyle='#b9ad95';X.fillRect(46,136,w-92,3)}
+function flap(s,x,y,t0,t,size=110,col=CRE){const ch='0123456789';let o='';for(let i=0;i<s.length;i++){const k=(t-t0-i*.08)/.5;o+=k>=1||!/[0-9]/.test(s[i])?s[i]:ch[Math.floor((t*30+i*3)%10)]}
+ X.save();X.font=`${size}px AN`;const w=X.measureText(s).width+60;X.fillStyle='rgba(10,4,6,.92)';X.fillRect(x-w/2,y-size-10,w,size+40);X.strokeStyle='rgba(242,196,99,.5)';X.lineWidth=2;X.strokeRect(x-w/2,y-size-10,w,size+40);X.fillStyle='rgba(242,196,99,.15)';X.fillRect(x-w/2,y-size/2+8,w,3);txt(o,x,y+8,`${size}px AN`,col,'center');X.restore()}
+// ---------- security-cam noir (File #78 — the Nizam's gold tiffin heist)
+const CRE='#f3efe6',RD='#ff4a3d',CY='#8fd6ff',AU='#f2c463',AU2='#ffdf8a',FIRE='#ffb14a',GRN2='#5fe08a',CAM='#9cf0c4',RUBY='#ff3b5c',EMR='#33e08a',DIA='#e8f6ff';
+{const g=bg.getContext('2d');const gr=g.createRadialGradient(740,1000,80,740,1100,1500);gr.addColorStop(0,'#14202e');gr.addColorStop(.6,'#0a111b');gr.addColorStop(1,'#04070c');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ for(let i=0;i<2320;i+=4){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,i,1480,1.5)}
+ g.strokeStyle='rgba(242,196,99,.05)';g.lineWidth=2;for(let i=0;i<9;i++){g.beginPath();g.arc(740,1160,180+i*120,0,7);g.stroke()}
+ for(let i=0;i<400;i++){const a=rnd()*.6;g.fillStyle=`rgba(255,220,150,${a*a*.5})`;g.beginPath();g.arc(rnd()*1480,rnd()*2320,rnd()*1.6+.3,0,7);g.fill()}}
+// 3D gold three-tier tiffin: tiers y in [-.15..-.6],[-.65..-1.1],[-1.15..-1.6], lid dome to -1.85, side rods + handle; open lifts top tier
+const GEMS=[...Array(30)].map((_,i)=>[i%3,(i*137.5)%360*Math.PI/180,[DIA,RUBY,EMR][i%3]]);
+function tiffin(cx,cy,s,ry,rx,gem=1,open=0,a=1,col=AU){if(a<=0)return;X.save();X.globalAlpha*=a;const P=p=>P3(p,cx,cy,s,ry,rx);const R=.62;
+ const tiers=[[0,-.45],[-.5,-.95],[-1.0-open*.5,-1.45-open*.5]];
+ X.save();tiers.forEach(([y0,y1])=>{const tp=ring(P,th=>[Math.cos(th)*R,y1,Math.sin(th)*R],22),bp=ring(P,th=>[Math.cos(th)*R,y0,Math.sin(th)*R],22);
+   const g=X.createLinearGradient(P([-R,0,0])[0],0,P([R,0,0])[0],0);g.addColorStop(0,'rgba(120,80,20,.55)');g.addColorStop(.35,'rgba(255,215,120,.55)');g.addColorStop(.6,'rgba(200,150,50,.45)');g.addColorStop(1,'rgba(90,60,15,.55)');X.fillStyle=g;
+   X.beginPath();bp.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.fill();X.beginPath();tp.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.fill();
+   const L0=P([-R,y0,0]),L1=P([-R,y1,0]),R0=P([R,y0,0]),R1=P([R,y1,0]);X.beginPath();X.moveTo(L0[0],L0[1]);X.lineTo(L1[0],L1[1]);X.lineTo(R1[0],R1[1]);X.lineTo(R0[0],R0[1]);X.fill()});X.restore();
+ glow(()=>{tiers.forEach(([y0,y1])=>{poly(ring(P,th=>[Math.cos(th)*R,y0,Math.sin(th)*R],22));poly(ring(P,th=>[Math.cos(th)*R,y1,Math.sin(th)*R],22));poly(ring(P,th=>[Math.cos(th)*R*1.03,(y0+y1)/2,Math.sin(th)*R*1.03],22));
+   const tp=ring(P,th=>[Math.cos(th)*R,y1,Math.sin(th)*R],22),bp=ring(P,th=>[Math.cos(th)*R,y0,Math.sin(th)*R],22);const xs=tp.map(p=>p[0]),l=Math.min(...xs),r=Math.max(...xs);
+   poly([P([-R,y0,0]),P([-R,y1,0])]);poly([P([R,y0,0]),P([R,y1,0])]);});
+  const yt=tiers[2][1];for(let k=1;k<=4;k++){const r=R*(1-k/5),y=yt-.3*Math.sin(k/5*Math.PI/2);poly(ring(P,th=>[Math.cos(th)*r,y,Math.sin(th)*r],18))}
+  poly([[0,yt-.3,0],[0,yt-.42,0]].map(P));
+  for(const sg of [1,-1]){poly([[sg*(R+.08),.05,0],[sg*(R+.08),-1.75,0]].map(P))}
+  const hp=[];for(let i=0;i<=16;i++){const a2=Math.PI*i/16;hp.push(P([Math.cos(a2)*(R+.08),-1.75-Math.sin(a2)*.45,0]))}poly(hp);
+ },col,3);
+ if(gem>0){X.save();X.globalCompositeOperation='lighter';GEMS.forEach(([ti,th,c],i)=>{if(i/GEMS.length>gem)return;const [y0,y1]=tiers[ti];const p=P([Math.cos(th+ry*0)*R*1.03,(y0+y1)/2,Math.sin(th)*R*1.03]);if(p[2]>.3)return;
+   const tw=.6+.4*Math.sin(i*3+performance.now()*0+cx*0+p[0]*.02);const g=X.createRadialGradient(p[0],p[1],0,p[0],p[1],24*s/200);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.globalAlpha=tw;X.beginPath();X.arc(p[0],p[1],Math.max(.01,24*s/200),0,7);X.fill()});X.restore()}
+ X.restore()}
+function sparkle(x,y,r,t,col=AU2){const k=(Math.sin(t*6+x)+1)/2;X.save();X.globalCompositeOperation='lighter';X.strokeStyle=col;X.lineWidth=3;X.globalAlpha=k;X.beginPath();X.moveTo(x-r*k,y);X.lineTo(x+r*k,y);X.moveTo(x,y-r*k);X.lineTo(x,y+r*k);X.stroke();X.restore()}
+function rec(t,lab){X.save();X.strokeStyle='rgba(156,240,196,.6)';X.lineWidth=4;[[60,150],[1020,150],[1020,1500],[60,1500]].forEach(([x,y],i)=>{const sx=i==1||i==2?-1:1,sy=i>=2?-1:1;X.beginPath();X.moveTo(x,y+sy*60);X.lineTo(x,y);X.lineTo(x+sx*60,y);X.stroke()});
+ if(Math.floor(t*2)%2===0){X.fillStyle=RD;X.beginPath();X.arc(110,200,12,0,7);X.fill()}txt('REC',132,212,'500 30px JB',RD);txt(lab,1000,212,'500 26px JB',CAM,'right');X.restore()}
+function camera(x,y,s,rot,col=CAM){X.save();X.translate(x,y);X.scale(s/100,s/100);glow(()=>{X.beginPath();X.moveTo(0,-60);X.lineTo(0,0);X.stroke();X.save();X.rotate(rot);X.strokeRect(-10,-10,120,50);X.beginPath();X.moveTo(110,0);X.lineTo(140,-10);X.lineTo(140,50);X.lineTo(110,40);X.stroke();X.restore()},col,4);X.restore()}
+function facade(cx,cy,s,col=CRE,a=1){X.save();X.globalAlpha*=a;glow(()=>{X.strokeRect(cx-420*s,cy-260*s,840*s,520*s);X.beginPath();X.moveTo(cx-460*s,cy-260*s);X.lineTo(cx+460*s,cy-260*s);X.moveTo(cx-120*s,cy-260*s);X.lineTo(cx,cy-340*s);X.lineTo(cx+120*s,cy-260*s);X.stroke();
+ for(let r=0;r<2;r++)for(let i=0;i<7;i++){const x=cx-360*s+i*120*s,y=cy-200*s+r*230*s;X.beginPath();X.moveTo(x,y+150*s);X.lineTo(x,y+40*s);X.arc(x+35*s,y+40*s,Math.max(.01,35*s),Math.PI,0);X.lineTo(x+70*s,y+150*s);X.stroke()}},col,3);X.restore()}
+function knotRope(x,y0,y1,k){if(k<=0)return;const y=lerp(y0,y1,cl(k));glow(()=>{X.beginPath();X.moveTo(x,y0);for(let yy=y0;yy<=y;yy+=10)X.lineTo(x+Math.sin(yy*.02)*4,yy);X.stroke()},'#e0a764',5);X.save();X.fillStyle='#e0a764';for(let yy=y0+30;yy<y;yy+=38){X.beginPath();X.arc(x+Math.sin(yy*.02)*4,yy,Math.max(.01,8),0,7);X.fill()}X.restore()}
+let SC=[],TOTAL=36,SFX=[];let ENDK=3.4;
+window.setT=(s,T)=>{SC=s;TOTAL=T;SFX=[];const e=SC[SC.length-1];ENDK=e[3]-e[1]+e[4]+.05;
+ for(const sc of SC){const [id,s0,s1]=sc;const add=(dt,k)=>SFX.push([+(s0+dt).toFixed(3),k]);
+  if(id!=='hook')add(0,'whoosh');
+  ({hook:()=>{add(.02,'rise');add(1.3,'whoosh');add(1.5,'swing');add(1.6,'tick');add(2.6,'stamp')},
+    gold:()=>{add(.3,'swing');for(let i=0;i<10;i++)add(.6+i*.12,'tick');add(1.4,'pop');add(1.7,'pop');add(2.0,'pop');add(3.2,'whoosh');add(3.4,'paper');add(4.6,'stamp')},
+    recce:()=>{add(.2,'beep');for(let i=0;i<15;i++)add(.8+i*.1,'tick');add(2.6,'glitch');add(2.9,'glitch');add(3.4,'stamp')},
+    rope:()=>{add(.3,'scrape');add(1.2,'glitch');add(1.5,'swing');add(2.0,'whoosh');add(3.2,'thud');add(3.4,'stamp')},
+    hotel:()=>{add(.05,'paper');add(2.5,'whoosh');add(2.8,'bell');add(3.3,'pop');add(3.8,'pop');add(4.3,'pop');add(4.9,'stamp')},
+    caught:()=>{add(.1,'paper');add(.3,'type');add(2.4,'marker');add(3.2,'marker');add(3.6,'alarm');add(4.0,'stamp')},
+    loop:()=>{add(.1,'paper');add(2.3,'whoosh');add(2.5,'stamp');add(3.2,'stamp');add(ENDK,'whoosh');add(ENDK+.05,'glitch');add(ENDK+.15,'thud')}}[id]||(()=>{}))();
+ }};
+window.getSFX=()=>SFX;
+function heroPhoto(k){cover('front',0,0,1080,1920,.5,.5,1.0,'blur(22px) brightness(.3) saturate(.6)');const z=lerp(1.0,1.1,cl(k));cover('front',0,520,1080,1080,.5,.5,z,'contrast(1.12) saturate(1.05) brightness(.95)');X.strokeStyle='rgba(255,255,255,.25)';X.lineWidth=2;X.strokeRect(0,520,1080,1080)}
+function heroText(){const tg=X.createLinearGradient(0,0,0,640);tg.addColorStop(0,'rgba(4,7,12,.97)');tg.addColorStop(1,'rgba(4,7,12,0)');X.fillStyle=tg;X.fillRect(0,0,1080,640);
+ X.save();X.shadowColor='#000';X.shadowBlur=24;txt("THIEVES ATE FROM THE NIZAM'S",540,262,'70px AN',CRE,'center');txt('GOLD TIFFIN',540,384,'130px AN',AU,'center');txt('HYDERABAD · 2018 · TRUE STORY',540,456,'40px AN',RD,'center');X.restore();
+ X.fillStyle='rgba(4,7,12,.86)';X.fillRect(60,1632,960,46);X.font='500 24px JB';X.fillStyle='#ff6a5a';X.textAlign='left';X.fillText('● REAL PHOTO',80,1664);X.fillStyle=CY;X.fillText("The Nizam's Museum, Purani Haveli, 2009",290,1664)}
+function archive(key,x,y,w,h,rot,t,t0,t1,lab,sub,tag,fx=.5,fy=.5,z0=1){if(t<t0||t>t1+.4)return;const kin=back((t-t0)/.4),kout=eio((t-t1)/.4);X.save();X.translate(x+kout*1300,lerp(y-1100,y,kin));X.rotate(rot+kout*.35);
+ shadowed(()=>{X.fillStyle='#efe6d0';X.fillRect(-w/2-16,-h/2-16,w+32,h+96)},46,18,.6);cover(key,-w/2,-h/2,w,h,fx,fy,z0*(1+.08*cl((t-t0)/(t1-t0))),'contrast(1.1)');pinhead(0,-h/2-2);
+ X.font='500 23px JB';X.fillStyle='#2a1f16';X.textAlign='left';X.fillText(lab,-w/2,h/2+44);X.font='500 18px JB';X.fillStyle='#6f6253';X.fillText(sub,-w/2,h/2+70);X.font='500 22px JB';const tw=X.measureText(tag).width+30;X.fillStyle='rgba(10,8,6,.82)';X.fillRect(-w/2+10,-h/2+10,tw,38);X.fillStyle='#ff6a5a';X.fillText(tag,-w/2+20,-h/2+37);X.restore()}
+const S={
+ hook(u){
+  if(u<1.42){const k=u/1.3;heroPhoto(k);heroText();
+   bracket(540,1060,lerp(1000,640,ease(k*1.5)),cl(u/.12)*(.75+.25*Math.sin(u*22)),RED,lerp(1000,640,ease(k*1.5)));
+   if(u>1.3){X.fillStyle=`rgba(255,255,255,${.85*(1-(u-1.3)/.12)})`;X.fillRect(0,0,1080,1920)}return}
+  X.save();shake(u,2.6,14);label("NIZAM'S MUSEUM · HYDERABAD",60,330,AU,30);
+  flap('2018',540,560,1.45,u,110,CRE);
+  const sp=X.createRadialGradient(540,1060,20,540,1060,520);sp.addColorStop(0,'rgba(242,196,99,.22)');sp.addColorStop(1,'rgba(242,196,99,0)');X.fillStyle=sp;X.fillRect(0,500,1080,1100);
+  tiffin(540,1330,lerp(120,215,ease((u-1.42)/.6)),u*.9,.28,1);
+  sparkle(400,900,40,u);sparkle(700,1000,30,u+1);sparkle(620,780,26,u+2);
+  if(u>2.6)stamp('STOLEN',800,1430,-.08,2.6,u,96,RED);X.restore();
+ },
+ gold(u){X.save();shake(u,4.6,14);
+  if(u<3.2){label('SOLID GOLD · 3 TIERS',60,330,AU,30);tiffin(540,1300,230,u*.7,.28,cl((u-1.2)/1.2));
+   const g=Math.round(1950*ease(cl((u-.6)/1.2)));counter('GOLD (GRAMS)',g.toLocaleString('en-IN'),540,600,AU2,120);
+   [['DIAMONDS',DIA,1.4,140,760],['RUBIES',RUBY,1.7,700,860],['EMERALDS',EMR,2.0,150,1430]].forEach(([s,c,t0,x,y])=>{if(u>t0){X.save();X.globalAlpha=cl((u-t0)/.2);label(s,x,y,c,32);X.restore()}});X.restore();return}
+  archive('museum',540,880,620,820,-.03,u,3.2,6.2,"The Nizam's Museum sign, Purani Haveli",'Photo 2024 · where the tiffin was on show','● REAL PHOTO',.5,.3,1.0);
+  if(u>4.6)stamp('SILVER JUBILEE GIFT',540,1420,-.05,4.6,u,66,AU);X.restore();
+ },
+ recce(u){X.save();shake(u,3.4,12);rec(u,'CAM 03 · MUSEUM');
+  facade(540,560,.9,'rgba(243,239,230,.8)');camera(860,350,70,.6+Math.sin(u*1.2)*.25);
+  label('FOOTAGE KEPT: 30 DAYS',60,960,CAM,32);
+  const n=Math.min(36,Math.floor(36*cl((u-.6)/1.8)));for(let i=0;i<36;i++){const x=110+(i%9)*96,y=1010+Math.floor(i/9)*84;X.save();X.strokeStyle='rgba(243,239,230,.35)';X.lineWidth=2;X.strokeRect(x,y,82,70);
+   if(i<n){X.fillStyle=i===0?(n>30?'rgba(120,120,120,.5)':'rgba(255,74,61,.85)'):'rgba(156,240,196,.25)';X.fillRect(x+3,y+3,76,64)}
+   txt(String(i+1),x+41,y+46,'500 24px JB',i===0&&n<=30?CRE:'rgba(243,239,230,.7)','center');X.restore()}
+  if(u>.9){txt('RECCE',158,1000,'500 22px JB',RD,'center')}
+  if(u>2.6&&n>30){X.save();X.strokeStyle=RD;X.lineWidth=6;X.beginPath();X.moveTo(115,1015);X.lineTo(187,1075);X.moveTo(187,1015);X.lineTo(115,1075);X.stroke();X.restore();if(u<3.0&&Math.floor(u*20)%2)X.fillStyle='rgba(156,240,196,.08)',X.fillRect(0,0,1080,1920)}
+  if(u>3.4)stamp('ERASED',760,1440,-.07,3.4,u,96,RED);X.restore();
+ },
+ rope(u){X.save();shake(u,3.2,16);rec(u,'CAM 07 · GALLERY · NIGHT');label('ENTRY: FIRST-FLOOR VENTILATOR',60,330,AU,28);
+  glow(()=>{X.strokeRect(160,420,760,980);X.beginPath();X.moveTo(160,1250);X.lineTo(920,1250);X.stroke()},'rgba(243,239,230,.5)',3);
+  glow(()=>{X.strokeRect(420,470,240,90)},CRE,4);
+  const cut=ease(cl((u-.2)/1));for(let i=0;i<6;i++){const x=440+i*40;glow(()=>{X.beginPath();X.moveTo(x,475);X.lineTo(x,475+80*(i<3?1:1-cut));X.stroke()},'#b8c3cf',4)}
+  if(u>.2&&u<1.3){X.save();X.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const a=i*.9+u*20;X.fillStyle=`rgba(255,200,90,${.8*rnd()})`;X.fillRect(560+Math.cos(a)*40*rnd(),520+Math.sin(a)*40*rnd(),4,4)}X.restore()}
+  const camRot=u<1.2?.4:lerp(.4,-2.4,ease(cl((u-1.2)/.6)));camera(820,640,80,camRot,u>1.5?RD:CAM);if(u>1.5){X.save();X.globalAlpha=cl((u-1.5)/.2);label('CAMERA TURNED AWAY',560,800,RD,26);X.restore()}
+  knotRope(540,560,1240,(u-1.5)/.8);
+  if(u>2.0){const yy=lerp(600,1110,ease(cl((u-2.0)/1.2)));figure(540,yy+130,90,u,CRE,1,0,0)}
+  if(u>2.6){X.save();X.fillStyle='rgba(143,214,255,.12)';X.fillRect(600,1120,260,120);X.strokeStyle=CY;X.lineWidth=3;X.strokeRect(600,1120,260,120);X.restore();tiffin(730,1225,55,u,.3,1)}
+  if(u>3.4)stamp('INSIDE',300,1400,-.07,3.4,u,90,RED);X.restore();
+ },
+ hotel(u){X.save();shake(u,4.9,14);
+  if(u<2.5){label('ESCAPE · HYDERABAD → MUMBAI',60,330,AU,28);archive('mumbai',540,900,820,620,.03,u,.05,2.3,'Mumbai at night, the city they fled to','Photo 2020 · not the actual hotel','● REAL PHOTO',.5,.5,1.0);X.restore();return}
+  label('LUXURY HOTEL · MUMBAI',60,330,AU,30);
+  glow(()=>{X.beginPath();X.ellipse(540,1180,420,110,0,0,7);X.stroke();X.beginPath();X.moveTo(220,1230);X.lineTo(220,1500);X.moveTo(860,1230);X.lineTo(860,1500);X.stroke()},'rgba(243,239,230,.6)',3);
+  const op=ease(cl((u-2.6)/.6));tiffin(540,1160,190,.4+u*.25,.32,1,op);
+  if(u>2.9){X.save();X.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const k=((u*.6+i/5)%1);X.strokeStyle=`rgba(255,255,255,${.4*(1-k)})`;X.lineWidth=4;X.beginPath();X.moveTo(500+i*20,880-k*200);X.quadraticCurveTo(470+i*20+Math.sin(u*3+i)*30,820-k*200,500+i*20,760-k*200);X.stroke()}X.restore()}
+  [['BREAKFAST',3.3,560],['LUNCH',3.8,680],['DINNER',4.3,800]].forEach(([s,t0,y])=>{if(u>t0){const k=back((u-t0)/.3);X.save();X.translate(70,y);X.scale(k,k);bigbox(s,0,0,AU2,64,430);X.restore()}});
+  if(u>4.9)stamp('IN THE GOLD TIFFIN',540,1600,-.05,4.9,u,64,RED);X.restore();
+ },
+ caught(u){X.save();shake(u,4.0,16);label('HYDERABAD POLICE CASE · SUMMARY',60,330,CY,28);
+  card(540,940,940,940,.012,enter(.05,u),(w,h)=>{docHead(w,"NIZAM'S MUSEUM THEFT",'Purani Haveli, Hyderabad · case summary');
+   const R=[['THEFT','NIGHT OF 2-3 SEP 2018',INK],['STOLEN','GOLD TIFFIN (~2 KG), CUP, SAUCER, SPOON',INK],['ENTRY','VENTILATOR + KNOTTED ROPE',INK],['SALE','NO BUYER FOUND','#7a1010'],['HUNT','20+ TEAMS · 300 CELL TOWERS',INK],['ARRESTED','11 SEP 2018 · 8 DAYS LATER','#7a1010']];
+   R.forEach(([a,b,c],i)=>{typed(a,46,230+i*100,'26px CP',cl((u-.3-i*.2)/.25),'#6f6253');typed(b,46,270+i*100,'34px CP',cl((u-.4-i*.2)/.3),c)});
+   hl(40,530,430,50,(u-2.4)/.3);hl(40,830,640,50,(u-3.2)/.3);
+   txt("Sources: Wikipedia, The News Minute, Daily Pioneer (2018)",46,h-36,'22px CP','#6f6253')});
+  if(u>3.6&&u<4.4&&Math.floor(u*8)%2===0){X.fillStyle='rgba(255,40,40,.13)';X.fillRect(0,0,1080,1920);X.fillStyle='rgba(60,120,255,.1)';X.fillRect(0,0,540,1920)}
+  if(u>4.0)stamp('CAUGHT',720,1480,-.07,4.0,u,110,RED);X.restore();
+ },
+ loop(u){
+  if(u>=ENDK){const k=(u-ENDK)/1.5;heroPhoto(1+k*.3);heroText();
+   if(u<ENDK+.15){X.fillStyle=`rgba(255,255,255,${.8*(1-(u-ENDK)/.15)})`;X.fillRect(0,0,1080,1920)}
+   bracket(540,1060,640,.85,RED,640);
+   X.fillStyle='rgba(4,7,12,.82)';X.fillRect(150,1500,780,70);txt('Follow @currentcove_ for File #79',540,1548,'38px CP',CRE,'center');X.fillStyle='rgba(4,7,12,.92)';X.fillRect(30,1600,1020,210);
+   X.font='500 17px JB';X.fillStyle='rgba(240,232,220,.92)';X.textAlign='center';CRED.forEach((s,i)=>X.fillText(s,540,1632+i*28));return}
+  X.save();shake(u,2.5,14);label('BACK IN THE MUSEUM',60,330,AU,30);
+  if(u<2.3){archive('hero',540,880,800,600,-.03,u,.05,2.0,'Purani Haveli, home of the Nizam\'s Museum','Photo 2023 · the gold was returned','● REAL PHOTO',.5,.5,1.0)}
+  else{glow(()=>{X.strokeRect(300,780,480,640);X.beginPath();X.moveTo(300,780);X.lineTo(360,720);X.lineTo(840,720);X.lineTo(780,780);X.moveTo(840,720);X.lineTo(840,1360);X.lineTo(780,1420);X.stroke()},'rgba(143,214,255,.7)',3);
+   tiffin(540,1330,170,u*.8,.28,1);sparkle(440,900,30,u);sparkle(650,1000,24,u+1);
+   if(u>2.5){X.save();X.globalAlpha=cl((u-2.5)/.2);bigbox('GENIUS HEIST?',70,560,GRN2,84);X.restore()}
+   if(u>3.2){X.save();X.globalAlpha=cl((u-3.2)/.2);bigbox('OR DUMBEST GETAWAY?',70,720,RD,72);X.restore()}}
+  X.restore();
+ }};
+let CRED=[];
+window.frame=t=>{X.setTransform(1,0,0,1,0,0);X.filter='none';
+ const sc=SC.find(s=>t>=s[1]&&t<s[2])||SC[SC.length-1];const id=sc[0],u=t-sc[1];
+ const whipIn=id==='hook'?1:ease(u/.22);const dx=(1-whipIn)*700;
+ X.save();X.translate(540+dx,960);const z=1.03+.02*Math.sin(t*.25)+.03*cl(u/6);X.scale(z,z);X.translate(-540,-960);
+ X.drawImage(bg,-200,-200-t*6);vign(.6);
+ (S[id]||(()=>{}))(u);
+ X.restore();
+ const bare=(id==='hook'&&u<1.42)||(id==='loop'&&u>ENDK);
+ if(dx>2){X.save();X.globalAlpha=Math.min(.5,dx/900);X.filter='blur(14px)';X.drawImage(C,-60,0);X.restore()}
+ X.save();X.fillStyle='rgba(4,7,12,.8)';X.fillRect(0,40,1080,74);txt('CURRENT COVE FILES · #78',60,90,'30px AN',CY);txt("THE NIZAM'S TIFFIN HEIST",1020,90,'30px AN','#ff5a4a','right');X.restore();
+ if(!bare)caption(sc,t);
+ txt('@currentcove_',540,1868,'30px CP','rgba(246,241,230,.75)','center');
+};
+fetch('media/credits.json').then(r=>r.json()).then(c=>{const f=k=>c[k]?`${(c[k].artist||'unknown').slice(0,40)} (${c[k].license})`:'';CRED=["Photos (Wikimedia Commons): Nizam's Museum 2009 – "+f('front'),"Museum sign 2024 – "+f('museum')+" · Purani Haveli 2023 – "+f('hero'),"Mumbai 2020 – "+f('mumbai')+" (not the hotel)","3D tiffin, scenes and case card are illustrative reconstructions","Sources: Wikipedia, The News Minute, Daily Pioneer · AI narration"]}).catch(()=>0);
+Promise.all([...['58px SER','60px SERI','30px CP','40px AN','40px TY','500 24px JB'].map(f=>document.fonts.load(f)),...Object.values(IMG).map(i=>i.decode().catch(()=>0))]).then(()=>{window.go=true});
+</script></body></html>
