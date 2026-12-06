@@ -1447,5 +1447,22 @@
   ],
   "first_comment": "Testing a satellite on a bullock cart: pure GENIUS or desperate JUGAAD? 👇",
   "status": "published"
+ },
+ {
+  "date": "2026-12-06",
+  "slug": "kuwait-airlift-1990",
+  "title": "Air India's war rescue set a GUINNESS record #shorts",
+  "format": "military/rescue operation (India: 1990 Kuwait airlift, buses via Basra/Baghdad to Amman, 488 Air India flights Amman-Bombay 4,117 km in 63 days, Guinness record for most people evacuated by a civil airliner)",
+  "style": "OSINT night map (near-black grid + scanlines, d3 Mercator 50m map zooming to Kuwait with red pulse + 1990 split-flap + WAR ZONE stamp, red invasion arrows + INDIANS TRAPPED counter 1,70,000+ + NO FLIGHTS OUT, dashed yellow road route Kuwait>Basra>Baghdad>Amman with line-art bus + green CONVOY terminal + JORDAN stamp, glowing flight arc Amman>Bombay with jet + DISTANCE counter 4,117 KM + HOME, IAF phase terminal then 120-jet icon grid + FLIGHTS 488 / DAYS 63 counters + stamps, Guinness record document card (summary) typed + highlighter + WORLD RECORD stamp, FILM vs FACT clapper vs jet + BIGGER; real Air India 747 photo frame 1 with brackets + whip-flash 1.3 s, loops back; REAL PHOTO polaroids Iraqi tank road into Kuwait City 1991, Baghdad-Amman highway 2012, Amman 1987; SFX layer; gen_synth)",
+  "published": "2026-12-06T12:58+05:30",
+  "youtube_id": "UxEvjw_h-M8",
+  "facebook_id": "1178381821801080",
+  "via": "zapier",
+  "sources": [
+   "https://en.wikipedia.org/wiki/1990_airlift_of_Indians_from_Kuwait",
+   "https://theprint.in/india/three-decades-before-covid-india-conducted-the-largest-civilian-evacuation-in-history/416095"
+  ],
+  "first_comment": "Which was harder: crossing the desert by BUS, or getting 488 flights cleared in a WAR? 👇",
+  "status": "published"
  }
 ]
