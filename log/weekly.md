@@ -33,3 +33,12 @@ The channel also has 9 uploads from 12–14 Nov that are NOT in the log and brea
 - bhawal-prince-returns (28 Nov) is NOT returned by the videos API: possibly removed/private/processing. Nancy should check it in Studio.
 - Pattern: India military/spy operations with a clear "India outsmarted X" hook win (Meghdoot, Kargil yak, Trident, Ghazi, Pokhran). Cons/scams with Indian characters underperform.
 - Next week: shift mix to ~50% India military/spy & aviation/naval operations, ~25% powerful-object trails, ~25% other; fewer small-scale India cons. Keep 35-40 s length.
+
+# Weekly review — Sunday 6 Dec 2026
+- Channel (YouTube API, 6 Dec 08:55 IST): **22 subscribers** (flat vs 29 Nov), 19,276 lifetime views (+1.55K in 7 days), 88 videos.
+- YPP: 22/500 subs (early access), 22/1,000 (ads). 90-day Shorts views not exposed by the API; lifetime 19.3K is far below 3M.
+- This week (29 Nov–5 Dec, 26 Shorts at 4/day). Top: kashmir-princess-bomb 330, taj-mahal-camouflage 232 (in ~12 h), pundit-counting-steps 165, db-cooper-vanished 91, daria-i-noor-vault 57. Bottom (<10): antwerp-sandwich-heist 0, chelembra-bank-below 3, gairsoppa 4, goa-fight-to-the-death 4, great-hedge-salt 4, vijli-vanished-ship 5, mont-blanc-glacier-jewels 10.
+- Median view count per Short fell from ~50 (week of 23 Nov) to ~20 this week. Many Shorts stall in the 0–20 "view jail"; 4/day volume may be thinning reach per upload.
+- bhawal-prince-returns (w6a5zwuZA8c) still NOT returned by the API (removed/private?) and antwerp-sandwich-heist shows 0 views after 5 days: Nancy should check both in Studio.
+- Pattern holds: a bold "India HID / outsmarted / was targeted" claim about a famous place or operation wins (Taj, Kashmir Princess, Pundit, earlier Meghdoot/Kargil/Trident). Small heists, treasure trails and obscure dark history underperform.
+- Next week: keep 4/day (Nancy's rule) but put the strongest "famous landmark/operation + hidden twist" stories in the 16:41 and 20:41 slots; aim ~60% India operations/secret missions/space & aviation feats, ~25% iconic object stories, ~15% huge world stories. Test ONE thing: frame-1 headline as a 4–6 word claim vs the current longer two-line claim.
