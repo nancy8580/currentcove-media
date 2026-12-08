@@ -1598,5 +1598,27 @@
    "https://collections.vam.ac.uk/item/O61949/mechanical-organ-automaton-tippoos-tiger/"
   ],
   "note": "08:41 slot; 35.7 s; first comment posted; 1st Short of IST day 8 Dec. Keats line cut for length. Srirangapatna-London ~8,000 km great-circle computed. Man described only as 'a European man' (sources disagree soldier vs civilian)."
+ },
+ {
+  "date": "2026-12-08",
+  "slug": "operation-jackpot-radio-song",
+  "title": "A song on Indian radio was an ATTACK order #shorts",
+  "format": "spy & military operation (India angle: Operation Jackpot, 15 Aug 1971; Bengali submariners who defected from PNS Mangro at Toulon via Geneva to Delhi; secret Indian Navy camp C2P at Plassey trained 499; go signal = two Bengali songs on Akashvani Kolkata; swimmers with fins, knife, one limpet mine each; Chittagong, Mongla, Chandpur, Narayanganj same night; MV Al-Abbas, MV Hormuz sunk, ~19,000 tons of arms in Chittagong)",
+  "style": "night-river radio (new: deep navy-teal background with sonar rings + grid, teal/red palette, rotating 3D wireframe valve radio with pulsing grille, moving dial needle, antenna waves and floating notes; teal orthographic globe Toulon->Geneva->New Delhi dashed route; 3D wireframe submarine with spinning prop; teal 50m Bengal map with Plassey + 4 port pings/bursts; C2P training file doc card typed with highlighter; oscilloscope + SONG 1/SONG 2 tiles; side-view line-art ship + swimmer with limpet mine and 30:00 countdown; ship sinking with bubbles; 19,000 split-flap; REAL PHOTO frame 1 Karnaphuli ships 2017 with brackets + whip-flash 1.3 s, loops back; REAL PHOTO polaroids Akashvani Bhavan 2013, Karnaphuli river 2017; SFX layer; gen_story dark)",
+  "published": "2026-12-08T12:59+05:30",
+  "youtube_id": "CgB7LQeCjDA",
+  "facebook_id": "2233407314192237",
+  "via": "zapier",
+  "status": "published",
+  "file": "shorts/2026-12-08_operation-jackpot-radio-song.mp4",
+  "raw_url": "https://raw.githubusercontent.com/nancy8580/currentcove-media/a13346c/shorts/2026-12-08_operation-jackpot-radio-song.mp4",
+  "music_seed": "2026-12-08 operation jackpot radio song night river (gen_story dark)",
+  "first_comment": "Would you have caught a secret attack order hidden in a song, or just enjoyed the music?",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Operation_Jackpot",
+   "https://en.banglapedia.org/index.php/Operation_Jackpot",
+   "https://www.thedailystar.net/news/bangladesh/news/operation-jackpot-mission-rattled-pakistan-2908626"
+  ],
+  "note": "12:41 slot; 39.2 s; first comment posted; 2nd Short of IST day 8 Dec. Song order/dates conflict between sources, so script avoids naming which song came first; only 'the second meant strike tonight' (Daily Star). Limpet-mine Commons photo fetch failed (rate limit), drawn as line art instead."
  }
 ]
