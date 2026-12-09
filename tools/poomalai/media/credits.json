@@ -1,0 +1,30 @@
+{
+ "hero": {
+  "title": "File:An Antonov An-32 of the Indian Air Force.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Naman Vishwajeet",
+  "date": "2023-01-21 11:58:12",
+  "url": "https://commons.wikimedia.org/wiki/File:An_Antonov_An-32_of_the_Indian_Air_Force.jpg"
+ },
+ "mir": {
+  "title": "File:IAF Mirage 2000.jpg",
+  "license": "CC BY 2.0",
+  "artist": "aztonyx",
+  "date": "2009-02-14",
+  "url": "https://commons.wikimedia.org/wiki/File:IAF_Mirage_2000.jpg"
+ },
+ "boats": {
+  "title": "File:Fishing boats at Rameswaram fishing port..JPG",
+  "license": "CC0",
+  "artist": "Rudolph.A.furtado",
+  "date": "Saturday(7-3-2015)",
+  "url": "https://commons.wikimedia.org/wiki/File:Fishing_boats_at_Rameswaram_fishing_port..JPG"
+ },
+ "fort": {
+  "title": "File:Jaffna Fort (1).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Rehman Abubakr",
+  "date": "2019-12-26 10:25:25",
+  "url": "https://commons.wikimedia.org/wiki/File:Jaffna_Fort_(1).jpg"
+ }
+}
