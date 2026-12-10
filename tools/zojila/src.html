@@ -1,0 +1,205 @@
+<!doctype html><html><head><meta charset=utf-8><style>
+@font-face{font-family:SER;src:url('file:///root/fonts/DMSerifDisplay-Regular.ttf')}
+@font-face{font-family:SERI;src:url('file:///root/fonts/DMSerifDisplay-Italic.ttf')}
+@font-face{font-family:AN;src:url('file:///root/fonts/Anton-Regular.ttf')}
+@font-face{font-family:TY;src:url('file:///root/fonts/SpecialElite-Regular.ttf')}
+@font-face{font-family:CP;src:url('file:///root/fonts/CourierPrime-Regular.ttf')}
+@font-face{font-family:JB;src:url('file:///root/fonts/jetbrains-mono-latin-500-normal.woff2');font-weight:500}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0a0c1c}canvas{position:absolute;inset:0}
+</style>
+<script type="importmap">{"imports":{"d3-geo":"../geo/node_modules/d3-geo/src/index.js","d3-array":"../geo/node_modules/d3-array/dist/d3-array.mjs","internmap":"../geo/node_modules/internmap/src/index.js","topojson-client":"../geo/node_modules/topojson-client/src/index.js"}}</script>
+</head><body><canvas id=c width=1080 height=1920></canvas><script type=module>
+// Current Cove Files #90 — Operation Poomalai 1987 — "monsoon dusk sea-chart" style.
+import {geoMercator,geoPath,geoGraticule10} from 'd3-geo';
+import * as topo from 'topojson-client'; import W from '../geo/world50.js';
+const LAND=topo.feature(W,W.objects.countries);
+const C=document.getElementById('c'),X=C.getContext('2d');
+const RED='#e8372c',INK='#1d1a16',PAPER='#efe6d2';
+const SAF='#ffad4d',GOLD='#ffc04a',CRE='#fff4e4',CH='#ffd7a3',AMB='#ffad4d',RD='#ff4a3d',ICE='#9fd8ff',FIRE='#ffb14a',CY='#bff7ff',SEA='#7fd0ff',MAR='#ff8a1e';
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)},eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+ back=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+let rs=90;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const IMG={};["hero","mir","boats","fort"].forEach(n=>{const i=new Image();i.src='media/'+n+'.jpg';IMG[n]=i});
+const has=k=>IMG[k]&&IMG[k].naturalWidth>0;
+// background: monsoon dusk — indigo sky to burnt-orange horizon, sea-chart contour lines below
+const bg=document.createElement('canvas');bg.width=1480;bg.height=2320;{const g=bg.getContext('2d');const gr=g.createLinearGradient(0,0,0,2320);gr.addColorStop(0,'#080a1e');gr.addColorStop(.42,'#1b1636');gr.addColorStop(.6,'#5a2a2a');gr.addColorStop(.66,'#2a1a2a');gr.addColorStop(1,'#060d1c');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ const sg=g.createRadialGradient(740,1450,20,740,1450,800);sg.addColorStop(0,'rgba(255,150,60,.22)');sg.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=sg;g.fillRect(0,0,1480,2320);
+ for(let i=0;i<26;i++){g.strokeStyle=`rgba(127,208,255,${.05+.004*i})`;g.lineWidth=1.5;g.beginPath();for(let x=0;x<=1480;x+=16){const y=1560+i*30+Math.sin(x*.01+i*.7)*10*(1+i*.1);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ g.fillStyle='rgba(255,240,220,.5)';for(let i=0;i<140;i++){g.globalAlpha=rnd()*.6;g.fillRect(rnd()*1480,rnd()*1100,2,2)}g.globalAlpha=1;
+ g.strokeStyle='rgba(255,215,163,.05)';g.lineWidth=1;for(let x=0;x<1480;x+=120){g.beginPath();g.moveTo(x,0);g.lineTo(x,2320);g.stroke()}}
+const tex=document.createElement('canvas');tex.width=540;tex.height=960;{const g=tex.getContext('2d');const im=g.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=rnd()*28;im.data[i]=im.data[i+1]=im.data[i+2]=v>24?0:128;im.data[i+3]=v>24?16:5}g.putImageData(im,0,0)}
+const RAIN=[...Array(70)].map(()=>[rnd()*1080,rnd()*1920,.4+rnd()*.6]);
+function drizzle(t,a=1){X.save();X.strokeStyle='rgba(191,230,255,.25)';X.lineWidth=1.5;RAIN.forEach(([x,y,s])=>{const yy=((y+t*900*s)%2000+2000)%2000-40,xx=x-yy*.08;X.globalAlpha=a*s*.6;X.beginPath();X.moveTo(xx,yy);X.lineTo(xx-4,yy+26*s);X.stroke()});X.restore()}
+/*PRIMS*/
+// ---------- 3D cargo plane (An-32-like: high straight wing, 2 nacelles with props, swept fin). x nose(-)..tail(+), y up(-), z span
+const CST=[[-1.6,0],[-1.45,.12],[-1.15,.2],[-.6,.24],[.4,.24],[1.0,.18],[1.5,.08]];
+function cargo(cx,cy,s,ry,rx,o={}){const col=o.col||SAF,a=o.a??1,u=o.t||0;const P=(x,y,z)=>P3([x,y,z],cx,cy,s,ry,rx);X.save();X.globalAlpha*=a;
+ const Wg=[[-.55,-.24,0],[-.4,-.24,1.65],[-.15,-.24,1.65],[.05,-.24,0]];
+ const ST=[[1.1,-.22,0],[1.35,-.24,.6],[1.55,-.24,.6],[1.45,-.22,0]];
+ const FIN=[[.85,-.22,0],[1.35,-.85,0],[1.6,-.85,0],[1.5,-.2,0]];
+ X.fillStyle='rgba(60,30,20,.55)';for(const sd of[1,-1]){[Wg,ST].forEach(Q=>{const pp=Q.map(([x,y,z])=>P(x,y,z*sd));X.beginPath();pp.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.fill()})}
+ const rings=CST.map(([x,r])=>{const p=[];for(let i=0;i<=16;i++){const q=i/16*Math.PI*2;p.push(P(x,Math.sin(q)*r,Math.cos(q)*r))}return p});
+ glow(()=>{rings.forEach(r=>poly(r));for(let j=0;j<16;j+=2){poly(rings.map(r=>r[j]))}},'rgba(255,173,77,.45)',1.6);
+ glow(()=>{[12,4,0,8].forEach(j=>poly(rings.map(r=>r[j])))},col,3);
+ for(const sd of[1,-1]){glow(()=>{poly(Wg.map(([x,y,z])=>P(x,y,z*sd)),1);poly(ST.map(([x,y,z])=>P(x,y,z*sd)),1)},col,3.2);
+  // nacelle + prop
+  const z0=sd*.62;const nr=[];for(let k=0;k<4;k++){const x=-.8+k*.3,r=k==0?.08:.12;const p=[];for(let i=0;i<=12;i++){const q=i/12*Math.PI*2;p.push(P(x,-.22+Math.sin(q)*r,z0+Math.cos(q)*r))}nr.push(p)}
+  glow(()=>{nr.forEach(r=>poly(r));[0,3,6,9].forEach(j=>poly(nr.map(r=>r[j])))},col,2);
+  for(let b=0;b<4;b++){const q=b/4*Math.PI*2+u*40*sd;glow(()=>poly([P(-.86,-.22,z0),P(-.86,-.22+Math.sin(q)*.34,z0+Math.cos(q)*.34)]),CRE,2,.7)}}
+ glow(()=>poly(FIN.map(([x,y,z])=>P(x,y,z)),1),col,3.2);
+ const cp=[];for(let i=0;i<=8;i++){const q=i/8*Math.PI;cp.push(P(-1.4,-.08-Math.sin(q)*.08,Math.cos(q)*.14))}glow(()=>poly(cp),CY,2.5);
+ const rd=P(-.3,-.24,1.2);X.save();[['#ff9933',9],['#fff',6],['#138808',3]].forEach(([c,r])=>{X.fillStyle=c;X.beginPath();X.arc(rd[0],rd[1],Math.max(.01,r*s/180),0,7);X.fill()});X.restore();
+ if(o.door){const d1=P(1.15,.2,-.15),d2=P(1.15,.2,.15);glow(()=>poly([d1,d2]),RD,4)}
+ X.restore();return P}
+// delta-wing fighter (Mirage-like)
+function delta(cx,cy,s,ry,rx,o={}){const col=o.col||CRE,a=o.a??1;const P=(x,y,z)=>P3([x,y,z],cx,cy,s,ry,rx);X.save();X.globalAlpha*=a;
+ const WG=[[-.6,0,.15],[.75,0,.95],[.9,0,.95],[.95,0,.12]],FIN=[[.3,-.18,0],[.85,-.75,0],[1.05,-.75,0],[.98,-.16,0]];
+ X.fillStyle='rgba(30,30,50,.6)';for(const sd of[1,-1]){const pp=WG.map(([x,y,z])=>P(x,y,z*sd));X.beginPath();pp.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.fill()}
+ const rings=[[-1.5,0],[-1.2,.08],[-.7,.15],[0,.17],[.7,.16],[1.05,.12]].map(([x,r])=>{const p=[];for(let i=0;i<=12;i++){const q=i/12*Math.PI*2;p.push(P(x,Math.sin(q)*r,Math.cos(q)*r))}return p});
+ glow(()=>{rings.forEach(r=>poly(r));[0,3,6,9].forEach(j=>poly(rings.map(r=>r[j])))},col,2.2);
+ for(const sd of[1,-1])glow(()=>poly(WG.map(([x,y,z])=>P(x,y,z*sd)),1),col,3);glow(()=>poly(FIN.map(([x,y,z])=>P(x,y,z)),1),col,3);
+ // missiles under wings
+ for(const sd of[1,-1]){glow(()=>poly([P(.25,.06,sd*.75),P(.7,.06,sd*.75)]),o.mcol||RD,4)}
+ X.restore()}
+// parachute crate
+function chute(x,y,s,sw,col=CRE,a=1,lab=''){X.save();X.globalAlpha*=a;X.translate(x,y);X.rotate(Math.sin(sw)*.12);X.scale(s,s);
+ X.fillStyle='rgba(255,173,77,.18)';X.beginPath();X.arc(0,-90,70,Math.PI,0);X.closePath();X.fill();
+ glow(()=>{X.beginPath();X.arc(0,-90,70,Math.PI,0);X.stroke();for(let i=-2;i<=2;i++){X.beginPath();X.arc(i*28,-90,14,Math.PI,0);X.stroke()}poly([[-70,-90],[-22,0]]);poly([[70,-90],[22,0]]);poly([[0,-90],[0,0]])},col,3);
+ X.fillStyle='rgba(30,18,10,.9)';X.fillRect(-30,0,60,46);glow(()=>{X.strokeRect(-30,0,60,46);poly([[-30,0],[30,46]]);poly([[30,0],[-30,46]])},SAF,3);
+ if(lab)txt(lab,0,82,'500 22px JB',CRE,'center');X.restore()}
+function boat(x,y,ang,sc,col=CRE){X.save();X.translate(x,y);X.rotate(ang);X.scale(sc,sc);X.fillStyle='rgba(10,14,28,.9)';X.beginPath();X.moveTo(30,0);X.lineTo(10,-12);X.lineTo(-26,-12);X.lineTo(-26,12);X.lineTo(10,12);X.closePath();X.fill();glow(()=>{X.beginPath();X.moveTo(30,0);X.lineTo(10,-12);X.lineTo(-26,-12);X.lineTo(-26,12);X.lineTo(10,12);X.closePath();X.stroke()},col,2.5);X.restore()}
+function navy(x,y,ang,sc){X.save();X.translate(x,y);X.rotate(ang);X.scale(sc,sc);X.fillStyle='rgba(40,6,6,.9)';X.beginPath();X.moveTo(44,0);X.lineTo(20,-16);X.lineTo(-38,-16);X.lineTo(-38,16);X.lineTo(20,16);X.closePath();X.fill();glow(()=>{X.beginPath();X.moveTo(44,0);X.lineTo(20,-16);X.lineTo(-38,-16);X.lineTo(-38,16);X.lineTo(20,16);X.closePath();X.stroke();X.strokeRect(-14,-8,20,16)},RD,3);X.restore()}
+function clock(cx,cy,r,hh,mm){X.save();X.fillStyle='rgba(12,10,26,.92)';X.beginPath();X.arc(cx,cy,r,0,7);X.fill();glow(()=>{X.beginPath();X.arc(cx,cy,r,0,7);X.stroke()},SAF,5);
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2;glow(()=>poly([[cx+Math.sin(a)*r*.84,cy-Math.cos(a)*r*.84],[cx+Math.sin(a)*r*.95,cy-Math.cos(a)*r*.95]]),CRE,i%3?2:5)}
+ const ah=(hh%12+mm/60)/12*Math.PI*2,am=mm/60*Math.PI*2;glow(()=>poly([[cx,cy],[cx+Math.sin(ah)*r*.5,cy-Math.cos(ah)*r*.5]]),CRE,10);glow(()=>poly([[cx,cy],[cx+Math.sin(am)*r*.78,cy-Math.cos(am)*r*.78]]),RD,6);
+ X.fillStyle=CRE;X.beginPath();X.arc(cx,cy,12,0,7);X.fill();X.restore()}
+function marigold(x,y,r,k){if(k<=0)return;X.save();X.translate(x,y);X.scale(back(k),back(k));for(let i=0;i<10;i++){const a=i/10*Math.PI*2;X.fillStyle=i%2?'#ff9a1e':'#ffc23a';X.beginPath();X.arc(Math.cos(a)*r*.55,Math.sin(a)*r*.55,Math.max(.01,r*.5),0,7);X.fill()}X.fillStyle='#e0601a';X.beginPath();X.arc(0,0,Math.max(.01,r*.4),0,7);X.fill();X.restore()}
+// maps
+const BLR=[77.59,12.97],JAF=[80.01,9.66],RMS=[79.31,9.29],DEL=[77.2,28.6],LKA=LAND.features.filter(f=>f.id==='144');
+function seaMap(M,a=1){const gp=geoPath(M,X);X.save();X.globalAlpha*=a;X.fillStyle='rgba(4,10,26,.78)';X.fillRect(0,0,1080,1920);X.beginPath();gp(geoGraticule10());X.strokeStyle='rgba(127,208,255,.14)';X.lineWidth=1;X.stroke();
+ for(let i=0;i<18;i++){X.strokeStyle='rgba(127,208,255,.06)';X.lineWidth=2;X.beginPath();for(let x=0;x<=1080;x+=20){const y=200+i*100+Math.sin(x*.01+i)*14;x?X.lineTo(x,y):X.moveTo(x,y)}X.stroke()}
+ X.beginPath();gp(LAND);X.fillStyle='rgba(40,28,30,.95)';X.fill();X.strokeStyle='rgba(255,215,163,.45)';X.lineWidth=2;X.stroke();
+ X.beginPath();gp({type:'FeatureCollection',features:IND});X.fillStyle='rgba(70,44,30,.9)';X.fill();X.strokeStyle='rgba(255,173,77,.7)';X.lineWidth=2.5;X.stroke();
+ X.beginPath();gp({type:'FeatureCollection',features:LKA});X.fillStyle='rgba(40,40,60,.9)';X.fill();X.strokeStyle='rgba(191,230,255,.7)';X.lineWidth=2.5;X.stroke();X.restore();return gp}
+const MP=geoMercator().center([79.65,9.5]).scale(26000).translate([540,980]);
+const MS=geoMercator().center([78.9,11.4]).scale(9500).translate([560,960]);
+function heroPhoto(k){cover('hero',0,0,1080,1920,.5,.5,1.0,'blur(22px) brightness(.35)');const z=lerp(1.0,1.08,cl(k));cover('hero',0,600,1080,820,.5,.5,z,'contrast(1.1) saturate(1.05) brightness(.95)');X.strokeStyle='rgba(255,173,77,.5)';X.lineWidth=2;X.strokeRect(0,600,1080,820)}
+function heroText(){const tg=X.createLinearGradient(0,0,0,660);tg.addColorStop(0,'rgba(8,8,22,.97)');tg.addColorStop(1,'rgba(8,8,22,0)');X.fillStyle=tg;X.fillRect(0,0,1080,660);
+ X.save();X.shadowColor='#000';X.shadowBlur=24;txt('1987: INDIA SENT FIGHTER JETS',540,250,'64px AN',CRE,'center');txt('TO DROP RICE',540,390,'130px AN',RD,'center');txt('ON ANOTHER COUNTRY',540,470,'56px AN',GOLD,'center');X.restore();
+ X.fillStyle='rgba(8,8,22,.86)';X.fillRect(60,1452,960,46);X.font='500 24px JB';X.fillStyle='#ff6a5a';X.textAlign='left';X.fillText('● REAL PHOTO',80,1484);X.fillStyle=CRE;X.fillText('IAF Antonov An-32 · the plane used (2023)',290,1484)}
+
+let SC=[],TOTAL=40,SFX=[];let ENDK=3.4;
+window.setT=(s,T)=>{SC=s;TOTAL=T;SFX=[];const e=SC[SC.length-1];ENDK=e[3]-e[1]+e[4]+.05;
+ for(const sc of SC){const [id,s0,s1]=sc;const add=(dt,k)=>SFX.push([+(s0+dt).toFixed(3),k]);
+  if(id!=='hook')add(0,'whoosh');
+  ({hook:()=>{add(.02,'rise');add(1.3,'whoosh');add(1.4,'heli');add(1.6,'tick');add(2.2,'pop');add(2.6,'pop');add(3.4,'stamp')},
+    boats:()=>{add(.1,'paper');add(2.3,'whoosh');add(2.6,'splash');for(let i=0;i<5;i++)add(2.8+i*.25,'tick');add(3.6,'horn');add(4.6,'stamp')},
+    notice:()=>{add(.15,'tick');add(.6,'thud');for(let i=0;i<6;i++)add(1.6+i*.3,'tick');add(3.4,'bell');add(4.3,'stamp')},
+    planes:()=>{add(.1,'paper');add(2.2,'whoosh');add(2.4,'jet');add(3.6,'beep');add(4.1,'beep');add(5.3,'stamp')},
+    force:()=>{add(.05,'paper');add(.3,'type');add(1.7,'marker');add(2.3,'stamp')},
+    drop:()=>{add(.1,'paper');add(1.9,'whoosh');add(2.0,'heli');for(let i=0;i<5;i++)add(2.4+i*.4,'pop');add(4.9,'stamp')},
+    end:()=>{add(.2,'pop');add(.5,'pop');add(2.7,'tick');add(3.0,'thud');add(4.6,'pop');add(5.0,'pop');add(5.6,'stamp');add(ENDK,'whoosh');add(ENDK+.05,'glitch');add(ENDK+.15,'thud')}}[id]||(()=>{}))();
+ }};
+window.getSFX=()=>SFX;
+const S={
+ hook(u){
+  if(u<1.42){const k=u/1.3;heroPhoto(k);heroText();
+   bracket(540,1010,lerp(1000,600,ease(k*1.5)),cl(u/.12)*(.75+.25*Math.sin(u*22)),RED,lerp(800,520,ease(k*1.5)));
+   if(u>1.3){X.fillStyle=`rgba(255,255,255,${.85*(1-(u-1.3)/.12)})`;X.fillRect(0,0,1080,1920)}return}
+  X.save();shake(u,3.4,18);drizzle(u,.6);label('EAGLE MISSION 4 · 4 JUNE 1987',60,330,SAF,28);
+  cargo(560,900,240,-.9+u*.35,.32,{t:u,door:1});
+  delta(220,660,110,-.9+u*.3,.3,{a:cl((u-1.5)/.3)});delta(880,700,100,-.8+u*.3,.3,{a:cl((u-1.7)/.3)});
+  for(let i=0;i<4;i++){const st=1.9+i*.35,f=(u-st);if(f<0)continue;chute(420+i*90+Math.sin(i)*20,1060+f*120,.75,u*3+i,CRE,cl(f*4),['RICE','MILK','RICE','FUEL'][i])}
+  flap('1987',540,560,1.45,u,110,CRE);
+  if(u>3.4)stamp('FOOD DROP?',540,1440,-.05,3.4,u,100,RED);X.restore();
+ },
+ boats(u){X.save();
+  if(u<2.3){photo('boats',540,900,940,640,-.02,u,0,2.1,'Fishing boats · Rameswaram, Tamil Nadu','Photo 2015 · the convoy sailed from this coast',.5,.5,1.0,'contrast(1.08)');label('THE FIRST TRY · BY SEA',60,330,SAF,28);X.restore();return}
+  seaMap(MP);label('PALK STRAIT · CONVOY OF 19 BOATS',60,330,SAF,28);const R=MP(RMS),J=MP(JAF);town(R[0],R[1],'RAMESWARAM',SAF,0,-26,'right');town(J[0],J[1],'JAFFNA',CY,1,26);
+  const k=u-2.3;
+  for(let i=0;i<19;i++){const row=i%5,col=Math.floor(i/5);const fwd=ease(k/1.4)*.55,turn=cl((k-1.6)/1.6);const p=fwd-turn*.5;
+   const x=lerp(R[0]+60,J[0]-40,p)-col*38+row*6,y=lerp(R[1]-30,J[1]+60,p)+row*34-col*10;boat(x,y,turn>.3?Math.PI-.4:-.4,1,CRE)}
+  const mid=[lerp(R[0],J[0],.55),lerp(R[1],J[1],.55)];
+  for(let j=0;j<3;j++){const a=cl((k-.9)/.4);if(a>0){X.save();X.globalAlpha=a;navy(mid[0]+110+j*20,mid[1]-140+j*120,Math.PI+.3,1.1);X.restore()}}
+  if(k>1.3){X.save();X.globalAlpha=cl((k-1.3)/.3);X.setLineDash([16,12]);glow(()=>{X.beginPath();X.moveTo(mid[0]+60,mid[1]-260);X.lineTo(mid[0]+40,mid[1]+260);X.stroke()},RD,5);X.restore();label('SRI LANKA NAVY',mid[0]+90,mid[1]-290,RD,26)}
+  X.save();X.globalAlpha=cl(k/.3);bigbox('BOATS: '+Math.min(19,Math.round(19*ease(k/1))),80,1440,SAF,62);X.restore();
+  if(u>4.6){shake(u,4.6,14);stamp('TURNED BACK',540,620,-.05,4.6,u,96,RED)}X.restore();
+ },
+ notice(u){X.save();drizzle(u,.4);label('MINISTRY OF EXTERNAL AFFAIRS · NEW DELHI',60,330,SAF,26);
+  const m=u<1.4?0:lerp(0,60,eio((u-1.4)/2.0));const hh=15+Math.floor(m/60),mm=m%60;
+  clock(540,880,300,hh,u<3.4?mm:0);
+  flap(u<3.4?'15:00':'16:00',540,1330,u<3.4?.2:3.4,u,120,u<3.4?CRE:RD);
+  txt(u<3.4?'ENVOY SUMMONED':'PLANES TAKE OFF',540,520,'60px AN',u<3.4?CRE:GOLD,'center');
+  if(u>3.4){glow(()=>{X.beginPath();X.arc(540,880,Math.max(.01,330+((u-3.4)*200)%60),0,7);X.stroke()},RD,4,1-cl((u-3.4)/1.5))}
+  if(u>4.3){shake(u,4.3,14);stamp('1 HOUR NOTICE',540,1490,-.05,4.3,u,96,RED)}X.restore();
+ },
+ planes(u){X.save();
+  if(u<2.2){photo('mir',540,900,940,620,.02,u,0,2.0,'IAF Mirage 2000 · fighter type that escorted','Photo 2009 · not the 1987 aircraft',.5,.5,1.05,'contrast(1.08)');label('THE ESCORT',60,330,SAF,28);X.restore();return}
+  const k=u-2.2;seaMap(MS);label('BANGALORE → JAFFNA',60,330,SAF,28);const B=MS(BLR),J=MS(JAF);town(B[0],B[1],'BANGALORE',SAF,1,-30,'right');ping(J[0],J[1],u,RD);txt('JAFFNA',J[0]+30,J[1]+12,'500 34px JB',CY);
+  const f=ease(k/3.2);const pts=[];for(let i=0;i<=40*f;i++){const q=i/40;pts.push([lerp(B[0],J[0],q),lerp(B[1],J[1],q)-Math.sin(q*Math.PI)*120])}
+  X.save();X.setLineDash([16,12]);if(pts.length>1)glow(()=>poly(pts),SAF,5);X.restore();
+  const hp=pts[pts.length-1]||B;const ang=Math.atan2(J[1]-B[1],J[0]-B[0]);
+  for(let i=0;i<5;i++){const off=(i-2)*34;X.save();X.translate(hp[0]-Math.cos(ang)*(40+Math.abs(off)*1.2)-Math.sin(ang)*off,hp[1]-Math.sin(ang)*(40+Math.abs(off)*1.2)+Math.cos(ang)*off);X.rotate(ang);X.fillStyle=SAF;X.beginPath();X.moveTo(18,0);X.lineTo(-12,-14);X.lineTo(-6,0);X.lineTo(-12,14);X.closePath();X.fill();X.restore()}
+  for(const sd of[-1,1]){X.save();X.translate(hp[0]+Math.cos(ang)*30-Math.sin(ang)*sd*110,hp[1]+Math.sin(ang)*30+Math.cos(ang)*sd*110);X.rotate(ang);X.fillStyle=RD;X.beginPath();X.moveTo(22,0);X.lineTo(-14,-18);X.lineTo(-14,18);X.closePath();X.fill();X.restore()}
+  X.save();X.globalAlpha=cl(k/.3);bigbox('5 × AN-32',70,1300,SAF,58);X.restore();X.save();X.globalAlpha=cl((k-.4)/.3);bigbox('+ MIRAGE ESCORT',70,1420,RD,58);X.restore();
+  delta(760,560,150,-1.1+u*.4,.3,{a:cl((k-1.2)/.3)});
+  callout('1','AIR-TO-AIR MISSILES',70,900,720,585,(k-1.4)/.4);callout('2','CANNONS LOADED',70,990,640,560,(k-1.9)/.4);
+  if(u>5.3){shake(u,5.3,14);stamp('ARMED ESCORT',540,1140,-.05,5.3,u,96,RED)}X.restore();
+ },
+ force(u){X.save();label('THE MESSAGE · 15:00 HRS',60,330,SAF,28);
+  card(540,900,920,760,-.012,enter(0,u),(w,h)=>{docHead(w,'MESSAGE · MEA, NEW DELHI','Summary of the record (Wikipedia, Operation Poomalai)');
+   typed('To:  Sri Lankan High Commissioner',46,240,'36px CP',(u-.2)/.3,INK);typed('IAF relief mission:  16:00 hrs',46,310,'36px CP',(u-.5)/.3,INK);
+   typed('Target:  Jaffna, by air',46,380,'36px CP',(u-.8)/.3,INK);typed('Transports will be escorted.',46,450,'36px CP',(u-1.0)/.3,INK);
+   typed('Opposition will be met',46,550,'44px CP',(u-1.2)/.3,'#7a1010');typed('by force.',46,610,'44px CP',(u-1.5)/.2,'#7a1010');
+   hl(40,505,640,124,(u-1.7)/.4,'rgba(255,90,70,.35)')},'#efe6d2');
+  if(u>2.3){shake(u,2.3,16);stamp('BY FORCE',540,1450,-.06,2.3,u,120,RED)}X.restore();
+ },
+ drop(u){X.save();
+  if(u<1.9){photo('fort',540,900,940,640,-.02,u,0,1.7,'Jaffna Fort · Jaffna, Sri Lanka','Photo 2019 · the drop zone was near Jaffna town',.5,.5,1.0,'contrast(1.08)');label('THE TARGET · JAFFNA',60,330,SAF,28);X.restore();return}
+  const k=u-1.9;drizzle(u,.5);label('DROP ZONE · ~7 KM FROM JAFFNA',60,330,SAF,26);
+  // ground: line-art palms + houses
+  X.save();X.fillStyle='rgba(10,8,20,.85)';X.fillRect(0,1380,1080,540);glow(()=>{poly([[0,1380],[1080,1380]])},SAF,3);
+  for(let i=0;i<7;i++){const x=80+i*150;glow(()=>{X.strokeRect(x,1310,70,70);poly([[x-8,1312],[x+35,1270],[x+78,1312]])},'rgba(255,215,163,.6)',2.5)}
+  for(let i=0;i<5;i++){const x=150+i*210;glow(()=>{X.beginPath();X.moveTo(x,1380);X.quadraticCurveTo(x+10,1300,x+4,1230);X.stroke();for(let j=0;j<5;j++){const a=-Math.PI/2+(j-2)*.6;X.beginPath();X.moveTo(x+4,1230);X.quadraticCurveTo(x+4+Math.cos(a)*40,1230+Math.sin(a)*40-10,x+4+Math.cos(a)*70,1230+Math.sin(a)*40+20);X.stroke()}},'rgba(127,208,255,.6)',2.5)}X.restore();
+  cargo(lerp(1300,-200,k/4.2),520,200,-1.5,.25,{t:u,door:1});
+  const labs=['RICE','MILK POWDER','KEROSENE','RICE','RICE','MILK POWDER','KEROSENE','RICE'];
+  for(let i=0;i<8;i++){const st=.3+i*.45,f=k-st;if(f<0)continue;const x0=lerp(1300,-200,st/4.2)+60;chute(x0+Math.sin(f+i)*30,lerp(620,1290,cl(f/2.6)),.8,u*3+i,CRE,1,labs[i])}
+  const n=Math.round(25*ease((k-.4)/2.6));X.save();X.globalAlpha=cl((k-.3)/.3);bigbox('TONNES: '+n,70,880,SAF,70);X.restore();
+  if(u>4.9){shake(u,4.9,14);stamp('25 TONNES',540,1150,-.05,4.9,u,110,RED)}X.restore();
+ },
+ end(u){
+  if(u>=ENDK){const k=(u-ENDK)/1.5;heroPhoto(1+k*.3);heroText();
+   if(u<ENDK+.15){X.fillStyle=`rgba(255,255,255,${.8*(1-(u-ENDK)/.15)})`;X.fillRect(0,0,1080,1920)}
+   bracket(540,1010,600,.85,RED,520);
+   X.fillStyle='rgba(8,8,22,.82)';X.fillRect(150,1540,780,64);txt('Follow @currentcove_ for File #91',540,1585,'38px CP',CRE,'center');X.fillStyle='rgba(8,8,22,.92)';X.fillRect(30,1625,1020,150);
+   X.font='500 16px JB';X.fillStyle='rgba(255,244,228,.92)';X.textAlign='center';CRED.forEach((s,i)=>X.fillText(s,540,1662+i*32));return}
+  X.save();drizzle(u,.4);
+  if(u<2.6){label('THE CODENAME',60,330,SAF,28);
+   for(let i=0;i<22;i++){const a=Math.PI*.05+i/21*Math.PI*.9;marigold(540+Math.cos(a)*400,560+Math.sin(a)*460,34,(u-.1-i*.05)/.25)}
+   txt('OPERATION',540,700,'64px AN',CRE,'center');txt('POOMALAI',540,850,'150px AN',GOLD,'center');
+   if(u>.8){X.save();X.globalAlpha=cl((u-.8)/.3);txt('= FLOWER GARLAND',540,1180,'64px SERI',RD,'center');X.restore()}X.restore();return}
+  if(u<4.5){label('8 WEEKS LATER',60,330,SAF,28);flap('29·07·1987',540,620,2.6,u,110,CRE);
+   txt('INDO–SRI LANKA ACCORD',540,780,'64px AN',GOLD,'center');
+   for(let i=0;i<12;i++){const a=cl((u-3.0-i*.06)/.3);if(a<=0)continue;X.save();X.globalAlpha=a;walker(170+(i%6)*150,1120+Math.floor(i/6)*190,1.4,u*8+i,CRE);X.restore()}
+   if(u>3.0){X.save();X.globalAlpha=cl((u-3)/.3);bigbox('INDIAN TROOPS IN · IPKF',90,1480,RD,60);X.restore()}X.restore();return}
+  label('4 JUNE 1987',60,330,SAF,28);cargo(540,860,220,u*.6,.3,{t:u});
+  tile('MERCY?',300,1300,(u-4.6)/.3,GOLD);tile('WARNING?',780,1300,(u-5.0)/.3,RD);
+  if(u>5.6)stamp('YOU DECIDE',540,560,-.04,5.6,u,90,RED);X.restore();
+ }};
+let CRED=[];
+window.frame=t=>{X.setTransform(1,0,0,1,0,0);X.filter='none';
+ const sc=SC.find(s=>t>=s[1]&&t<s[2])||SC[SC.length-1];const id=sc[0],u=t-sc[1];
+ const whipIn=id==='hook'?1:ease(u/.22);const dx=(1-whipIn)*700;
+ X.save();X.translate(540+dx,960);const z=1.03+.02*Math.sin(t*.25)+.03*cl(u/6);X.scale(z,z);X.translate(-540,-960);
+ X.drawImage(bg,-200,-200-t*6);vign(.55);
+ (S[id]||(()=>{}))(u);
+ X.restore();
+ const bare=(id==='hook'&&u<1.42)||(id==='end'&&u>ENDK);
+ if(dx>2){X.save();X.globalAlpha=Math.min(.5,dx/900);X.filter='blur(14px)';X.drawImage(C,-60,0);X.restore()}
+ X.save();X.fillStyle='rgba(8,8,22,.82)';X.fillRect(0,40,1080,74);txt('CURRENT COVE FILES · #90',60,90,'30px AN',CRE);txt('OPERATION POOMALAI',1020,90,'30px AN','#ff5a4a','right');X.restore();
+ if(!bare)caption(sc,t);
+ txt('@currentcove_',540,1868,'30px CP','rgba(255,244,228,.75)','center');
+};
+CRED=["Images via Wikimedia Commons: IAF An-32 – Naman Vishwajeet (CC BY-SA 4.0); IAF Mirage 2000 – aztonyx (CC BY 2.0);","Rameswaram fishing boats – Rudolph.A.furtado (CC0); Jaffna Fort – Rehman Abubakr (CC BY-SA 4.0)","Maps: Natural Earth · Sources: Wikipedia, Operation Poomalai; Bharat Rakshak (IAF)","Planes and message card are illustrations/summaries · AI narration"];
+Promise.all([...['58px SER','60px SERI','30px CP','40px AN','40px TY','500 24px JB'].map(f=>document.fonts.load(f)),...Object.values(IMG).map(i=>i.decode().catch(()=>0))]).then(()=>{window.go=true});
+</script></body></html>

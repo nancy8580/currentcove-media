@@ -1,0 +1,231 @@
+<!doctype html><html><head><meta charset=utf-8><style>
+@font-face{font-family:SER;src:url('file:///root/fonts/DMSerifDisplay-Regular.ttf')}
+@font-face{font-family:SERI;src:url('file:///root/fonts/DMSerifDisplay-Italic.ttf')}
+@font-face{font-family:AN;src:url('file:///root/fonts/Anton-Regular.ttf')}
+@font-face{font-family:TY;src:url('file:///root/fonts/SpecialElite-Regular.ttf')}
+@font-face{font-family:CP;src:url('file:///root/fonts/CourierPrime-Regular.ttf')}
+@font-face{font-family:JB;src:url('file:///root/fonts/jetbrains-mono-latin-500-normal.woff2');font-weight:500}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0a0c1c}canvas{position:absolute;inset:0}
+</style>
+<script type="importmap">{"imports":{"d3-geo":"../geo/node_modules/d3-geo/src/index.js","d3-array":"../geo/node_modules/d3-array/dist/d3-array.mjs","internmap":"../geo/node_modules/internmap/src/index.js","topojson-client":"../geo/node_modules/topojson-client/src/index.js"}}</script>
+</head><body><canvas id=c width=1080 height=1920></canvas><script type=module>
+// Current Cove Files #92 — Battle of Zoji La 1948 (Operation Bison) — "snow-ridge night ops" style.
+import {geoMercator} from 'd3-geo';
+
+
+const C=document.getElementById('c'),X=C.getContext('2d');
+const RED='#e8372c',INK='#1d1a16',PAPER='#efe6d2';
+const SAF='#ffad4d',GOLD='#ffc04a',CRE='#fff4e4',CH='#ffd7a3',AMB='#ffad4d',RD='#ff4a3d',ICE='#9fd8ff',FIRE='#ffb14a',CY='#bff7ff',SEA='#7fd0ff',MAR='#ff8a1e';
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)},eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+ back=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+let rs=90;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const IMG={};["hero","tank","road"].forEach(n=>{const i=new Image();i.src='media/'+n+'.jpg';IMG[n]=i});
+const has=k=>IMG[k]&&IMG[k].naturalWidth>0;
+// background: snow-ridge night — slate-navy sky, layered ice mountain silhouettes, topo contour rings
+const bg=document.createElement('canvas');bg.width=1480;bg.height=2320;{const g=bg.getContext('2d');const gr=g.createLinearGradient(0,0,0,2320);gr.addColorStop(0,'#05080f');gr.addColorStop(.45,'#0c1626');gr.addColorStop(.7,'#132238');gr.addColorStop(1,'#060a12');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ const mg=g.createRadialGradient(1120,420,10,1120,420,520);mg.addColorStop(0,'rgba(220,235,255,.22)');mg.addColorStop(1,'rgba(220,235,255,0)');g.fillStyle=mg;g.fillRect(0,0,1480,2320);g.fillStyle='rgba(235,244,255,.85)';g.beginPath();g.arc(1120,420,46,0,7);g.fill();
+ g.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<160;i++){g.globalAlpha=rnd()*.6;g.fillRect(rnd()*1480,rnd()*1200,2,2)}g.globalAlpha=1;
+ for(let L=0;L<4;L++){const y0=1250+L*210;g.beginPath();g.moveTo(0,2320);for(let x=0;x<=1480;x+=20){const y=y0-Math.abs(Math.sin(x*.004+L*1.7))*220-Math.sin(x*.013+L)*40;g.lineTo(x,y)}g.lineTo(1480,2320);g.closePath();g.fillStyle=['#1a2a42','#14223a','#0e1a2e','#091222'][L];g.fill();g.strokeStyle='rgba(200,225,255,'+(.28-L*.05)+')';g.lineWidth=2;g.stroke()}
+ for(let i=0;i<9;i++){g.strokeStyle='rgba(159,212,255,.05)';g.lineWidth=2;g.beginPath();g.ellipse(300,900,120+i*70,70+i*42,-.3,0,7);g.stroke()}
+ g.strokeStyle='rgba(200,225,255,.04)';g.lineWidth=1;for(let x=0;x<1480;x+=120){g.beginPath();g.moveTo(x,0);g.lineTo(x,2320);g.stroke()}}
+const tex=document.createElement('canvas');tex.width=540;tex.height=960;{const g=tex.getContext('2d');const im=g.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=rnd()*28;im.data[i]=im.data[i+1]=im.data[i+2]=v>24?0:128;im.data[i+3]=v>24?16:5}g.putImageData(im,0,0)}
+const RAIN=[...Array(110)].map(()=>[rnd()*1080,rnd()*1920,.4+rnd()*.6]);
+function drizzle(t,a=1){X.save();X.fillStyle='rgba(235,244,255,.8)';RAIN.forEach(([x,y,s],i)=>{const yy=((y+t*160*s)%2000+2000)%2000-40,xx=x+Math.sin(t*1.3+i)*24;X.globalAlpha=a*s*.75;X.beginPath();X.arc(xx,yy,Math.max(.01,1.5+s*3),0,7);X.fill()});X.restore()}
+// ---------- primitives
+function shadowed(fn,blur=30,oy=14,a=.45){X.save();X.shadowColor=`rgba(0,0,0,${a})`;X.shadowBlur=blur;X.shadowOffsetY=oy;fn();X.restore()}
+function enter(t0,t,dur=.4){const k=(t-t0)/dur;return{a:cl(k*3),s:lerp(1.18,1,back(k)),y:lerp(-60,0,ease(k)),k}}
+function pinhead(x,y,col=RED){X.save();X.fillStyle='rgba(0,0,0,.4)';X.beginPath();X.arc(x+4,y+6,13,0,7);X.fill();const g=X.createRadialGradient(x-4,y-4,1,x,y,13);g.addColorStop(0,'#ff9a8a');g.addColorStop(1,col);X.fillStyle=g;X.beginPath();X.arc(x,y,12,0,7);X.fill();X.restore()}
+function card(cx,cy,w,h,rot,en,draw,fill=PAPER){if(en.a<=0)return;X.save();X.globalAlpha=en.a;X.translate(cx,cy+en.y);X.rotate(rot);X.scale(en.s,en.s);
+ shadowed(()=>{X.fillStyle=fill;X.fillRect(-w/2,-h/2,w,h)},40,18,.6);X.drawImage(tex,0,0,540,960,-w/2,-h/2,w,h);pinhead(0,-h/2+18);X.translate(-w/2,-h/2);draw&&draw(w,h);X.restore()}
+function stamp(s,cx,cy,rot,t0,t,size=86,col=RED){const k=(t-t0)/.14;if(k<0)return;const sc=lerp(2.4,1,ease(k));X.save();X.globalAlpha=cl(k)*.94;X.translate(cx,cy);X.rotate(rot);X.scale(sc,sc);
+ X.font=`${size}px AN`;const w=X.measureText(s).width+size*.6,h=size*1.25;X.fillStyle='rgba(10,8,6,.55)';X.fillRect(-w/2,-h/2,w,h);X.strokeStyle=col;X.lineWidth=size*.08;X.strokeRect(-w/2,-h/2,w,h);X.strokeRect(-w/2+size*.1,-h/2+size*.1,w-size*.2,h-size*.2);
+ X.fillStyle=col;X.textAlign='center';X.textBaseline='middle';X.fillText(s,0,size*.04);
+ X.globalCompositeOperation='destination-out';for(let i=0;i<70;i++){const r=((i*9301+49297)%233280)/233280,q=((i*4447+1931)%9973)/9973;X.globalAlpha=.5;X.fillRect(-w/2+r*w,-h/2+q*h,3+r*6,2+q*4)}X.restore()}
+function txt(s,x,y,font,col=INK,align='left'){X.font=font;X.fillStyle=col;X.textAlign=align;X.textBaseline='alphabetic';X.fillText(s,x,y)}
+function typed(s,x,y,font,k,col=INK,align='left'){const n=Math.floor(cl(k)*s.length);if(n>0)txt(s.slice(0,n)+(k<1&&k>0?'▌':''),x,y,font,col,align)}
+function hl(x,y,w,h,k,c='rgba(255,200,60,.55)'){if(k<=0)return;X.fillStyle=c;X.fillRect(x,y,w*cl(k),h)}
+function shake(t,t0,amp=14){const k=t-t0;if(k<0||k>.35)return;const a=amp*(1-k/.35);X.translate(Math.sin(k*90)*a,Math.cos(k*70)*a)}
+function cover(key,x,y,w,h,fx=.5,fy=.5,z=1,filt='contrast(1.08) saturate(.95)'){const im=IMG[key];if(!has(key))return;const iw=im.naturalWidth,ih=im.naturalHeight;const sr=Math.max(w/iw,h/ih)*z;const sw=w/sr,sh=h/sr;X.save();X.filter=filt;X.drawImage(im,(iw-sw)*fx,(ih-sh)*fy,sw,sh,x,y,w,h);X.restore()}
+function photo(key,x,y,w,h,rot,t,t0,t1,lab,sub,fx=.5,fy=.5,z0=1,filt){if(t<t0||t>t1+.4)return;const kin=back((t-t0)/.4),kout=eio((t-t1)/.4);X.save();X.translate(x-kout*1300,lerp(y+1100,y,kin));X.rotate(rot-kout*.35);
+ shadowed(()=>{X.fillStyle='#f6f2e8';X.fillRect(-w/2-16,-h/2-16,w+32,h+96)},46,18,.6);
+ cover(key,-w/2,-h/2,w,h,fx,fy,z0*(1+.06*cl((t-t0)/(t1-t0))),filt);pinhead(0,-h/2-2);
+ X.font='500 23px JB';X.fillStyle='#2a1f16';X.textAlign='left';X.fillText(lab,-w/2,h/2+44);X.font='500 18px JB';X.fillStyle='#6f6253';X.fillText(sub,-w/2,h/2+70);X.font='500 22px JB';const tw=X.measureText(PTAG).width+22;X.fillStyle='rgba(10,8,6,.82)';X.fillRect(-w/2+10,-h/2+10,tw,38);X.textAlign='left';X.fillStyle='#ff6a5a';X.fillText(PTAG,-w/2+20,-h/2+37);X.restore()}
+function bracket(x,y,s,a,col=RED,sy=s){X.save();X.globalAlpha=a;X.strokeStyle=col;X.lineWidth=7;const q=Math.min(s,sy)*.26;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j])=>{X.beginPath();X.moveTo(x+i*s/2,y+j*sy/2-j*q);X.lineTo(x+i*s/2,y+j*sy/2);X.lineTo(x+i*s/2-i*q,y+j*sy/2);X.stroke()});X.restore()}
+function label(s,x,y,col=AMB,size=26){X.save();X.font=`500 ${size}px JB`;const w=X.measureText(s).width+28;X.fillStyle='rgba(8,12,10,.9)';X.fillRect(x,y-size-6,w,size+18);X.fillStyle=col;X.fillRect(x,y-size-6,5,size+18);X.textAlign='left';X.fillText(s,x+16,y);X.restore()}
+function bigbox(s,x,y,col,size=72,w=null){X.save();X.font=`${size}px AN`;const ww=w||X.measureText(s).width+60;X.fillStyle='rgba(8,12,10,.92)';X.fillRect(x,y-size-14,ww,size+44);X.fillStyle=col;X.textAlign='left';X.fillText(s,x+30,y+6);X.restore()}
+function vign(a=.6){X.save();const vg=X.createRadialGradient(540,960,350,540,960,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${a})`);X.fillStyle=vg;X.fillRect(0,0,1080,1920);X.restore()}
+function P3(p,cx,cy,s,ry,rx){let [x,y,z]=p;let x1=x*Math.cos(ry)+z*Math.sin(ry),z1=-x*Math.sin(ry)+z*Math.cos(ry);let y1=y*Math.cos(rx)-z1*Math.sin(rx),z2=y*Math.sin(rx)+z1*Math.cos(rx);const q=4/(4+z2);return[cx+x1*s*q,cy+y1*s*q,z2]}
+function glow(fn,col=CH,w=4,a=1){X.save();X.globalAlpha*=a;X.strokeStyle=col;X.lineWidth=w;X.lineCap='round';X.lineJoin='round';X.shadowColor=col;X.shadowBlur=14;fn();X.restore()}
+function poly(pts,close){X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));if(close)X.closePath();X.stroke()}
+function docHead(w,a,b){txt(a,46,80,'36px TY',INK);txt(b,46,118,'23px CP','#6f6253');X.fillStyle='#b9ad95';X.fillRect(46,136,w-92,3)}
+function flap(s,x,y,t0,t,size=110,col=CRE){const ch='0123456789';let o='';for(let i=0;i<s.length;i++){const k=(t-t0-i*.08)/.5;o+=k>=1||!/[0-9]/.test(s[i])?s[i]:ch[Math.floor((t*30+i*3)%10)]}
+ X.save();X.font=`${size}px AN`;const w=X.measureText(s).width+60;X.fillStyle='rgba(6,10,8,.92)';X.fillRect(x-w/2,y-size-10,w,size+40);X.strokeStyle='rgba(255,180,71,.5)';X.lineWidth=2;X.strokeRect(x-w/2,y-size-10,w,size+40);X.fillStyle='rgba(255,180,71,.15)';X.fillRect(x-w/2,y-size/2+8,w,3);txt(o,x,y+8,`${size}px AN`,col,'center');X.restore()}
+// ---------- captions
+function caption(sc,t){const [id,s0,s1,v0,vd,text]=sc;const words=text.split(' ');const tot=text.replace(/\*/g,'').length;let acc=0;const shown=[];
+ for(const w of words){const st=v0+vd*acc/tot;acc+=w.replace(/\*/g,'').length+1;if(t>=st-.05)shown.push(w)}
+ if(!shown.length)return;X.save();X.font='60px SER';X.textBaseline='alphabetic';const maxW=900;const L=[[]];let lw=0;
+ const start=Math.floor((shown.length-1)/6)*6;const chunk=shown.slice(start);
+ for(const w of chunk){const ww=X.measureText(w.replace(/\*/g,'')+' ').width;if(lw+ww>maxW&&L[L.length-1].length){L.push([]);lw=0}L[L.length-1].push(w);lw+=ww}
+ const y0=1640-(L.length-1)*36;X.fillStyle='rgba(3,10,11,.72)';X.fillRect(70,y0-64,940,L.length*76+30);
+ L.forEach((ln,i)=>{const full=ln.map(w=>w.replace(/\*/g,'')).join(' ');let x=540-X.measureText(full).width/2;
+  ln.forEach(w=>{const red=w.includes('*');const s=w.replace(/\*/g,'');X.fillStyle=red?'#ff5a4a':'#fbf6ec';X.textAlign='left';X.fillText(s,x,y0+i*76);x+=X.measureText(s+' ').width})});X.restore()}
+function coin(cx,cy,r,spin,col=AMB,txtc='#5a3a00',label=''){const sx=Math.cos(spin);X.save();X.translate(cx,cy);X.scale(Math.max(.06,Math.abs(sx)),1);
+ const g=X.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);g.addColorStop(0,'#fff3c4');g.addColorStop(.6,col);g.addColorStop(1,'#8a5a10');X.fillStyle=g;X.shadowColor='rgba(255,200,80,.6)';X.shadowBlur=20;X.beginPath();X.arc(0,0,Math.max(.01,r),0,7);X.fill();X.shadowBlur=0;
+ X.strokeStyle=txtc;X.globalAlpha=.6;X.lineWidth=Math.max(1,r*.05);X.beginPath();X.arc(0,0,Math.max(.01,r*.8),0,7);X.stroke();if(r>40){for(let i=0;i<3;i++){X.beginPath();for(let x=-r*.5;x<=r*.5;x+=r*.05){const y=-r*.3+i*r*.3+Math.sin(x*.12+i*2)*r*.06;x>-r*.5?X.lineTo(x,y):X.moveTo(x,y)}X.stroke()}}X.restore()}
+function burst(x,y,f,col=FIRE){X.save();X.globalCompositeOperation='lighter';const r=lerp(10,90,ease(f));const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,240,200,${1-f})`);g.addColorStop(1,'rgba(255,140,40,0)');X.fillStyle=g;X.beginPath();X.arc(x,y,Math.max(.01,r),0,7);X.fill();
+ X.strokeStyle=`rgba(255,220,150,${1-f})`;X.lineWidth=3;for(let i=0;i<8;i++){const a=i/8*Math.PI*2;X.beginPath();X.moveTo(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5);X.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);X.stroke()}X.restore()}
+function arrow(pts,k,col=RD,w=10){if(k<=0)return;const n=pts.length-1,m=cl(k)*n;const out=[];for(let i=0;i<=Math.floor(m)&&i<=n;i++)out.push(pts[i]);if(m<n){const i=Math.floor(m),f=m-i;out.push([lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f)])}
+ glow(()=>{poly(out)},col,w);const a=out[out.length-1],b=out[Math.max(0,out.length-2)];const ang=Math.atan2(a[1]-b[1],a[0]-b[0]);X.save();X.fillStyle=col;X.shadowColor=col;X.shadowBlur=14;X.translate(a[0],a[1]);X.rotate(ang);X.beginPath();X.moveTo(26,0);X.lineTo(-14,-22);X.lineTo(-14,22);X.closePath();X.fill();X.restore()}
+function town(x,y,name,col=CH,big=0,dx=26,align='left'){X.save();X.fillStyle=col;X.shadowColor=col;X.shadowBlur=16;X.beginPath();X.arc(x,y,big?14:10,0,7);X.fill();X.restore();txt(name,x+dx,y+10,`500 ${big?32:26}px JB`,col,align)}
+function ping(x,y,f,col=RD){if(f<0)return;for(let i=0;i<2;i++){const k=((f+i*.5)%1);X.save();X.strokeStyle=col;X.globalAlpha=1-k;X.lineWidth=4;X.beginPath();X.arc(x,y,Math.max(.01,10+k*70),0,7);X.stroke();X.restore()}X.save();X.fillStyle=col;X.shadowColor=col;X.shadowBlur=16;X.beginPath();X.arc(x,y,11,0,7);X.fill();X.restore()}
+// ---------- line-art helpers
+function figure(x,y,s,col=ICE,a=1,walk=null){X.save();X.translate(x,y);X.scale(s,s);X.globalAlpha*=a;
+ X.fillStyle='rgba(6,8,15,.92)';X.beginPath();X.moveTo(-70,40);X.lineTo(-95,260);X.lineTo(95,260);X.lineTo(70,40);X.quadraticCurveTo(0,10,-70,40);X.fill();X.beginPath();X.arc(0,-20,46,0,7);X.fill();X.beginPath();X.ellipse(0,-52,78,14,0,0,7);X.fill();X.fillRect(-44,-110,88,58);
+ glow(()=>{X.beginPath();X.moveTo(-70,40);X.lineTo(-95,260);X.lineTo(95,260);X.lineTo(70,40);X.quadraticCurveTo(0,10,-70,40);X.stroke();X.beginPath();X.arc(0,-20,46,.15*Math.PI,.85*Math.PI);X.stroke();X.beginPath();X.ellipse(0,-52,78,14,0,0,7);X.stroke();X.strokeRect(-44,-110,88,58);X.beginPath();X.moveTo(-30,40);X.lineTo(0,110);X.lineTo(30,40);X.stroke()},col,4);
+ txt('?',0,0,'64px AN',col,'center');X.restore()}
+function walker(x,y,s,ph,col=CH){X.save();X.translate(x,y);X.scale(s,s);glow(()=>{X.beginPath();X.arc(0,-70,12,0,7);X.stroke();poly([[0,-58],[0,-10]]);const l=Math.sin(ph)*16;poly([[0,-10],[l,30]]);poly([[0,-10],[-l,30]]);poly([[0,-46],[l*.8,-20]]);poly([[0,-46],[-l*.8,-20]]);poly([[-l*.8,-20],[-l*.8-6,30]])},col,3);X.restore()}
+function ridge(u,cy=1060,a=1){const rows=11;for(let r=0;r<rows;r++){const z=-1+r/(rows-1)*2;const pts=[];for(let i=0;i<=60;i++){const x=-2+i/60*4;const h=.55*Math.exp(-Math.pow(x-.3,2)*1.5)*(1-.3*z)+.25*Math.sin(x*3.1+z*2)+.12*Math.sin(x*7+z*5)+.4*Math.exp(-Math.pow(x+1.1,2)*3);pts.push(P3([x,-Math.max(0,h),z],540,cy,300,-.25+u*.04,.42))}
+  glow(()=>poly(pts),r===rows-1?'#e6f1ff':'rgba(159,212,255,'+(.25+.06*r)+')',r===rows-1?3.5:2,a)}}
+function speech(x,y,k){if(k<=0)return;X.save();X.translate(x,y);X.scale(back(k),back(k));X.fillStyle='rgba(6,8,15,.9)';X.beginPath();X.roundRect(-150,-90,300,150,30);X.fill();glow(()=>{X.beginPath();X.roundRect(-150,-90,300,150,30);X.moveTo(-40,60);X.lineTo(-80,120);X.lineTo(10,60);X.stroke()},CH,4);
+ txt('· · ·',0,10,'80px AN',CH,'center');if(k>.6)glow(()=>{poly([[-120,-70],[120,40]]);poly([[120,-70],[-120,40]])},RD,10);X.restore()}
+function tile(s,x,y,k,col){if(k<=0)return;X.save();X.translate(x,y);X.scale(back(k),back(k));X.fillStyle='rgba(6,8,15,.92)';X.fillRect(-200,-70,400,140);glow(()=>X.strokeRect(-200,-70,400,140),col,3);txt(s,0,22,'66px AN',col,'center');X.restore()}
+let PTAG='● REAL PHOTO';
+function callout(n,s,x,y,px,py,k){if(k<=0)return;X.save();X.globalAlpha=cl(k*3);glow(()=>poly([[px,py],[lerp(px,x,ease(k)),lerp(py,y,ease(k))]]),CRE,2);X.fillStyle=RD;X.beginPath();X.arc(px,py,9,0,7);X.fill();
+ X.translate(x,y);X.scale(back(k),back(k));X.font='500 30px JB';const w=X.measureText(s).width+90;X.fillStyle='rgba(16,10,8,.93)';X.fillRect(0,-34,w,58);X.strokeStyle=GOLD;X.lineWidth=2;X.strokeRect(0,-34,w,58);X.fillStyle=RD;X.fillRect(0,-34,52,58);txt(n,26,6,'34px AN',CRE,'center');X.fillStyle=CRE;X.textAlign='left';X.fillText(s,68,6);X.restore()}
+const OL='#b8d27a',SN='#eaf4ff';
+// ---------- 3D Stuart-like light tank. x: front(-)..rear(+), y up(-), z width
+function tank(cx,cy,s,ry,rx,o={}){const col=o.col||OL,a=o.a??1,u=o.t||0,lift=o.lift||0,tx=o.tx||0;const P=(x,y,z)=>P3([x,y,z],cx,cy,s,ry,rx);X.save();X.globalAlpha*=a;
+ const box=(x0,x1,y0,y1,z0,z1,fr=0)=>{const v=[[x0+fr,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0+fr,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]].map(p=>P(...p));return[v,[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]]};
+ const drawBox=(b,c,w)=>{const [v,e]=b;X.fillStyle='rgba(20,30,16,.55)';X.beginPath();[0,1,2,3].forEach((i,j)=>j?X.lineTo(v[i][0],v[i][1]):X.moveTo(v[i][0],v[i][1]));X.closePath();X.fill();glow(()=>e.forEach(([i,j])=>poly([v[i],v[j]])),c,w)};
+ // tracks
+ for(const sd of[1,-1]){const z=sd*.68;const prof=[[-1.15,-.12],[-1.0,.18],[1.0,.18],[1.12,-.1],[1.0,-.2],[-1.0,-.2]];const p1=prof.map(([x,y])=>P(x,y,z-sd*.1)),p2=prof.map(([x,y])=>P(x,y,z+sd*.06));
+  X.fillStyle='rgba(14,20,12,.8)';X.beginPath();p1.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.fill();glow(()=>{poly(p1,1);poly(p2,1)},col,2.4);
+  for(let w=0;w<5;w++){const x=-.8+w*.4;const ring=[];for(let i=0;i<=12;i++){const q=i/12*Math.PI*2;ring.push(P(x+Math.cos(q)*.13,.02+Math.sin(q)*.13,z+sd*.07))}glow(()=>poly(ring),col,2);const q=u*6+w;glow(()=>poly([P(x,.02,z+sd*.07),P(x+Math.cos(q)*.13,.02+Math.sin(q)*.13,z+sd*.07)]),SN,1.6,.8)}
+  for(let k=0;k<12;k++){const f=((k/12+u*.5)%1);const x=lerp(-1.0,1.0,f);glow(()=>poly([P(x,.18,z-sd*.1),P(x,.18,z+sd*.06)]),col,1.2,.6)}}
+ drawBox(box(-1.05,1.0,-.55,-.15,-.6,.6,.25),col,3);
+ // turret (can lift off)
+ X.save();const ty=-lift*1.2,tz=0;const tb=box(-.35+tx,.45+tx,-.9+ty,-.55+ty,-.38,.38,.1);drawBox(tb,col,3);
+ const bar=[P(-.36+tx,-.74+ty,0),P(-1.7+tx,-.74+ty,0)];glow(()=>poly(bar),col,6);const hat=[];for(let i=0;i<=10;i++){const q=i/10*Math.PI*2;hat.push(P(.15+tx+Math.cos(q)*.14,-.9+ty,Math.sin(q)*.14))}glow(()=>poly(hat),col,2);X.restore();
+ if(o.fire){const f=o.fire;if(f>0&&f<1){const m=P(-1.75+tx,-.74+ty,0);burst(m[0],m[1],f,'#fff1b0')}}
+ const st=P(.1,-.35,.61);X.save();X.fillStyle='#fff';X.font=`${Math.max(8,s*.12)}px AN`;X.restore();
+ X.restore();return P}
+function peaks(cy,a=1,flash=null){ridge(0,cy,a)}
+function strip(y,k,o={}){// schematic road: Srinagar - Zoji La - Dras - Kargil - Leh (no borders)
+ const N=[['SRINAGAR',110],['ZOJI LA',330],['DRAS',520],['KARGIL',720],['LEH',960]];X.save();
+ X.fillStyle='rgba(6,10,18,.9)';X.fillRect(40,y-90,1000,190);glow(()=>poly([[110,y],[960,y]]),'rgba(200,225,255,.35)',4);
+ N.forEach(([n,x],i)=>{const on=cl((k-i*.12)/.2);X.globalAlpha=on;town(x,y,'',i==1?RD:SN,i==1,0);txt(n,x,y+60,'500 24px JB',i==1?'#ff6a5a':SN,'center');X.globalAlpha=1});X.restore()}
+const S={
+ hook(u){
+  if(u<1.42){const k=u/1.3;heroPhoto(k);heroText();
+   bracket(540,1010,lerp(1000,640,ease(k*1.5)),cl(u/.12)*(.75+.25*Math.sin(u*22)),RED,lerp(800,520,ease(k*1.5)));
+   if(u>1.3){X.fillStyle=`rgba(255,255,255,${.85*(1-(u-1.3)/.12)})`;X.fillRect(0,0,1080,1920)}return}
+  X.save();shake(u,3.3,18);drizzle(u,.8);label('KASHMIR · NOVEMBER 1948',60,330,OL,28);
+  ridge(u*.5,1250,.9);
+  const k=ease((u-1.42)/2.6);tank(lerp(260,720,k),lerp(1150,930,k),190,-.6+u*.15,.3,{t:u});
+  // altitude meter
+  X.save();X.fillStyle='rgba(6,10,18,.9)';X.fillRect(900,420,120,760);const h=lerp(0,700,k);const gr=X.createLinearGradient(0,1170,0,470);gr.addColorStop(0,OL);gr.addColorStop(1,RD);X.fillStyle=gr;X.fillRect(925,1170-h,70,h);
+  for(let i=0;i<=6;i++){X.fillStyle='rgba(234,244,255,.6)';X.fillRect(905,1170-i*116,20,3)}txt(Math.round(11553*k).toLocaleString('en-US')+' FT',960,400,'44px AN',SN,'center');X.restore();
+  flap('1948',330,560,1.45,u,120,SN);
+  if(u>3.3)stamp('HIGHER THAN EVER',540,1440,-.05,3.3,u,92,RED);X.restore();
+ },
+ pass(u){X.save();
+  if(u<2.1){photo('road',540,900,940,640,-.02,u,0,1.9,'Road up to Zoji La · Ladakh','Photo 2007 · the pass is 11,553 ft high',.5,.5,1.0,'contrast(1.08)');label('THE PASS',60,330,OL,28);X.restore();return}
+  const k=u-2.1;drizzle(u,.7);label('ZOJI LA · THE GATE TO LADAKH',60,330,OL,28);ridge(u*.4,1020,1);
+  const top=P3([.3,-.62,1],540,1020,300,-.25+u*.4*.04,.42);ping(top[0],top[1]-30,u,RD);
+  X.save();X.globalAlpha=cl(k/.3);bigbox('11,553 FT',70,560,SN,110);X.restore();
+  strip(1330,k/1.4);
+  if(k>1.4){X.save();X.globalAlpha=cl((k-1.4)/.3);glow(()=>{poly([[300,1300],[360,1360]]);poly([[360,1300],[300,1360]])},RD,9);label('HELD BY RAIDERS',220,1210,RD,30);X.restore()}
+  if(u>4.6){shake(u,4.6,14);stamp('ONLY ROAD',540,770,-.05,4.6,u,100,RED)}X.restore();
+ },
+ fail(u){X.save();drizzle(u,.9);
+  if(u<2.7){label('SEPTEMBER 1948 · OPERATION DUCK',60,330,OL,28);ridge(0,1150,.9);
+   for(let i=0;i<8;i++){const st=i*.08;const f=u-st;const up=f<1.3?ease(f/1.3):1-ease((f-1.5)/.8)*.8;walker(180+i*45,lerp(1250,1050,up)-i*10,1.0,u*8+i,CRE)}
+   for(let j=0;j<4;j++){const fx=560+j*110,fy=820-j*30;const f=((u*2.2+j*.37)%1);if(f<.25)burst(fx,fy,f/.25,'#ff6a4a');town(fx,fy,'',RD,0,0)}
+   X.save();X.globalAlpha=cl((u-.4)/.3);bigbox('ATTACK 1 · 3 SEP  ✕',70,1440,RD,56);X.restore();if(u>1.2){X.save();X.globalAlpha=cl((u-1.2)/.3);bigbox('ATTACK 2 · 13 SEP  ✕',70,1560-60,RD,56);X.restore()}X.restore();return}
+  label('OFFICIAL HISTORY · MINISTRY OF DEFENCE',60,330,OL,26);
+  card(540,900,920,700,-.012,enter(2.7,u),(w,h)=>{docHead(w,'INDIAN ARMY · J&K OPERATIONS','Quoted in The Tribune, 2 Nov 2023');
+   typed('"By October 1948,',46,250,'44px CP',(u-2.9)/.3,INK);typed('two well-planned',46,320,'44px CP',(u-3.1)/.3,INK);typed('attacks on Zoji La',46,390,'44px CP',(u-3.3)/.3,INK);typed('had failed."',46,460,'48px CP',(u-3.5)/.25,'#7a1010');
+   hl(40,420,420,58,(u-3.8)/.4,'rgba(255,90,70,.35)');typed('Snow · cliffs · enemy dug in above',46,580,'30px CP',(u-3.7)/.4,'#6f6253')},'#efe6d2');
+  if(u>4.3){shake(u,4.3,16);stamp('FAILED',540,1440,-.06,4.3,u,120,RED)}X.restore();
+ },
+ secret(u){X.save();
+  if(u<2.0){photo('tank',540,900,940,700,.02,u,0,1.8,'M5 Stuart light tank · museum, USA','Photo 2011 · same type 7th Cavalry used',.5,.5,1.05,'contrast(1.08)');label('THE SECRET WEAPON',60,330,OL,28);X.restore();return}
+  const k=u-2.0;drizzle(u,.5);label('SRINAGAR · AFTER DARK',60,330,OL,28);
+  X.save();X.fillStyle='rgba(2,4,10,.45)';X.fillRect(0,0,1080,1920);X.restore();
+  const lift=ease(k/.8);const mv=ease((k-1.0)/2.2);
+  tank(lerp(560,400,mv),980,230,-.4+u*.2,.32,{t:u,lift:lift,tx:0,col:OL});
+  callout('1','TURRETS REMOVED',70,560,560,720,(k-.5)/.4);callout('2','MOVED AT NIGHT',70,1240,560,1020,(k-1.2)/.4);callout('3','WINCHED OVER BRIDGES',70,1340,640,1080,(k-1.7)/.4);
+  if(u>4.2){shake(u,4.2,14);stamp('CURFEW',700,1480,-.05,4.2,u,110,RED)}X.restore();
+ },
+ road(u){X.save();
+  const k=u-.1;drizzle(u,.6);label('MADRAS SAPPERS · BALTAL → ZOJI LA',60,330,OL,26);ridge(0,1500,.5);
+  const pts=[];for(let i=0;i<=8;i++){const y=1350-i*85;const x=i%2?780:300;pts.push([x,y])}
+  glow(()=>poly(pts),'rgba(234,244,255,.18)',3);
+  const kk=ease(k/2.4);const n=kk*(pts.length-1);arrow(pts,kk,OL,10);
+  for(let i=0;i<=8;i++){if(n>=i){const a=cl((n-i)*2);X.save();X.globalAlpha=a;walker(pts[i][0]+(i%2?40:-40),pts[i][1]-6,.8,u*9+i,SN);X.restore()}}
+  txt('BALTAL',300,1420,'500 26px JB',SN,'center');if(kk>.95)txt('ZOJI LA',780,640,'500 26px JB','#ff6a5a','center');
+  X.save();X.globalAlpha=cl(k/.2);label('MULE TRACK',70,1530,'#9fb0c8',30);if(k>1.2)label('→ JEEP TRACK',380,1530,OL,30);X.restore();
+  flap('15·10·1948',540,560,.3,u,100,SN);
+  if(u>3.1){shake(u,3.1,14);stamp('~1 MONTH',540,1000,-.05,3.1,u,110,RED)}X.restore();
+ },
+ attack(u){X.save();
+  if(u<2.0){label('THE PLAN · 14 OCT 1948',60,330,OL,28);
+   card(540,900,920,720,.012,enter(0,u),(w,h)=>{docHead(w,'OPERATION BISON','Summary · official history (Tribune) / Wikipedia');
+    typed('Renamed from:  OPERATION DUCK',46,240,'34px CP',(u-.15)/.25,INK);typed('Brigade:  77 Para',46,305,'34px CP',(u-.4)/.25,INK);
+    typed('Armour:  7th Cavalry, Stuart tanks',46,370,'34px CP',(u-.65)/.25,INK);typed('D-Day:  1 November 1948',46,470,'44px CP',(u-.9)/.25,'#7a1010');hl(40,432,560,56,(u-1.2)/.3,'rgba(255,200,60,.55)')},'#efe6d2');X.restore();return}
+  const k=u-2.0;shake(u,2.0,20);drizzle(u*1.6,1);label('1 NOVEMBER 1948 · ZOJI LA',60,330,OL,28);ridge(0,1180,.9);
+  const e=ease(k/1.6);tank(lerp(-150,560,e),1080,250,-.5+k*.12,.3,{t:u,fire:(k-1.7)/.5});tank(lerp(-400,200,e),1190,160,-.5+k*.12,.3,{t:u,a:.8});
+  for(let j=0;j<3;j++){const fx=760+j*90,fy=700-j*30;const f=(k-1.8-j*.15)/.6;if(f>0&&f<1)burst(fx,fy,f,'#ffd27a');town(fx,fy,'',k>2.6?'#556':RD,0,0)}
+  flap('01·11·1948',540,560,2.1,u,100,SN);
+  if(u>4.6){shake(u,4.6,16);stamp('SURPRISE',540,1450,-.05,4.6,u,120,RED)}X.restore();
+ },
+ end(u){
+  if(u>=ENDK){const k=(u-ENDK)/1.5;heroPhoto(1+k*.3);heroText();
+   if(u<ENDK+.15){X.fillStyle=`rgba(255,255,255,${.8*(1-(u-ENDK)/.15)})`;X.fillRect(0,0,1080,1920)}
+   bracket(540,1010,640,.85,RED,520);
+   X.fillStyle='rgba(6,10,18,.82)';X.fillRect(150,1540,780,64);txt('Follow @currentcove_ for File #93',540,1585,'38px CP',CRE,'center');X.fillStyle='rgba(6,10,18,.92)';X.fillRect(30,1625,1020,150);
+   X.font='500 16px JB';X.fillStyle='rgba(255,244,228,.92)';X.textAlign='center';CRED.forEach((s,i)=>X.fillText(s,540,1662+i*32));return}
+  X.save();drizzle(u,.6);
+  if(u<2.7){label('NOVEMBER 1948 · THE ROAD BACK',60,330,OL,28);strip(900,u/1.0);
+   const g=ease((u-.3)/1.6);glow(()=>poly([[330,900],[lerp(330,720,g),900]]),OL,10);const l=ease((u-.6)/1.3);glow(()=>poly([[960,900],[lerp(960,720,l),900]]),'#7fd0ff',10);
+   if(u>1.9){burst(720,900,cl((u-1.9)/.6),'#fff1b0');label('24 NOV · LINK-UP AT KARGIL',300,800,SN,30)}
+   X.save();X.globalAlpha=cl((u-1.2)/.3);bigbox('ROAD TO LADAKH: OPEN',90,1300,OL,70);X.restore();X.restore();return}
+  label('ZOJI LA · 11,553 FT',60,330,OL,28);tank(540,820,240,u*.6,.3,{t:u});
+  txt('HIGHEST TANK BATTLE ON EARTH (AT THE TIME)',540,1110,'38px AN',SN,'center');
+  tile('GENIUS?',300,1300,(u-2.9)/.3,OL);tile('MADNESS?',780,1300,(u-3.3)/.3,RD);
+  X.restore();
+ }};
+function heroPhoto(k){cover('hero',0,0,1080,1920,.5,.5,1.0,'blur(22px) brightness(.35)');const z=lerp(1.0,1.08,cl(k));cover('hero',0,600,1080,820,.5,.5,z,'contrast(1.1) saturate(1.05) brightness(.95)');X.strokeStyle='rgba(184,210,122,.5)';X.lineWidth=2;X.strokeRect(0,600,1080,820)}
+function heroText(){const tg=X.createLinearGradient(0,0,0,660);tg.addColorStop(0,'rgba(5,8,15,.97)');tg.addColorStop(1,'rgba(5,8,15,0)');X.fillStyle=tg;X.fillRect(0,0,1080,660);
+ X.save();X.shadowColor='#000';X.shadowBlur=24;txt('1948: INDIA DROVE TANKS UP',540,250,'64px AN',CRE,'center');txt('11,553 FT',540,400,'150px AN',RD,'center');txt('WHERE NO TANK HAD FOUGHT',540,480,'56px AN',OL,'center');X.restore();
+ X.fillStyle='rgba(5,8,15,.86)';X.fillRect(60,1452,960,46);X.font='500 24px JB';X.fillStyle='#ff6a5a';X.textAlign='left';X.fillText('● REAL PHOTO',80,1484);X.fillStyle=CRE;X.fillText('Zoji La pass, Ladakh · the battlefield (2014)',290,1484)}
+let SC=[],TOTAL=40,SFX=[];let ENDK=3.4;
+window.setT=(s,T)=>{SC=s;TOTAL=T;SFX=[];const e=SC[SC.length-1];ENDK=e[3]-e[1]+e[4]+.05;
+ for(const sc of SC){const [id,s0,s1]=sc;const add=(dt,k)=>SFX.push([+(s0+dt).toFixed(3),k]);
+  if(id!=='hook')add(0,'whoosh');
+  ({hook:()=>{add(.02,'rise');add(1.3,'whoosh');add(1.4,'thud');add(1.5,'scrape');add(1.6,'tick');add(3.3,'stamp')},
+    pass:()=>{add(.1,'paper');add(2.1,'whoosh');add(2.3,'pop');for(let i=0;i<5;i++)add(2.4+i*.28,'tick');add(3.5,'beep');add(4.6,'stamp')},
+    fail:()=>{for(let i=0;i<6;i++)add(.3+i*.42,'pop');add(.5,'thud');add(1.3,'thud');add(2.7,'paper');add(2.9,'type');add(3.8,'marker');add(4.3,'stamp')},
+    secret:()=>{add(.1,'paper');add(2.0,'whoosh');add(2.3,'rise');add(2.6,'pop');add(3.0,'scrape');add(3.3,'pop');add(3.8,'pop');add(4.2,'stamp')},
+    road:()=>{add(.1,'paper');add(.3,'marker');for(let i=0;i<8;i++)add(.4+i*.3,'tick');add(3.1,'stamp')},
+    attack:()=>{add(.05,'paper');add(.2,'type');add(1.2,'marker');add(2.0,'whoosh');add(2.05,'scrape');add(3.7,'boom');add(3.9,'boom');add(4.1,'boom');add(4.6,'stamp')},
+    end:()=>{add(.3,'pop');add(1.9,'thud');add(1.2,'pop');add(2.7,'whoosh');add(2.9,'pop');add(3.3,'pop');add(ENDK,'whoosh');add(ENDK+.05,'glitch');add(ENDK+.15,'thud')}}[id]||(()=>{}))();
+ }};
+window.getSFX=()=>SFX;
+let CRED=[];
+window.frame=t=>{X.setTransform(1,0,0,1,0,0);X.filter='none';
+ const sc=SC.find(s=>t>=s[1]&&t<s[2])||SC[SC.length-1];const id=sc[0],u=t-sc[1];
+ const whipIn=id==='hook'?1:ease(u/.22);const dx=(1-whipIn)*700;
+ X.save();X.translate(540+dx,960);const z=1.03+.02*Math.sin(t*.25)+.03*cl(u/6);X.scale(z,z);X.translate(-540,-960);
+ X.drawImage(bg,-200,-200-t*6);vign(.55);
+ (S[id]||(()=>{}))(u);
+ X.restore();
+ const bare=(id==='hook'&&u<1.42)||(id==='end'&&u>ENDK);
+ if(dx>2){X.save();X.globalAlpha=Math.min(.5,dx/900);X.filter='blur(14px)';X.drawImage(C,-60,0);X.restore()}
+ X.save();X.fillStyle='rgba(5,8,15,.82)';X.fillRect(0,40,1080,74);txt('CURRENT COVE FILES · #92',60,90,'30px AN',CRE);txt('BATTLE OF ZOJI LA',1020,90,'30px AN','#ff5a4a','right');X.restore();
+ if(!bare)caption(sc,t);
+ txt('@currentcove_',540,1868,'30px CP','rgba(255,244,228,.75)','center');
+};
+CRED=["Images via Wikimedia Commons: Zoji La Pass – VinayakPhadatare (CC BY-SA 4.0); M5 Stuart – Chris Light (CC BY-SA 4.0);","Zojila Road – Yogeshgupta26 (public domain) · Maps schematic, not to scale","Sources: Wikipedia, Operation Bison; ThePrint (1 Nov 2019); The Tribune (2 Nov 2023)","Tanks, maps and document cards are illustrations/summaries · AI narration"];
+Promise.all([...['58px SER','60px SERI','30px CP','40px AN','40px TY','500 24px JB'].map(f=>document.fonts.load(f)),...Object.values(IMG).map(i=>i.decode().catch(()=>0))]).then(()=>{window.go=true});
+</script></body></html>
