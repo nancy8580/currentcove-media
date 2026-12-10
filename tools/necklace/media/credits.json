@@ -1,0 +1,37 @@
+{
+ "hero": {
+  "title": "File:Mohenjo-daro.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Saqib Qayyum",
+  "date": "2014-03-08 12:06:15",
+  "url": "https://commons.wikimedia.org/wiki/File:Mohenjo-daro.jpg"
+ },
+ "beads": {
+  "title": "File:Bead necklace, 2700-2000 BCE, Harappa, National Museum New Delhi.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "SpeakingArch",
+  "date": "2026-11-15",
+  "url": "https://commons.wikimedia.org/wiki/File:Bead_necklace,_2700-2000_BCE,_Harappa,_National_Museum_New_Delhi.jpg"
+ },
+ "girl": {
+  "title": "File:Bronze \"Dancing Girl,\" Mohenjo-daro, c. 2500 BC.jpg",
+  "license": "CC0",
+  "artist": "Gary Todd",
+  "date": "2015-11-12 13:41:47",
+  "url": "https://commons.wikimedia.org/wiki/File:Bronze_%22Dancing_Girl,%22_Mohenjo-daro,_c._2500_BC.jpg"
+ },
+ "priest": {
+  "title": "File:King Priest, Pakistan.jpg",
+  "license": "CC BY 2.5",
+  "artist": "Umair Shaikh Shaikh",
+  "date": "2023-08-13",
+  "url": "https://commons.wikimedia.org/wiki/File:King_Priest,_Pakistan.jpg"
+ },
+ "museum": {
+  "title": "File:National Museum, New Delhi building.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "DesiBoy101",
+  "date": "2022-11-06 11:58:49",
+  "url": "https://commons.wikimedia.org/wiki/File:National_Museum,_New_Delhi_building.jpg"
+ }
+}

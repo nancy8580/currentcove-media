@@ -1,0 +1,7 @@
+out_raw.mp4
+final.mp4
+mix.wav
+st/
+vo/*.wav
+ffmpeg2pass*
+render.log
