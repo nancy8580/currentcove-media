@@ -1,0 +1,30 @@
+{
+ "hero": {
+  "title": "File:Cray X-MP at the National Cryptologic Museum.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "ArnoldReinhold",
+  "date": "2019-09-06 12:15:50",
+  "url": "https://commons.wikimedia.org/wiki/File:Cray_X-MP_at_the_National_Cryptologic_Museum.jpg"
+ },
+ "cray2": {
+  "title": "File:CRAY X-MP IMG 9135.jpg",
+  "license": "CC BY-SA 2.0 fr",
+  "artist": "Rama",
+  "date": "Taken on\u00a015 March 2011, 19:20\u00a0",
+  "url": "https://commons.wikimedia.org/wiki/File:CRAY_X-MP_IMG_9135.jpg"
+ },
+ "chip": {
+  "title": "File:INMOS T800.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Kuebi = Armin K\u00fcbelbeck",
+  "date": "2008-12-06",
+  "url": "https://commons.wikimedia.org/wiki/File:INMOS_T800.jpg"
+ },
+ "wiring": {
+  "title": "File:Cray X-MP wiring at the National Cryptologic Museum.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "ArnoldReinhold",
+  "date": "2019-09-06 12:16:38",
+  "url": "https://commons.wikimedia.org/wiki/File:Cray_X-MP_wiring_at_the_National_Cryptologic_Museum.jpg"
+ }
+}
