@@ -1,0 +1,30 @@
+{
+ "hero": {
+  "title": "File:Everest kalapatthar crop.jpg",
+  "license": "CC BY-SA 2.5",
+  "artist": "Photo by Pavel Novak",
+  "date": "",
+  "url": "https://commons.wikimedia.org/wiki/File:Everest_kalapatthar_crop.jpg"
+ },
+ "theo": {
+  "title": "File:3foottheodoliteramsden.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "User:geni",
+  "date": "2008-12",
+  "url": "https://commons.wikimedia.org/wiki/File:3foottheodoliteramsden.jpg"
+ },
+ "ev2": {
+  "title": "File:Everest, Himalayas.jpg",
+  "license": "CC BY 4.0",
+  "artist": "Vyacheslav Argenberg",
+  "date": "2009-10-19 14:56:21",
+  "url": "https://commons.wikimedia.org/wiki/File:Everest,_Himalayas.jpg"
+ },
+ "kang": {
+  "title": "File:Kangchenjunga from Darjeeling in the 1890s.jpg",
+  "license": "Public domain",
+  "artist": "Unknown authorUnknown author",
+  "date": "1890sdate QS:P,+1890-00-00T00:",
+  "url": "https://commons.wikimedia.org/wiki/File:Kangchenjunga_from_Darjeeling_in_the_1890s.jpg"
+ }
+}
