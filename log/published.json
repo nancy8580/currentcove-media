@@ -1756,5 +1756,22 @@
   "via": "zapier",
   "status": "published",
   "length_s": 38.3
+ },
+ {
+  "date": "2026-12-10",
+  "slug": "everest-sikdar-name",
+  "title": "An Indian found EVEREST. A Briton got the name #shorts",
+  "format": "powerful-object / hidden history (India: Great Trigonometrical Survey; Kangchenjunga then thought highest; Peak XV sighted 1849 by James Nicolson from Jirol, 190 km away; Radhanath Sikdar first identified it as highest in 1852; computed exactly 29,000 ft, Waugh added 2 ft and announced 29,002 ft in 1856; RGS adopted 'Mount Everest' 1865 despite George Everest's 1857 objection that it could neither be written in Hindi nor pronounced by 'the native of India')",
+  "style": "Himalayan survey night (new: indigo-to-ice night sky with stars, dashed gold triangulation network, layered ridge silhouettes and falling snow; 3D wireframe height-field mountain drawing itself with 3 line-art theodolites shooting dashed sight lines to the summit + 1852 flap + HIGHEST ON EARTH stamp; KANGCHENJUNGA nameplate on 3D peak + 'No. 1 IN THE WORLD' + giant ?; side-view curved-earth diagram survey station -> PEAK XV with sight line + 190 KM AWAY counter; faceless silhouette + typed survey equations + PEAK IX vs XV height bars + HIGHER stamp; PEAK XV height file doc card 29,000 struck -> 29,002 highlighted + flap + '+2 FT' stamp; 1865 flap + nameplate flipping PEAK XV -> MOUNT EVEREST + ghost SIKDAR silhouette + NOT HIS NAME stamp; RGS 1857 objection quote card typed + highlighter + HE OBJECTED; EVEREST?/SIKDAR? tiles; real Everest from Kala Patthar photo frame 1 with brackets + whip-flash 1.3 s, loops back; REAL PHOTO polaroids Kangchenjunga 1890s, Ramsden theodolite, Everest 2009; SFX layer; gen_synth major 100bpm)",
+  "published": "2026-12-10T21:03+05:30",
+  "youtube_id": "2MvyTnj0uRE",
+  "facebook_id": "1494395713755625",
+  "via": "zapier",
+  "status": "published",
+  "duration_s": 41.6,
+  "sources": [
+   "https://en.wikipedia.org/wiki/Mount_Everest",
+   "https://en.wikipedia.org/wiki/Radhanath_Sikdar"
+  ]
  }
 ]
