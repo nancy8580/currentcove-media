@@ -1,0 +1,251 @@
+<!doctype html><html><head><meta charset=utf-8><style>
+@font-face{font-family:SER;src:url('file:///root/fonts/DMSerifDisplay-Regular.ttf')}
+@font-face{font-family:SERI;src:url('file:///root/fonts/DMSerifDisplay-Italic.ttf')}
+@font-face{font-family:AN;src:url('file:///root/fonts/Anton-Regular.ttf')}
+@font-face{font-family:TY;src:url('file:///root/fonts/SpecialElite-Regular.ttf')}
+@font-face{font-family:CP;src:url('file:///root/fonts/CourierPrime-Regular.ttf')}
+@font-face{font-family:JB;src:url('file:///root/fonts/jetbrains-mono-latin-500-normal.woff2');font-weight:500}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#070b07}canvas{position:absolute;inset:0}
+</style>
+<script type="importmap">{"imports":{"d3-geo":"../geo/node_modules/d3-geo/src/index.js","d3-array":"../geo/node_modules/d3-array/dist/d3-array.mjs","internmap":"../geo/node_modules/internmap/src/index.js","topojson-client":"../geo/node_modules/topojson-client/src/index.js"}}</script>
+</head><body><canvas id=c width=1080 height=1920></canvas><script type=module>
+// Current Cove Files #98 — The Regent diamond: Kollur mine -> Pitt -> the Regent -> 1792 theft -> Napoleon -> left behind in the 2025 Louvre heist — "gem vault" style.
+import {geoMercator,geoPath} from 'd3-geo';
+import * as topo from 'topojson-client'; import W from '../geo/world.js';
+const LANDF=topo.feature(W,W.objects.land);const CTRY=topo.feature(W,W.objects.countries).features;
+const IN_=CTRY.find(f=>f.id==='356');
+const C=document.getElementById('c'),X=C.getContext('2d');
+const GOLD='#ffcf6a',CRE='#f4efe0',CH='#dff4ff',AMB='#ffcf6a',RD='#ff4a3a',ICE='#bfe8ff',FIRE='#ffb14a',CY='#8fe6ff',SN='#fff8e8',BL='#7fb4ff',OL='#a8c070',SAND='#e3c27a',GRN='#8ff09a',CHALK='#eaf6ff',ORG='#ff9a3c',VIO='#c9a6ff';
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)},eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+ back=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+let rs=977;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const IMG={};["hero","fort","garde","gallery"].forEach(n=>{const i=new Image();i.src='media/'+n+'.jpg';IMG[n]=i});
+const has=k=>IMG[k]&&IMG[k].naturalWidth>0;
+// background: gem vault — sapphire-black gradient, faint facet lattice, gold dust, engraved labels
+const bg=document.createElement('canvas');bg.width=1480;bg.height=2320;{const g=bg.getContext('2d');const gr=g.createLinearGradient(0,0,0,2320);gr.addColorStop(0,'#060a1c');gr.addColorStop(.5,'#0a1230');gr.addColorStop(1,'#04060f');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ for(let i=0;i<26;i++){const x=rnd()*1480,y=rnd()*2320,r=200+rnd()*300;const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,`rgba(${60+rnd()*60|0},${80+rnd()*60|0},200,.10)`);rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,2*r,2*r)}
+ g.strokeStyle='rgba(191,232,255,.05)';g.lineWidth=1.2;const s=120;for(let y=-s;y<2320+s;y+=s*.866){for(let x=-s;x<1480+s;x+=s){const o=(Math.round(y/(s*.866))%2)*s/2;g.beginPath();g.moveTo(x+o,y);g.lineTo(x+o+s,y);g.lineTo(x+o+s/2,y+s*.866);g.closePath();g.stroke()}}
+ g.font='26px AN';for(let i=0;i<16;i++){g.fillStyle='rgba(255,207,106,.05)';g.save();g.translate(rnd()*1400,rnd()*2300);g.rotate((rnd()-.5)*.3);g.fillText(['GOLCONDA','140.64 CT','KOLLUR','LE RÉGENT','CROWN JEWELS','1698','LOT 1717'][i%7],0,0);g.restore()}
+ for(let i=0;i<120;i++){g.fillStyle=`rgba(255,220,150,${.03+rnd()*.07})`;g.beginPath();g.arc(rnd()*1480,rnd()*2320,1+rnd()*3,0,7);g.fill()}}
+const tex=document.createElement('canvas');tex.width=540;tex.height=960;{const g=tex.getContext('2d');const im=g.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=rnd()*28;im.data[i]=im.data[i+1]=im.data[i+2]=v>24?0:128;im.data[i+3]=v>24?16:5}g.putImageData(im,0,0)}
+const DUST=[];for(let i=0;i<80;i++)DUST.push([rnd()*1080,rnd()*1920,1+rnd()*2.5,.3+rnd()]);
+function pulses(t,a=1){X.save();X.globalAlpha=a;DUST.forEach(([x,y,r,v])=>{const xx=x+Math.sin(t*.7+y)*30,yy=(y-t*40*v+1920*4)%1920;X.fillStyle='rgba(200,230,255,.35)';X.beginPath();X.arc(xx,yy,r,0,7);X.fill()});X.restore()}
+const RED='#e8372c',INK='#1d1a16',PAPER='#efe6d2';
+// ---------- primitives
+function shadowed(fn,blur=30,oy=14,a=.45){X.save();X.shadowColor=`rgba(0,0,0,${a})`;X.shadowBlur=blur;X.shadowOffsetY=oy;fn();X.restore()}
+function enter(t0,t,dur=.4){const k=(t-t0)/dur;return{a:cl(k*3),s:lerp(1.18,1,back(k)),y:lerp(-60,0,ease(k)),k}}
+function pinhead(x,y,col=RED){X.save();X.fillStyle='rgba(0,0,0,.4)';X.beginPath();X.arc(x+4,y+6,13,0,7);X.fill();const g=X.createRadialGradient(x-4,y-4,1,x,y,13);g.addColorStop(0,'#ff9a8a');g.addColorStop(1,col);X.fillStyle=g;X.beginPath();X.arc(x,y,12,0,7);X.fill();X.restore()}
+function card(cx,cy,w,h,rot,en,draw,fill=PAPER){if(en.a<=0)return;X.save();X.globalAlpha=en.a;X.translate(cx,cy+en.y);X.rotate(rot);X.scale(en.s,en.s);
+ shadowed(()=>{X.fillStyle=fill;X.fillRect(-w/2,-h/2,w,h)},40,18,.6);X.drawImage(tex,0,0,540,960,-w/2,-h/2,w,h);pinhead(0,-h/2+18);X.translate(-w/2,-h/2);draw&&draw(w,h);X.restore()}
+function stamp(s,cx,cy,rot,t0,t,size=86,col=RED){const k=(t-t0)/.14;if(k<0)return;const sc=lerp(2.4,1,ease(k));X.save();X.globalAlpha=cl(k)*.94;X.translate(cx,cy);X.rotate(rot);X.scale(sc,sc);
+ X.font=`${size}px AN`;const w=X.measureText(s).width+size*.6,h=size*1.25;X.fillStyle='rgba(10,8,6,.55)';X.fillRect(-w/2,-h/2,w,h);X.strokeStyle=col;X.lineWidth=size*.08;X.strokeRect(-w/2,-h/2,w,h);X.strokeRect(-w/2+size*.1,-h/2+size*.1,w-size*.2,h-size*.2);
+ X.fillStyle=col;X.textAlign='center';X.textBaseline='middle';X.fillText(s,0,size*.04);
+ X.globalCompositeOperation='destination-out';for(let i=0;i<70;i++){const r=((i*9301+49297)%233280)/233280,q=((i*4447+1931)%9973)/9973;X.globalAlpha=.5;X.fillRect(-w/2+r*w,-h/2+q*h,3+r*6,2+q*4)}X.restore()}
+function txt(s,x,y,font,col=INK,align='left'){X.font=font;X.fillStyle=col;X.textAlign=align;X.textBaseline='alphabetic';X.fillText(s,x,y)}
+function typed(s,x,y,font,k,col=INK,align='left'){const n=Math.floor(cl(k)*s.length);if(n>0)txt(s.slice(0,n)+(k<1&&k>0?'▌':''),x,y,font,col,align)}
+function hl(x,y,w,h,k,c='rgba(255,200,60,.55)'){if(k<=0)return;X.fillStyle=c;X.fillRect(x,y,w*cl(k),h)}
+function shake(t,t0,amp=14){const k=t-t0;if(k<0||k>.35)return;const a=amp*(1-k/.35);X.translate(Math.sin(k*90)*a,Math.cos(k*70)*a)}
+function cover(key,x,y,w,h,fx=.5,fy=.5,z=1,filt='contrast(1.08) saturate(.95)'){const im=IMG[key];if(!has(key))return;const iw=im.naturalWidth,ih=im.naturalHeight;const sr=Math.max(w/iw,h/ih)*z;const sw=w/sr,sh=h/sr;X.save();X.filter=filt;X.drawImage(im,(iw-sw)*fx,(ih-sh)*fy,sw,sh,x,y,w,h);X.restore()}
+function photo(key,x,y,w,h,rot,t,t0,t1,lab,sub,fx=.5,fy=.5,z0=1,filt){if(t<t0||t>t1+.4)return;const kin=back((t-t0)/.4),kout=eio((t-t1)/.4);X.save();X.translate(x-kout*1300,lerp(y+1100,y,kin));X.rotate(rot-kout*.35);
+ shadowed(()=>{X.fillStyle='#f6f2e8';X.fillRect(-w/2-16,-h/2-16,w+32,h+96)},46,18,.6);
+ cover(key,-w/2,-h/2,w,h,fx,fy,z0*(1+.06*cl((t-t0)/(t1-t0))),filt);pinhead(0,-h/2-2);
+ X.font='500 23px JB';X.fillStyle='#2a1f16';X.textAlign='left';X.fillText(lab,-w/2,h/2+44);X.font='500 18px JB';X.fillStyle='#6f6253';X.fillText(sub,-w/2,h/2+70);X.font='500 22px JB';const tw=X.measureText(PTAG).width+22;X.fillStyle='rgba(10,8,6,.82)';X.fillRect(-w/2+10,-h/2+10,tw,38);X.textAlign='left';X.fillStyle='#ff6a5a';X.fillText(PTAG,-w/2+20,-h/2+37);X.restore()}
+function bracket(x,y,s,a,col=RED,sy=s){X.save();X.globalAlpha=a;X.strokeStyle=col;X.lineWidth=7;const q=Math.min(s,sy)*.26;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j])=>{X.beginPath();X.moveTo(x+i*s/2,y+j*sy/2-j*q);X.lineTo(x+i*s/2,y+j*sy/2);X.lineTo(x+i*s/2-i*q,y+j*sy/2);X.stroke()});X.restore()}
+function label(s,x,y,col=AMB,size=26){X.save();X.font=`500 ${size}px JB`;const w=X.measureText(s).width+28;X.fillStyle='rgba(8,12,10,.9)';X.fillRect(x,y-size-6,w,size+18);X.fillStyle=col;X.fillRect(x,y-size-6,5,size+18);X.textAlign='left';X.fillText(s,x+16,y);X.restore()}
+function bigbox(s,x,y,col,size=72,w=null){X.save();X.font=`${size}px AN`;const ww=w||X.measureText(s).width+60;X.fillStyle='rgba(8,12,10,.92)';X.fillRect(x,y-size-14,ww,size+44);X.fillStyle=col;X.textAlign='left';X.fillText(s,x+30,y+6);X.restore()}
+function vign(a=.6){X.save();const vg=X.createRadialGradient(540,960,350,540,960,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${a})`);X.fillStyle=vg;X.fillRect(0,0,1080,1920);X.restore()}
+function P3(p,cx,cy,s,ry,rx){let [x,y,z]=p;let x1=x*Math.cos(ry)+z*Math.sin(ry),z1=-x*Math.sin(ry)+z*Math.cos(ry);let y1=y*Math.cos(rx)-z1*Math.sin(rx),z2=y*Math.sin(rx)+z1*Math.cos(rx);const q=4/(4+z2);return[cx+x1*s*q,cy+y1*s*q,z2]}
+function glow(fn,col=CH,w=4,a=1){X.save();X.globalAlpha*=a;X.strokeStyle=col;X.lineWidth=w;X.lineCap='round';X.lineJoin='round';X.shadowColor=col;X.shadowBlur=14;fn();X.restore()}
+function poly(pts,close){X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));if(close)X.closePath();X.stroke()}
+function docHead(w,a,b){txt(a,46,80,'36px TY',INK);txt(b,46,118,'23px CP','#6f6253');X.fillStyle='#b9ad95';X.fillRect(46,136,w-92,3)}
+function flap(s,x,y,t0,t,size=110,col=CRE){const ch='0123456789';let o='';for(let i=0;i<s.length;i++){const k=(t-t0-i*.08)/.5;o+=k>=1||!/[0-9]/.test(s[i])?s[i]:ch[Math.floor((t*30+i*3)%10)]}
+ X.save();X.font=`${size}px AN`;const w=X.measureText(s).width+60;X.fillStyle='rgba(6,10,8,.92)';X.fillRect(x-w/2,y-size-10,w,size+40);X.strokeStyle='rgba(255,180,71,.5)';X.lineWidth=2;X.strokeRect(x-w/2,y-size-10,w,size+40);X.fillStyle='rgba(255,180,71,.15)';X.fillRect(x-w/2,y-size/2+8,w,3);txt(o,x,y+8,`${size}px AN`,col,'center');X.restore()}
+// ---------- captions
+function caption(sc,t){const [id,s0,s1,v0,vd,text]=sc;const words=text.split(' ');const tot=text.replace(/\*/g,'').length;let acc=0;const shown=[];
+ for(const w of words){const st=v0+vd*acc/tot;acc+=w.replace(/\*/g,'').length+1;if(t>=st-.05)shown.push(w)}
+ if(!shown.length)return;X.save();X.font='60px SER';X.textBaseline='alphabetic';const maxW=900;const L=[[]];let lw=0;
+ const start=Math.floor((shown.length-1)/6)*6;const chunk=shown.slice(start);
+ for(const w of chunk){const ww=X.measureText(w.replace(/\*/g,'')+' ').width;if(lw+ww>maxW&&L[L.length-1].length){L.push([]);lw=0}L[L.length-1].push(w);lw+=ww}
+ const y0=1640-(L.length-1)*36;X.fillStyle='rgba(3,10,11,.72)';X.fillRect(70,y0-64,940,L.length*76+30);
+ L.forEach((ln,i)=>{const full=ln.map(w=>w.replace(/\*/g,'')).join(' ');let x=540-X.measureText(full).width/2;
+  ln.forEach(w=>{const red=w.includes('*');const s=w.replace(/\*/g,'');X.fillStyle=red?'#ff5a4a':'#fbf6ec';X.textAlign='left';X.fillText(s,x,y0+i*76);x+=X.measureText(s+' ').width})});X.restore()}
+function coin(cx,cy,r,spin,col=AMB,txtc='#5a3a00',label=''){const sx=Math.cos(spin);X.save();X.translate(cx,cy);X.scale(Math.max(.06,Math.abs(sx)),1);
+ const g=X.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);g.addColorStop(0,'#fff3c4');g.addColorStop(.6,col);g.addColorStop(1,'#8a5a10');X.fillStyle=g;X.shadowColor='rgba(255,200,80,.6)';X.shadowBlur=20;X.beginPath();X.arc(0,0,Math.max(.01,r),0,7);X.fill();X.shadowBlur=0;
+ X.strokeStyle=txtc;X.globalAlpha=.6;X.lineWidth=Math.max(1,r*.05);X.beginPath();X.arc(0,0,Math.max(.01,r*.8),0,7);X.stroke();if(r>40){for(let i=0;i<3;i++){X.beginPath();for(let x=-r*.5;x<=r*.5;x+=r*.05){const y=-r*.3+i*r*.3+Math.sin(x*.12+i*2)*r*.06;x>-r*.5?X.lineTo(x,y):X.moveTo(x,y)}X.stroke()}}X.restore()}
+function burst(x,y,f,col=FIRE){X.save();X.globalCompositeOperation='lighter';const r=lerp(10,90,ease(f));const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,240,200,${1-f})`);g.addColorStop(1,'rgba(255,140,40,0)');X.fillStyle=g;X.beginPath();X.arc(x,y,Math.max(.01,r),0,7);X.fill();
+ X.strokeStyle=`rgba(255,220,150,${1-f})`;X.lineWidth=3;for(let i=0;i<8;i++){const a=i/8*Math.PI*2;X.beginPath();X.moveTo(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5);X.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);X.stroke()}X.restore()}
+function arrow(pts,k,col=RD,w=10){if(k<=0)return;const n=pts.length-1,m=cl(k)*n;const out=[];for(let i=0;i<=Math.floor(m)&&i<=n;i++)out.push(pts[i]);if(m<n){const i=Math.floor(m),f=m-i;out.push([lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f)])}
+ glow(()=>{poly(out)},col,w);const a=out[out.length-1],b=out[Math.max(0,out.length-2)];const ang=Math.atan2(a[1]-b[1],a[0]-b[0]);X.save();X.fillStyle=col;X.shadowColor=col;X.shadowBlur=14;X.translate(a[0],a[1]);X.rotate(ang);X.beginPath();X.moveTo(26,0);X.lineTo(-14,-22);X.lineTo(-14,22);X.closePath();X.fill();X.restore()}
+function town(x,y,name,col=CH,big=0,dx=26,align='left'){X.save();X.fillStyle=col;X.shadowColor=col;X.shadowBlur=16;X.beginPath();X.arc(x,y,big?14:10,0,7);X.fill();X.restore();txt(name,x+dx,y+10,`500 ${big?32:26}px JB`,col,align)}
+function ping(x,y,f,col=RD){if(f<0)return;for(let i=0;i<2;i++){const k=((f+i*.5)%1);X.save();X.strokeStyle=col;X.globalAlpha=1-k;X.lineWidth=4;X.beginPath();X.arc(x,y,Math.max(.01,10+k*70),0,7);X.stroke();X.restore()}X.save();X.fillStyle=col;X.shadowColor=col;X.shadowBlur=16;X.beginPath();X.arc(x,y,11,0,7);X.fill();X.restore()}
+// ---------- line-art helpers
+function figure(x,y,s,col=ICE,a=1){X.save();X.translate(x,y);X.scale(s,s);X.globalAlpha*=a;
+ X.fillStyle='rgba(6,8,20,.92)';X.beginPath();X.moveTo(-70,40);X.lineTo(-95,260);X.lineTo(95,260);X.lineTo(70,40);X.quadraticCurveTo(0,10,-70,40);X.fill();X.beginPath();X.arc(0,-20,46,0,7);X.fill();
+ glow(()=>{X.beginPath();X.moveTo(-70,40);X.lineTo(-95,260);X.lineTo(95,260);X.lineTo(70,40);X.quadraticCurveTo(0,10,-70,40);X.stroke();X.beginPath();X.arc(0,-20,46,0,7);X.stroke()},col,4);
+ txt('?',0,0,'64px AN',col,'center');X.restore()}
+function tile(s,x,y,k,col){if(k<=0)return;X.save();X.translate(x,y);X.scale(back(k),back(k));X.fillStyle='rgba(6,8,20,.92)';X.fillRect(-210,-70,420,140);glow(()=>X.strokeRect(-210,-70,420,140),col,3);txt(s,0,22,'66px AN',col,'center');X.restore()}
+let PTAG='● REAL PHOTO';
+// 3D wireframe mountain: height field with one or two peaks, drawn as glowing contour rows
+function hgt(x,z,pk){let h=0;pk.forEach(([px,pz,ph,w])=>{h=Math.max(h,ph*Math.exp(-(Math.abs(x-px)*1.3+Math.abs(z-pz)*1.1)/w*2.2))});return h+.04*Math.sin(x*9+z*7)}
+function mtn(cx,cy,s,ry,rx,pk,o={}){const a=o.a??1,col=o.col||ICE,rows=o.rows||15,draw=o.draw??1;X.save();X.globalAlpha*=a;
+ for(let r=0;r<rows;r++){const z=1.4-r/(rows-1)*2.8;const pts=[];const n=Math.floor(70*cl(draw*1.2-r/rows*.2));for(let i=0;i<=n;i++){const x=-2+i/70*4;pts.push(P3([x,-hgt(x,z,pk),z],cx,cy,s,ry,rx))}
+  if(pts.length>1){X.fillStyle='rgba(4,10,28,.55)';X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.lineTo(pts[pts.length-1][0],cy+s*.2);X.lineTo(pts[0][0],cy+s*.2);X.closePath();X.fill();glow(()=>poly(pts),r>rows-3?'#e6f1ff':col,r>rows-3?3:1.8,.35+.6*r/rows)}}
+ for(let c=0;c<=10;c++){const x=-2+c*.4;const pts=[];for(let i=0;i<=28;i++){const z=1.4-i/28*2.8;pts.push(P3([x,-hgt(x,z,pk),z],cx,cy,s,ry,rx))}glow(()=>poly(pts),col,1.2,.25*draw)}
+ X.restore();return (x,z)=>P3([x,-hgt(x,z,pk),z],cx,cy,s,ry,rx)}
+function snowcap(p,col=SN){X.save();X.fillStyle=col;X.shadowColor=col;X.shadowBlur=20;X.beginPath();X.arc(p[0],p[1],10,0,7);X.fill();X.restore()}
+function theodolite(x,y,s,ang,col=GOLD){X.save();X.translate(x,y);X.scale(s,s);glow(()=>{poly([[0,-60],[-50,60]]);poly([[0,-60],[50,60]]);poly([[0,-60],[0,60]]);X.strokeRect(-26,-92,52,30);X.save();X.translate(0,-110);X.rotate(ang);X.strokeRect(-44,-12,88,24);poly([[44,-16],[56,-20],[56,20],[44,16]]);X.restore()},col,4);X.restore()}
+function sight(x0,y0,x1,y1,k,col=GOLD){if(k<=0)return;X.save();X.setLineDash([18,12]);X.lineDashOffset=-k*60;glow(()=>poly([[x0,y0],[lerp(x0,x1,cl(k)),lerp(y0,y1,cl(k))]]),col,4);X.restore()}
+function bar(x,base,w,h,k,col,lab,val){const hh=h*ease(k);X.fillStyle='rgba(6,12,30,.85)';X.fillRect(x-w/2,base-hh,w,hh);glow(()=>X.strokeRect(x-w/2,base-hh,w,hh),col,3);
+ X.save();X.fillStyle=col;X.globalAlpha=.25;X.fillRect(x-w/2,base-hh,w,hh);X.restore();txt(lab,x,base+50,'44px AN',col,'center');if(k>.2)txt(val,x,base-hh-24,'500 34px JB',CRE,'center')}
+function nameplate(s,x,y,k,col,size=78){if(k<=0)return;X.save();X.translate(x,y);X.scale(1,Math.max(.02,Math.abs(Math.cos((1-cl(k))*Math.PI/2))));X.font=`${size}px AN`;const w=X.measureText(s).width+80;X.fillStyle='rgba(6,8,20,.94)';X.fillRect(-w/2,-size*.75,w,size*1.3);glow(()=>X.strokeRect(-w/2,-size*.75,w,size*1.3),col,3);txt(s,0,size*.32,`${size}px AN`,col,'center');X.restore()}
+const PK1=[[0,0,1.25,1]],PK2=[[-.95,.1,.95,.8],[.85,-.1,1.22,.85]];
+function counter(v,x,y,col=CRE,size=120){txt(Math.round(v).toLocaleString('en-US'),x,y,`${size}px AN`,col,'center')}
+// ---------- 3D wireframe brilliant-cut diamond
+const DN=8;function gemV(){const T=[],G=[];for(let i=0;i<DN;i++){const a=i/DN*Math.PI*2;T.push([Math.cos(a)*.55,-.36,Math.sin(a)*.55])}for(let i=0;i<DN*2;i++){const a=(i-.5)/(DN*2)*Math.PI*2;G.push([Math.cos(a),0,Math.sin(a)])}return{T,G,K:[0,1.02,0]}}
+const GEM=gemV();
+function gem3d(cx,cy,s,ry,rx=.38,col=CH,a=1,sp=0){X.save();X.globalAlpha*=a;const P=p=>P3(p,cx,cy,s,ry,rx);const T=GEM.T.map(P),G=GEM.G.map(P),K=P(GEM.K);
+ // inner fill + fire
+ const rg=X.createRadialGradient(cx,cy-s*.1,s*.05,cx,cy,s*1.1);rg.addColorStop(0,'rgba(220,245,255,.30)');rg.addColorStop(.6,'rgba(120,170,255,.12)');rg.addColorStop(1,'rgba(20,30,80,.0)');X.fillStyle=rg;X.beginPath();G.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.fill();
+ X.fillStyle='rgba(8,14,40,.55)';X.beginPath();G.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.lineTo(K[0],K[1]);X.closePath();X.fill();
+ glow(()=>{poly(T,1);poly(G,1);for(let i=0;i<DN;i++){poly([T[i],G[2*i]]);poly([T[i],G[2*i+1]]);poly([T[(i+1)%DN],G[2*i+1]])}for(let i=0;i<DN*2;i+=1)poly([G[i],K])},col,2.6);
+ // sparkles
+ for(let i=0;i<5;i++){const q=(sp*1.3+i*.21)%1;const p=[T,G][i%2][(i*5)%(i%2?16:8)];const r=26*Math.sin(q*Math.PI);if(r>2){X.save();X.globalCompositeOperation='lighter';X.strokeStyle='rgba(255,255,255,.9)';X.lineWidth=3;X.shadowColor='#fff';X.shadowBlur=18;poly([[p[0]-r,p[1]],[p[0]+r,p[1]]]);poly([[p[0],p[1]-r],[p[0],p[1]+r]]);X.restore()}}
+ X.restore()}
+function rough(cx,cy,s,u,col=GOLD,a=1){X.save();X.globalAlpha*=a;X.translate(cx,cy);X.rotate(u*.4);const pts=[];for(let i=0;i<11;i++){const q=i/11*Math.PI*2;const r=s*(.75+.25*Math.sin(i*2.7+1)+.1*Math.cos(i*5));pts.push([Math.cos(q)*r,Math.sin(q)*r*.85])}
+ X.fillStyle='rgba(60,50,30,.6)';X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.fill();glow(()=>{poly(pts,1);for(let i=0;i<11;i+=2)poly([pts[i],[pts[(i+5)%11][0]*.3,pts[(i+5)%11][1]*.3]])},col,3);X.restore()}
+// India map
+const proj=geoMercator().fitExtent([[120,480],[960,1330]],IN_);const gpath=geoPath(proj,X);
+const KRISHNA=[[73.7,17.9],[74.6,16.9],[75.6,16.5],[76.6,16.3],[77.5,16.2],[78.3,16.1],[79.2,16.6],[79.9,16.5],[80.6,16.5],[81.1,15.9]];
+function imap(u,a=1){X.save();X.globalAlpha*=a;X.save();X.beginPath();X.rect(40,440,1000,920);X.clip();X.beginPath();gpath(LANDF);X.fillStyle='rgba(191,232,255,.05)';X.fill();
+ X.beginPath();gpath(IN_);X.fillStyle='rgba(30,50,110,.5)';X.fill();glow(()=>{X.beginPath();gpath(IN_);X.stroke()},'rgba(191,232,255,.75)',2.5);
+ const kp=KRISHNA.map(p=>proj(p));const n=Math.max(2,Math.floor(kp.length*cl(u/1.2)));glow(()=>poly(kp.slice(0,n)),'rgba(127,180,255,.95)',6);X.restore();X.restore()}
+function shoe(x,y,s,open,col=CH){X.save();X.translate(x,y);X.scale(s,s);const P=[[-200,-20],[-150,-150],[-60,-160],[-20,-60],[120,-40],[200,0],[210,40],[-200,40]];
+ X.fillStyle='rgba(10,14,34,.92)';X.beginPath();P.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.fill();glow(()=>{poly(P,1);poly([[-200,40],[-200,70],[-110,70],[-110,40]])},col,4);
+ // heel compartment sliding open
+ X.save();X.translate(-155-open*120,55);glow(()=>X.strokeRect(-45,-15,90,30),GOLD,3);X.restore();X.restore()}
+function ship(x,y,s,u,col=CH){X.save();X.translate(x,y+Math.sin(u*3)*6);X.rotate(Math.sin(u*2)*.04);X.scale(s,s);X.fillStyle='rgba(10,14,34,.92)';const H=[[-120,0],[120,0],[90,40],[-90,40]];X.beginPath();H.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.fill();
+ glow(()=>{poly(H,1);poly([[-40,0],[-40,-150]]);poly([[40,0],[40,-120]]);poly([[-40,-140],[-90,-60],[-40,-60]]);poly([[40,-110],[0,-40],[40,-40]])},col,3);X.restore()}
+function sword(cx,cy,s,ang,col=CH,gk=1){X.save();X.translate(cx,cy);X.rotate(ang);X.scale(s,s);X.fillStyle='rgba(10,14,34,.92)';
+ const B=[[-14,-40],[14,-40],[10,-520],[0,-560],[-10,-520]];X.beginPath();B.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.fill();
+ glow(()=>{poly(B,1);poly([[0,-60],[0,-500]]);poly([[-110,-40],[110,-40]]);poly([[-110,-40],[-120,-20]]);poly([[110,-40],[120,-20]]);X.strokeRect(-12,-38,24,140);X.beginPath();X.arc(0,116,18,0,7);X.stroke()},col,3.4);
+ X.restore();if(gk>0){const p=[cx+Math.sin(ang)*-(-40)*s*0,cy];}}
+function beams(u,col=SAND){X.save();const vx=540,vy=760;for(let i=-5;i<=5;i++){glow(()=>poly([[vx,vy],[vx+i*260,1500]]),'rgba(227,194,122,.35)',3)}
+ for(let k=0;k<6;k++){const y=lerp(vy+20,1500,Math.pow(k/5,1.7));glow(()=>poly([[0,y],[1080,y]]),'rgba(227,194,122,.28)',2)}
+ [[-1,1],[1,1]].forEach(([d])=>glow(()=>poly([[vx,420],[vx+d*560,980]]),col,10));glow(()=>poly([[vx,420],[vx,1000]]),col,8);X.restore()}
+function jewel(x,y,s,k,col,kind){if(k<=0)return;X.save();X.translate(x,y);X.scale(s*back(k),s*back(k));X.fillStyle='rgba(10,14,34,.9)';
+ glow(()=>{if(kind==0){X.beginPath();X.arc(0,0,40,Math.PI,0);X.stroke();for(let i=0;i<5;i++){X.beginPath();X.arc(-40+i*20,-10-Math.sin(i/4*Math.PI)*30,6,0,7);X.stroke()}}
+  else if(kind==1){X.beginPath();X.arc(0,-10,34,0,Math.PI);X.stroke();X.beginPath();X.arc(0,36,12,0,7);X.stroke()}
+  else{X.beginPath();X.ellipse(0,0,22,30,0,0,7);X.stroke();X.beginPath();X.arc(0,-40,8,0,7);X.stroke()}},col,3);X.restore()}
+const S={
+ hook(u){
+  if(u<1.42){const k=u/1.3;heroPhoto(k);heroText();
+   bracket(540,930,lerp(1040,760,ease(k*1.5)),cl(u/.12)*(.75+.25*Math.sin(u*22)),RED,lerp(720,560,ease(k*1.5)));
+   if(u>1.3){X.fillStyle=`rgba(255,255,255,${.85*(1-(u-1.3)/.12)})`;X.fillRect(0,0,1080,1920)}return}
+  X.save();shake(u,1.42,18);pulses(u);label('PARIS · 19 OCTOBER 2025',60,330,GOLD,28);
+  const k=u-1.42;gem3d(540,960,lerp(80,300,back(k/.7)),u*.9,.42,CH,1,u);
+  X.save();X.globalAlpha=cl(k/.3);[[-1],[1]].forEach(([d])=>{X.strokeStyle='rgba(255,74,58,.5)';X.lineWidth=3;X.setLineDash([14,10]);X.lineDashOffset=-u*60;poly([[540+d*420,1460],[540+d*380,560]])});X.setLineDash([]);X.restore();
+  if(k>.6){X.save();X.globalAlpha=cl((k-.6)/.2);bigbox('140 CARATS',300,1330,GOLD,70);X.restore()}
+  flap('2025',540,560,1.42,u,110,SN);
+  if(k>2.2){shake(u,1.42+2.2,14);stamp('LEFT BEHIND',540,1480,-.05,1.42+2.2,u,92,RED)}X.restore();
+ },
+ mine(u){X.save();pulses(u,.6);label('GOLCONDA REGION · INDIA',60,330,GOLD,28);imap(u);
+  const kl=proj([80.03,16.72]);if(u>.6){ping(kl[0],kl[1],(u*.8)%1,RD);X.save();X.globalAlpha=cl((u-.6)/.2);label('KOLLUR MINE',kl[0]-380,kl[1]-60,GOLD,30);X.restore()}
+  const kr=proj([77.6,16.2]);if(u>1.0){X.save();X.globalAlpha=cl((u-1)/.3);txt('KRISHNA RIVER',kr[0]-60,kr[1]+60,'500 26px JB',BL,'center');X.restore()}
+  if(u>.3)flap('1698',800,560,.3,u,100,SN);
+  if(u>2.2){const k=u-2.2;rough(800,1180,lerp(20,110,back(k/.5)),u,GOLD);X.fillStyle='rgba(8,10,24,.92)';X.fillRect(140,1360,800,170);glow(()=>X.strokeRect(140,1360,800,170),GOLD,3);
+   counter(lerp(0,426,eio(k/1.6)),400,1490,CRE,120);txt('CARATS',600,1440,'500 28px JB',GOLD);txt('ROUGH · PER PITT, 1701',600,1485,'500 22px JB',GOLD)}
+  X.restore();
+ },
+ shoe(u){X.save();
+  if(u<1.6){photo('fort',540,900,900,640,-.02,u,0,1.4,'Fort St. George, Madras (Chennai)','Seat of the British governor · photo 2014',.5,.5,1.0,'contrast(1.08)');label('MADRAS · 1701',60,330,GOLD,28);X.restore();return}
+  const k=u-1.6;pulses(u,.6);label('MADRAS → LONDON · 1702',60,330,GOLD,28);
+  const op=ease(k/.5)-ease((k-1.4)/.4);shoe(560,980,1.6,op);
+  const gy=lerp(560,1068,eio((k-.5)/.8));if(k<1.6)gem3d(560-155*1.6-op*120*1.6,gy,lerp(70,26,ease((k-.5)/.8)),u*2,.4,CH,1,u);
+  if(k>1.8){ship(lerp(-200,1250,cl((k-1.8)/2.2)),1360,1,u);X.save();X.globalAlpha=cl((k-1.8)/.3);bigbox("HIDDEN IN THE HEEL",160,560,GOLD,66);X.restore()}
+  X.restore();
+ },
+ regent(u){X.save();pulses(u,.6);label('RECORD OF SALE · 1717',60,330,GOLD,28);
+  card(540,900,940,840,-.012,enter(0,u),(w,h)=>{docHead(w,'THE PITT DIAMOND','Summary of the documented record · not an original');
+   typed('FOUND:   Kollur mine, India',46,230,'36px CP',(u-.2)/.35,INK);
+   typed('ROUGH:   ~426 carats',46,295,'36px CP',(u-.5)/.35,INK);
+   typed('CUT:     London, 1704-1706',46,360,'36px CP',(u-.8)/.35,INK);
+   typed('FINAL:   140.64 carats',46,425,'36px CP',(u-1.1)/.35,'#7a1010');hl(40,388,520,52,(u-1.4)/.3,'rgba(255,90,70,.35)');
+   typed('BUYER:   Philippe d\'Orleans,',46,510,'36px CP',(u-1.6)/.35,INK);typed('         Regent of France',46,560,'36px CP',(u-1.9)/.35,INK);
+   typed('PRICE:   £135,000',46,650,'44px CP',(u-2.4)/.35,'#7a1010');hl(40,610,480,58,(u-2.8)/.3,'rgba(255,200,60,.55)')},'#ece4d0');
+  if(u>3.9){shake(u,3.9,14);stamp('« LE RÉGENT »',540,1430,-.05,3.9,u,100,RED)}X.restore();
+ },
+ stolen(u){X.save();
+  if(u<1.7){photo('garde',540,900,920,560,.02,u,0,1.5,'Hôtel du Garde-Meuble, Paris','Crown jewels stolen here, 1792 · photo c.1855',.5,.5,1.0,'contrast(1.1) sepia(.2)');label('PARIS · SEPTEMBER 1792',60,330,GOLD,28);X.restore();return}
+  const k=u-1.7;pulses(u,.5);label('A PARIS ATTIC',60,330,GOLD,28);beams(u);
+  // torch cone sweeping, finds the gem in the beam
+  const tx=lerp(150,540,eio(k/1.6));X.save();X.globalCompositeOperation='lighter';const tg=X.createRadialGradient(tx,900,0,tx,900,260);tg.addColorStop(0,'rgba(255,230,160,.35)');tg.addColorStop(1,'rgba(255,230,160,0)');X.fillStyle=tg;X.beginPath();X.moveTo(540,1800);X.lineTo(tx-200,880);X.lineTo(tx+200,880);X.closePath();X.fill();X.restore();
+  if(k>1.3)gem3d(540,900,lerp(10,90,back((k-1.3)/.5)),u*1.5,.4,CH,1,u);
+  flap('1792',540,560,1.7,u,100,SN);
+  if(k>2.3){shake(u,1.7+2.3,14);stamp('FOUND',540,1240,-.05,1.7+2.3,u,110,RED);bigbox('IN THE ROOF TIMBERS',170,1420,GOLD,60)}
+  X.restore();
+ },
+ sword(u){X.save();pulses(u,.6);label('FRANCE · 1797-1812',60,330,GOLD,28);
+  if(u<2.2){card(540,860,880,620,.015,enter(0,u),(w,h)=>{docHead(w,'COLLATERAL LOG','Summary · Regent diamond pledged by the French state');
+   typed('1797-98  pledged · banker, Berlin',46,240,'32px CP',(u-.2)/.3,INK);typed('1798-1801 pledged · Amsterdam',46,310,'32px CP',(u-.5)/.3,INK);
+   typed('1801     REDEEMED',46,400,'42px CP',(u-.9)/.3,'#7a1010');hl(40,362,420,54,(u-1.2)/.3,'rgba(255,200,60,.55)')},'#ece4d0');
+   if(u>.9){X.save();X.globalAlpha=cl((u-.9)/.2);X.restore()}}
+  else{const k=u-2.2;sword(540,1180,1.25,lerp(-.6,-.08,back(k/.6)));gem3d(540+Math.sin(lerp(-.6,-.08,back(k/.6)))*0,1180,lerp(20,58,back(k/.6)),u*2,.5,CH,1,u);
+   if(k>.5){X.save();X.globalAlpha=cl((k-.5)/.2);bigbox("ON NAPOLEON'S SWORD",130,560,GOLD,64);X.restore()}
+   if(k>1.1){shake(u,2.2+1.1,12);stamp('1812',840,1480,-.06,2.2+1.1,u,80,RED)}}
+  X.restore();
+ },
+ end(u){
+  if(u>=ENDK){const k=(u-ENDK)/1.5;heroPhoto(1+k*.3);heroText();
+   if(u<ENDK+.15){X.fillStyle=`rgba(255,255,255,${.8*(1-(u-ENDK)/.15)})`;X.fillRect(0,0,1080,1920)}
+   bracket(540,930,760,.85,RED,560);
+   X.fillStyle='rgba(6,8,20,.82)';X.fillRect(150,1540,780,64);txt('Follow @currentcove_ for File #99',540,1585,'38px CP',CRE,'center');X.fillStyle='rgba(6,8,20,.92)';X.fillRect(20,1622,1040,196);
+   X.font='500 16px JB';X.fillStyle='rgba(234,246,255,.92)';X.textAlign='center';CRED.forEach((s,i)=>X.fillText(s,540,1650+i*34));return}
+  X.save();
+  if(u<1.5){photo('gallery',540,900,920,560,-.02,u,0,1.3,"Galerie d'Apollon, Louvre",'Home of the French crown jewels · photo 2014',.5,.5,1.0,'contrast(1.08)');label('THE LOUVRE · 2025',60,330,GOLD,28);X.restore();return}
+  const k=u-1.5;pulses(u);label('19 OCT 2025 · INCIDENT',60,330,RD,28);
+  // vault case: 8 jewels vanish one by one, the Regent stays
+  X.fillStyle='rgba(6,10,26,.85)';X.fillRect(90,460,900,760);glow(()=>X.strokeRect(90,460,900,760),'rgba(191,232,255,.6)',3);
+  const cols=[GOLD,CY,VIO,GOLD,CY,VIO,GOLD,CY];for(let i=0;i<8;i++){const gx=200+(i%4)*227,gy=i<4?560:1110;const out=ease((k-.3-i*.18)/.35);if(out<1){X.save();X.globalAlpha=1-out;X.translate(out*300,-out*120);jewel(gx,gy,1.1,1,cols[i],i%3);X.restore()}
+   if(out>0){X.save();X.globalAlpha=.5*out;X.strokeStyle=RD;X.lineWidth=3;X.setLineDash([8,8]);X.strokeRect(gx-55,gy-55,110,110);X.restore()}}
+  gem3d(540,840,150,u*.9,.42,CH,1,u);
+  if(k>1.9){ping(540,840,(u*.6)%1,GRN);X.save();X.globalAlpha=cl((k-1.9)/.2);X.fillStyle='rgba(6,8,20,.92)';X.fillRect(140,1270,800,140);glow(()=>X.strokeRect(140,1270,800,140),RD,3);txt('8 JEWELS TAKEN · ~€88M',540,1365,'66px AN',RD,'center');X.restore()}
+  if(k>2.8){shake(u,1.5+2.8,14);stamp('REGENT: STILL HERE',540,1000,-.05,1.5+2.8,u,74,GRN)}
+  tile('LUCK?',310,1120,(k-4.0)/.3,GOLD);tile('MISTAKE?',770,1120,(k-4.5)/.3,RD);
+  X.restore();
+ }};
+function heroPhoto(k){cover('hero',0,0,1080,1920,.5,.5,1.0,'blur(22px) brightness(.32)');const z=lerp(1.0,1.06,cl(k));X.save();X.translate(540,930);X.scale(z,z);X.translate(-540,-930);cover('hero',0,600,1080,660,.5,.5,1.0,'contrast(1.1) saturate(1.05)');X.restore();X.strokeStyle='rgba(234,246,255,.5)';X.lineWidth=2;X.strokeRect(0,600,1080,660)}
+function heroText(){const tg=X.createLinearGradient(0,0,0,620);tg.addColorStop(0,'rgba(4,6,16,.97)');tg.addColorStop(1,'rgba(4,6,16,0)');X.fillStyle=tg;X.fillRect(0,0,1080,620);
+ X.save();X.shadowColor='#000';X.shadowBlur=24;txt('LOUVRE THIEVES LEFT THIS',540,250,'62px AN',CRE,'center');txt('DIAMOND',540,400,'150px AN',RD,'center');txt('FROM INDIA BEHIND',540,490,'62px AN',GOLD,'center');X.restore();
+ X.fillStyle='rgba(4,6,16,.86)';X.fillRect(60,1292,960,46);X.font='500 24px JB';X.fillStyle='#ff6a5a';X.textAlign='left';X.fillText('● REAL PHOTO',80,1324);X.fillStyle=CRE;X.fillText('The Regent diamond, Louvre · photo 2023',290,1324);
+ X.save();X.translate(540,1470);X.rotate(-.04);X.font='84px AN';const sw=X.measureText('140.64 CARATS').width+60;X.fillStyle='rgba(10,8,6,.6)';X.fillRect(-sw/2,-66,sw,112);X.strokeStyle=RED;X.lineWidth=7;X.strokeRect(-sw/2,-66,sw,112);X.fillStyle=RED;X.textAlign='center';X.fillText('140.64 CARATS',0,26);X.restore()}
+let SC=[],TOTAL=40,SFX=[];let ENDK=6;
+window.setT=(s,T)=>{SC=s;TOTAL=T;SFX=[];const e=SC[SC.length-1];ENDK=e[3]-e[1]+e[4]+.05;
+ for(const sc of SC){const [id,s0,s1]=sc;const add=(dt,k)=>SFX.push([+(s0+dt).toFixed(3),k]);
+  if(id!=='hook')add(0,'whoosh');
+  ({hook:()=>{add(.02,'rise');add(1.3,'whoosh');add(1.4,'glitch');add(1.45,'thud');add(1.6,'tick');add(1.8,'tick');add(2.0,'pop');add(3.62,'stamp')},
+    mine:()=>{add(.3,'tick');add(.5,'tick');add(.6,'beep');add(1.0,'pop');add(2.2,'thud');for(let i=0;i<8;i++)add(2.2+i*.2,'tick')},
+    shoe:()=>{add(.1,'paper');add(1.6,'whoosh');add(1.7,'scrape');add(2.4,'pop');add(3.0,'thud');add(3.4,'whoosh')},
+    regent:()=>{add(.05,'paper');add(.2,'type');add(.8,'type');add(1.1,'type');add(1.4,'marker');add(1.6,'type');add(2.4,'type');add(2.8,'marker');add(3.9,'stamp')},
+    stolen:()=>{add(.1,'paper');add(1.7,'whoosh');add(1.75,'scrape');add(1.8,'tick');add(3.0,'pop');add(4.0,'stamp')},
+    sword:()=>{add(.05,'paper');add(.2,'type');add(.5,'type');add(.9,'type');add(1.2,'marker');add(2.2,'whoosh');add(2.4,'scrape');add(3.3,'stamp')},
+    end:()=>{add(.1,'paper');add(1.5,'whoosh');add(1.6,'alarm');for(let i=0;i<8;i++)add(1.8+i*.18,'pop');add(3.4,'beep');add(4.3,'stamp');add(5.5,'pop');add(6.0,'pop');add(ENDK,'whoosh');add(ENDK+.05,'glitch');add(ENDK+.15,'thud')}}[id]||(()=>{}))();
+ }};
+window.getSFX=()=>SFX;
+let CRED=[];
+window.frame=t=>{X.setTransform(1,0,0,1,0,0);X.filter='none';
+ const sc=SC.find(s=>t>=s[1]&&t<s[2])||SC[SC.length-1];const id=sc[0],u=t-sc[1];
+ const whipIn=id==='hook'?1:ease(u/.22);const dx=(1-whipIn)*700;
+ X.save();X.translate(540+dx,960);const z=1.03+.02*Math.sin(t*.25)+.03*cl(u/6);X.scale(z,z);X.translate(-540,-960);
+ X.drawImage(bg,-200-t*6,-200);vign(.55);
+ (S[id]||(()=>{}))(u);
+ X.restore();
+ const bare=(id==='hook'&&u<1.42)||(id==='end'&&u>ENDK);
+ if(dx>2){X.save();X.globalAlpha=Math.min(.5,dx/900);X.filter='blur(14px)';X.drawImage(C,-60,0);X.restore()}
+ X.save();X.fillStyle='rgba(4,6,16,.82)';X.fillRect(0,40,1080,74);txt('CURRENT COVE FILES · #98',60,90,'30px AN',CRE);txt('THE REGENT DIAMOND',1020,90,'30px AN','#ff5a4a','right');X.restore();
+ if(!bare)caption(sc,t);
+ txt('@currentcove_',540,1868,'30px CP','rgba(234,246,255,.75)','center');
+};
+CRED=["Wikimedia Commons: Regent diamond – mickaelschauli (CC BY-SA 2.0)","Fort St. George – Nigel's Europe & beyond (CC BY-SA 2.0); Garde-Meuble c.1855 – Rijksmuseum (CC0)","Galerie d'Apollon – Nathanael Burton (CC BY-SA 2.0)","Sources: Wikipedia/Britannica (Regent Diamond); InStyle, Bloomberg (Louvre heist 2025)","Map schematic · document cards are summaries · AI narration"];
+Promise.all([...['58px SER','60px SERI','30px CP','40px AN','40px TY','500 24px JB'].map(f=>document.fonts.load(f)),...Object.values(IMG).map(i=>i.decode().catch(()=>0))]).then(()=>{window.go=true});
+
+</script></body></html>
