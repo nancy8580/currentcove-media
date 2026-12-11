@@ -1,0 +1,30 @@
+{
+ "hero": {
+  "title": "File:Ghost Army dummy tank, International Spy Museum.jpg",
+  "license": "CC0",
+  "artist": "ArtemisiaGentileschiFan",
+  "date": "2025-10-29",
+  "url": "https://commons.wikimedia.org/wiki/File:Ghost_Army_dummy_tank,_International_Spy_Museum.jpg"
+ },
+ "sherman": {
+  "title": "File:M4 Sherman tank at the Imperial War Museum.jpg",
+  "license": "Public domain",
+  "artist": "",
+  "date": "",
+  "url": "https://commons.wikimedia.org/wiki/File:M4_Sherman_tank_at_the_Imperial_War_Museum.jpg"
+ },
+ "rhine": {
+  "title": "File:1945 04 General view of Rhine wet gap construction at Wesel.jpg",
+  "license": "Public domain",
+  "artist": "AnonymousUnknown author",
+  "date": "1945-04",
+  "url": "https://commons.wikimedia.org/wiki/File:1945_04_General_view_of_Rhine_wet_gap_construction_at_Wesel.jpg"
+ },
+ "build": {
+  "title": "File:IWM-HU-59574 Constructing a Dummy Tank 1942.jpg",
+  "license": "Public domain",
+  "artist": "Leet, Gerald (Captain, British Army)",
+  "date": "1942",
+  "url": "https://commons.wikimedia.org/wiki/File:IWM-HU-59574_Constructing_a_Dummy_Tank_1942.jpg"
+ }
+}
