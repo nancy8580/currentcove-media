@@ -1,0 +1,214 @@
+<!doctype html><html><head><meta charset=utf-8><style>
+@font-face{font-family:SER;src:url('file:///root/fonts/DMSerifDisplay-Regular.ttf')}
+@font-face{font-family:SERI;src:url('file:///root/fonts/DMSerifDisplay-Italic.ttf')}
+@font-face{font-family:AN;src:url('file:///root/fonts/Anton-Regular.ttf')}
+@font-face{font-family:TY;src:url('file:///root/fonts/SpecialElite-Regular.ttf')}
+@font-face{font-family:CP;src:url('file:///root/fonts/CourierPrime-Regular.ttf')}
+@font-face{font-family:JB;src:url('file:///root/fonts/jetbrains-mono-latin-500-normal.woff2');font-weight:500}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#03120d}canvas{position:absolute;inset:0}
+</style>
+<script type="importmap">{"imports":{"d3-geo":"../geo/node_modules/d3-geo/src/index.js","d3-array":"../geo/node_modules/d3-array/dist/d3-array.mjs","internmap":"../geo/node_modules/internmap/src/index.js","topojson-client":"../geo/node_modules/topojson-client/src/index.js"}}</script>
+</head><body><canvas id=c width=1080 height=1920></canvas><script type=module>
+// Current Cove Files #94 — Everest: the Indian who found the highest peak — "Himalayan survey night" style.
+import {geoOrthographic,geoPath,geoInterpolate} from 'd3-geo';
+import * as topo from 'topojson-client'; import W from '../geo/world.js';
+const LANDF=topo.feature(W,W.objects.land);
+const C=document.getElementById('c'),X=C.getContext('2d');
+const GOLD='#ffc85a',CRE='#f4f8ff',CH='#ffd98a',AMB='#ffc85a',RD='#ff4a3d',ICE='#9fd8ff',FIRE='#ffb14a',CY='#7fe3ff',SN='#eef6ff',BL='#4f8dff';
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=cl(x);return 1-Math.pow(1-x,3)},eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+ back=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+let rs=94;const rnd=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
+const IMG={};["hero","kang","theo","ev2"].forEach(n=>{const i=new Image();i.src='media/'+n+'.jpg';IMG[n]=i});
+const has=k=>IMG[k]&&IMG[k].naturalWidth>0;
+// background: Himalayan night — indigo-to-ice gradient, stars, faint triangulation network (survey triangles) and distant ridge silhouettes
+const TRI=[];for(let i=0;i<26;i++)TRI.push([rnd()*1480,rnd()*2320]);
+const bg=document.createElement('canvas');bg.width=1480;bg.height=2320;{const g=bg.getContext('2d');const gr=g.createLinearGradient(0,0,0,2320);gr.addColorStop(0,'#03061a');gr.addColorStop(.55,'#0b1838');gr.addColorStop(1,'#14284a');g.fillStyle=gr;g.fillRect(0,0,1480,2320);
+ for(let i=0;i<260;i++){g.fillStyle=`rgba(230,240,255,${.15+rnd()*.5})`;g.fillRect(rnd()*1480,rnd()*1500,rnd()*2.4+.6,rnd()*2.4+.6)}
+ g.strokeStyle='rgba(255,200,90,.09)';g.lineWidth=2;g.setLineDash([10,10]);for(let i=0;i<TRI.length;i++)for(let j=i+1;j<TRI.length;j++){const d=Math.hypot(TRI[i][0]-TRI[j][0],TRI[i][1]-TRI[j][1]);if(d<430){g.beginPath();g.moveTo(...TRI[i]);g.lineTo(...TRI[j]);g.stroke()}}g.setLineDash([]);
+ TRI.forEach(p=>{g.strokeStyle='rgba(255,200,90,.22)';g.beginPath();g.moveTo(p[0],p[1]-9);g.lineTo(p[0]+8,p[1]+6);g.lineTo(p[0]-8,p[1]+6);g.closePath();g.stroke()});
+ [[1700,'rgba(40,64,110,.55)',260],[1900,'rgba(22,40,74,.75)',200],[2100,'rgba(10,22,46,.9)',160]].forEach(([y0,c,h],k)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,2320);for(let x=0;x<=1480;x+=20){const y=y0-h*(.5+.5*Math.sin(x*.004+k*2))*Math.abs(Math.sin(x*.011+k))-40*Math.sin(x*.03+k);g.lineTo(x,y)}g.lineTo(1480,2320);g.fill()});
+ g.fillStyle='rgba(234,246,255,.05)';g.font='22px monospace';for(let i=0;i<12;i++)g.fillText(['STN '+(i+3),'Δ '+(i*7+11),'XV','IX'][i%4],rnd()*1400,rnd()*2300)}
+const tex=document.createElement('canvas');tex.width=540;tex.height=960;{const g=tex.getContext('2d');const im=g.createImageData(540,960);for(let i=0;i<im.data.length;i+=4){const v=rnd()*28;im.data[i]=im.data[i+1]=im.data[i+2]=v>24?0:128;im.data[i+3]=v>24?16:5}g.putImageData(im,0,0)}
+const SNOW=[];for(let i=0;i<120;i++)SNOW.push([rnd()*1080,rnd()*1920,1+rnd()*3,.3+rnd()]);
+function pulses(t,a=1){X.save();X.globalAlpha=a;SNOW.forEach(([x,y,r,v])=>{const yy=(y+t*90*v)%1920,xx=x+Math.sin(t*.8+y)*30;X.fillStyle='rgba(235,245,255,.6)';X.beginPath();X.arc(xx,yy,r,0,7);X.fill()});X.restore()}
+const RED='#e8372c',INK='#1d1a16',PAPER='#efe6d2';
+// ---------- primitives
+function shadowed(fn,blur=30,oy=14,a=.45){X.save();X.shadowColor=`rgba(0,0,0,${a})`;X.shadowBlur=blur;X.shadowOffsetY=oy;fn();X.restore()}
+function enter(t0,t,dur=.4){const k=(t-t0)/dur;return{a:cl(k*3),s:lerp(1.18,1,back(k)),y:lerp(-60,0,ease(k)),k}}
+function pinhead(x,y,col=RED){X.save();X.fillStyle='rgba(0,0,0,.4)';X.beginPath();X.arc(x+4,y+6,13,0,7);X.fill();const g=X.createRadialGradient(x-4,y-4,1,x,y,13);g.addColorStop(0,'#ff9a8a');g.addColorStop(1,col);X.fillStyle=g;X.beginPath();X.arc(x,y,12,0,7);X.fill();X.restore()}
+function card(cx,cy,w,h,rot,en,draw,fill=PAPER){if(en.a<=0)return;X.save();X.globalAlpha=en.a;X.translate(cx,cy+en.y);X.rotate(rot);X.scale(en.s,en.s);
+ shadowed(()=>{X.fillStyle=fill;X.fillRect(-w/2,-h/2,w,h)},40,18,.6);X.drawImage(tex,0,0,540,960,-w/2,-h/2,w,h);pinhead(0,-h/2+18);X.translate(-w/2,-h/2);draw&&draw(w,h);X.restore()}
+function stamp(s,cx,cy,rot,t0,t,size=86,col=RED){const k=(t-t0)/.14;if(k<0)return;const sc=lerp(2.4,1,ease(k));X.save();X.globalAlpha=cl(k)*.94;X.translate(cx,cy);X.rotate(rot);X.scale(sc,sc);
+ X.font=`${size}px AN`;const w=X.measureText(s).width+size*.6,h=size*1.25;X.fillStyle='rgba(10,8,6,.55)';X.fillRect(-w/2,-h/2,w,h);X.strokeStyle=col;X.lineWidth=size*.08;X.strokeRect(-w/2,-h/2,w,h);X.strokeRect(-w/2+size*.1,-h/2+size*.1,w-size*.2,h-size*.2);
+ X.fillStyle=col;X.textAlign='center';X.textBaseline='middle';X.fillText(s,0,size*.04);
+ X.globalCompositeOperation='destination-out';for(let i=0;i<70;i++){const r=((i*9301+49297)%233280)/233280,q=((i*4447+1931)%9973)/9973;X.globalAlpha=.5;X.fillRect(-w/2+r*w,-h/2+q*h,3+r*6,2+q*4)}X.restore()}
+function txt(s,x,y,font,col=INK,align='left'){X.font=font;X.fillStyle=col;X.textAlign=align;X.textBaseline='alphabetic';X.fillText(s,x,y)}
+function typed(s,x,y,font,k,col=INK,align='left'){const n=Math.floor(cl(k)*s.length);if(n>0)txt(s.slice(0,n)+(k<1&&k>0?'▌':''),x,y,font,col,align)}
+function hl(x,y,w,h,k,c='rgba(255,200,60,.55)'){if(k<=0)return;X.fillStyle=c;X.fillRect(x,y,w*cl(k),h)}
+function shake(t,t0,amp=14){const k=t-t0;if(k<0||k>.35)return;const a=amp*(1-k/.35);X.translate(Math.sin(k*90)*a,Math.cos(k*70)*a)}
+function cover(key,x,y,w,h,fx=.5,fy=.5,z=1,filt='contrast(1.08) saturate(.95)'){const im=IMG[key];if(!has(key))return;const iw=im.naturalWidth,ih=im.naturalHeight;const sr=Math.max(w/iw,h/ih)*z;const sw=w/sr,sh=h/sr;X.save();X.filter=filt;X.drawImage(im,(iw-sw)*fx,(ih-sh)*fy,sw,sh,x,y,w,h);X.restore()}
+function photo(key,x,y,w,h,rot,t,t0,t1,lab,sub,fx=.5,fy=.5,z0=1,filt){if(t<t0||t>t1+.4)return;const kin=back((t-t0)/.4),kout=eio((t-t1)/.4);X.save();X.translate(x-kout*1300,lerp(y+1100,y,kin));X.rotate(rot-kout*.35);
+ shadowed(()=>{X.fillStyle='#f6f2e8';X.fillRect(-w/2-16,-h/2-16,w+32,h+96)},46,18,.6);
+ cover(key,-w/2,-h/2,w,h,fx,fy,z0*(1+.06*cl((t-t0)/(t1-t0))),filt);pinhead(0,-h/2-2);
+ X.font='500 23px JB';X.fillStyle='#2a1f16';X.textAlign='left';X.fillText(lab,-w/2,h/2+44);X.font='500 18px JB';X.fillStyle='#6f6253';X.fillText(sub,-w/2,h/2+70);X.font='500 22px JB';const tw=X.measureText(PTAG).width+22;X.fillStyle='rgba(10,8,6,.82)';X.fillRect(-w/2+10,-h/2+10,tw,38);X.textAlign='left';X.fillStyle='#ff6a5a';X.fillText(PTAG,-w/2+20,-h/2+37);X.restore()}
+function bracket(x,y,s,a,col=RED,sy=s){X.save();X.globalAlpha=a;X.strokeStyle=col;X.lineWidth=7;const q=Math.min(s,sy)*.26;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j])=>{X.beginPath();X.moveTo(x+i*s/2,y+j*sy/2-j*q);X.lineTo(x+i*s/2,y+j*sy/2);X.lineTo(x+i*s/2-i*q,y+j*sy/2);X.stroke()});X.restore()}
+function label(s,x,y,col=AMB,size=26){X.save();X.font=`500 ${size}px JB`;const w=X.measureText(s).width+28;X.fillStyle='rgba(8,12,10,.9)';X.fillRect(x,y-size-6,w,size+18);X.fillStyle=col;X.fillRect(x,y-size-6,5,size+18);X.textAlign='left';X.fillText(s,x+16,y);X.restore()}
+function bigbox(s,x,y,col,size=72,w=null){X.save();X.font=`${size}px AN`;const ww=w||X.measureText(s).width+60;X.fillStyle='rgba(8,12,10,.92)';X.fillRect(x,y-size-14,ww,size+44);X.fillStyle=col;X.textAlign='left';X.fillText(s,x+30,y+6);X.restore()}
+function vign(a=.6){X.save();const vg=X.createRadialGradient(540,960,350,540,960,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(0,0,0,${a})`);X.fillStyle=vg;X.fillRect(0,0,1080,1920);X.restore()}
+function P3(p,cx,cy,s,ry,rx){let [x,y,z]=p;let x1=x*Math.cos(ry)+z*Math.sin(ry),z1=-x*Math.sin(ry)+z*Math.cos(ry);let y1=y*Math.cos(rx)-z1*Math.sin(rx),z2=y*Math.sin(rx)+z1*Math.cos(rx);const q=4/(4+z2);return[cx+x1*s*q,cy+y1*s*q,z2]}
+function glow(fn,col=CH,w=4,a=1){X.save();X.globalAlpha*=a;X.strokeStyle=col;X.lineWidth=w;X.lineCap='round';X.lineJoin='round';X.shadowColor=col;X.shadowBlur=14;fn();X.restore()}
+function poly(pts,close){X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));if(close)X.closePath();X.stroke()}
+function docHead(w,a,b){txt(a,46,80,'36px TY',INK);txt(b,46,118,'23px CP','#6f6253');X.fillStyle='#b9ad95';X.fillRect(46,136,w-92,3)}
+function flap(s,x,y,t0,t,size=110,col=CRE){const ch='0123456789';let o='';for(let i=0;i<s.length;i++){const k=(t-t0-i*.08)/.5;o+=k>=1||!/[0-9]/.test(s[i])?s[i]:ch[Math.floor((t*30+i*3)%10)]}
+ X.save();X.font=`${size}px AN`;const w=X.measureText(s).width+60;X.fillStyle='rgba(6,10,8,.92)';X.fillRect(x-w/2,y-size-10,w,size+40);X.strokeStyle='rgba(255,180,71,.5)';X.lineWidth=2;X.strokeRect(x-w/2,y-size-10,w,size+40);X.fillStyle='rgba(255,180,71,.15)';X.fillRect(x-w/2,y-size/2+8,w,3);txt(o,x,y+8,`${size}px AN`,col,'center');X.restore()}
+// ---------- captions
+function caption(sc,t){const [id,s0,s1,v0,vd,text]=sc;const words=text.split(' ');const tot=text.replace(/\*/g,'').length;let acc=0;const shown=[];
+ for(const w of words){const st=v0+vd*acc/tot;acc+=w.replace(/\*/g,'').length+1;if(t>=st-.05)shown.push(w)}
+ if(!shown.length)return;X.save();X.font='60px SER';X.textBaseline='alphabetic';const maxW=900;const L=[[]];let lw=0;
+ const start=Math.floor((shown.length-1)/6)*6;const chunk=shown.slice(start);
+ for(const w of chunk){const ww=X.measureText(w.replace(/\*/g,'')+' ').width;if(lw+ww>maxW&&L[L.length-1].length){L.push([]);lw=0}L[L.length-1].push(w);lw+=ww}
+ const y0=1640-(L.length-1)*36;X.fillStyle='rgba(3,10,11,.72)';X.fillRect(70,y0-64,940,L.length*76+30);
+ L.forEach((ln,i)=>{const full=ln.map(w=>w.replace(/\*/g,'')).join(' ');let x=540-X.measureText(full).width/2;
+  ln.forEach(w=>{const red=w.includes('*');const s=w.replace(/\*/g,'');X.fillStyle=red?'#ff5a4a':'#fbf6ec';X.textAlign='left';X.fillText(s,x,y0+i*76);x+=X.measureText(s+' ').width})});X.restore()}
+function coin(cx,cy,r,spin,col=AMB,txtc='#5a3a00',label=''){const sx=Math.cos(spin);X.save();X.translate(cx,cy);X.scale(Math.max(.06,Math.abs(sx)),1);
+ const g=X.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);g.addColorStop(0,'#fff3c4');g.addColorStop(.6,col);g.addColorStop(1,'#8a5a10');X.fillStyle=g;X.shadowColor='rgba(255,200,80,.6)';X.shadowBlur=20;X.beginPath();X.arc(0,0,Math.max(.01,r),0,7);X.fill();X.shadowBlur=0;
+ X.strokeStyle=txtc;X.globalAlpha=.6;X.lineWidth=Math.max(1,r*.05);X.beginPath();X.arc(0,0,Math.max(.01,r*.8),0,7);X.stroke();if(r>40){for(let i=0;i<3;i++){X.beginPath();for(let x=-r*.5;x<=r*.5;x+=r*.05){const y=-r*.3+i*r*.3+Math.sin(x*.12+i*2)*r*.06;x>-r*.5?X.lineTo(x,y):X.moveTo(x,y)}X.stroke()}}X.restore()}
+function burst(x,y,f,col=FIRE){X.save();X.globalCompositeOperation='lighter';const r=lerp(10,90,ease(f));const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,240,200,${1-f})`);g.addColorStop(1,'rgba(255,140,40,0)');X.fillStyle=g;X.beginPath();X.arc(x,y,Math.max(.01,r),0,7);X.fill();
+ X.strokeStyle=`rgba(255,220,150,${1-f})`;X.lineWidth=3;for(let i=0;i<8;i++){const a=i/8*Math.PI*2;X.beginPath();X.moveTo(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5);X.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);X.stroke()}X.restore()}
+function arrow(pts,k,col=RD,w=10){if(k<=0)return;const n=pts.length-1,m=cl(k)*n;const out=[];for(let i=0;i<=Math.floor(m)&&i<=n;i++)out.push(pts[i]);if(m<n){const i=Math.floor(m),f=m-i;out.push([lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f)])}
+ glow(()=>{poly(out)},col,w);const a=out[out.length-1],b=out[Math.max(0,out.length-2)];const ang=Math.atan2(a[1]-b[1],a[0]-b[0]);X.save();X.fillStyle=col;X.shadowColor=col;X.shadowBlur=14;X.translate(a[0],a[1]);X.rotate(ang);X.beginPath();X.moveTo(26,0);X.lineTo(-14,-22);X.lineTo(-14,22);X.closePath();X.fill();X.restore()}
+function town(x,y,name,col=CH,big=0,dx=26,align='left'){X.save();X.fillStyle=col;X.shadowColor=col;X.shadowBlur=16;X.beginPath();X.arc(x,y,big?14:10,0,7);X.fill();X.restore();txt(name,x+dx,y+10,`500 ${big?32:26}px JB`,col,align)}
+function ping(x,y,f,col=RD){if(f<0)return;for(let i=0;i<2;i++){const k=((f+i*.5)%1);X.save();X.strokeStyle=col;X.globalAlpha=1-k;X.lineWidth=4;X.beginPath();X.arc(x,y,Math.max(.01,10+k*70),0,7);X.stroke();X.restore()}X.save();X.fillStyle=col;X.shadowColor=col;X.shadowBlur=16;X.beginPath();X.arc(x,y,11,0,7);X.fill();X.restore()}
+// ---------- line-art helpers
+function figure(x,y,s,col=ICE,a=1){X.save();X.translate(x,y);X.scale(s,s);X.globalAlpha*=a;
+ X.fillStyle='rgba(6,8,20,.92)';X.beginPath();X.moveTo(-70,40);X.lineTo(-95,260);X.lineTo(95,260);X.lineTo(70,40);X.quadraticCurveTo(0,10,-70,40);X.fill();X.beginPath();X.arc(0,-20,46,0,7);X.fill();
+ glow(()=>{X.beginPath();X.moveTo(-70,40);X.lineTo(-95,260);X.lineTo(95,260);X.lineTo(70,40);X.quadraticCurveTo(0,10,-70,40);X.stroke();X.beginPath();X.arc(0,-20,46,0,7);X.stroke()},col,4);
+ txt('?',0,0,'64px AN',col,'center');X.restore()}
+function tile(s,x,y,k,col){if(k<=0)return;X.save();X.translate(x,y);X.scale(back(k),back(k));X.fillStyle='rgba(6,8,20,.92)';X.fillRect(-210,-70,420,140);glow(()=>X.strokeRect(-210,-70,420,140),col,3);txt(s,0,22,'66px AN',col,'center');X.restore()}
+let PTAG='● REAL PHOTO';
+// 3D wireframe mountain: height field with one or two peaks, drawn as glowing contour rows
+function hgt(x,z,pk){let h=0;pk.forEach(([px,pz,ph,w])=>{h=Math.max(h,ph*Math.exp(-(Math.abs(x-px)*1.3+Math.abs(z-pz)*1.1)/w*2.2))});return h+.04*Math.sin(x*9+z*7)}
+function mtn(cx,cy,s,ry,rx,pk,o={}){const a=o.a??1,col=o.col||ICE,rows=o.rows||15,draw=o.draw??1;X.save();X.globalAlpha*=a;
+ for(let r=0;r<rows;r++){const z=1.4-r/(rows-1)*2.8;const pts=[];const n=Math.floor(70*cl(draw*1.2-r/rows*.2));for(let i=0;i<=n;i++){const x=-2+i/70*4;pts.push(P3([x,-hgt(x,z,pk),z],cx,cy,s,ry,rx))}
+  if(pts.length>1){X.fillStyle='rgba(4,10,28,.55)';X.beginPath();pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.lineTo(pts[pts.length-1][0],cy+s*.2);X.lineTo(pts[0][0],cy+s*.2);X.closePath();X.fill();glow(()=>poly(pts),r>rows-3?'#e6f1ff':col,r>rows-3?3:1.8,.35+.6*r/rows)}}
+ for(let c=0;c<=10;c++){const x=-2+c*.4;const pts=[];for(let i=0;i<=28;i++){const z=1.4-i/28*2.8;pts.push(P3([x,-hgt(x,z,pk),z],cx,cy,s,ry,rx))}glow(()=>poly(pts),col,1.2,.25*draw)}
+ X.restore();return (x,z)=>P3([x,-hgt(x,z,pk),z],cx,cy,s,ry,rx)}
+function snowcap(p,col=SN){X.save();X.fillStyle=col;X.shadowColor=col;X.shadowBlur=20;X.beginPath();X.arc(p[0],p[1],10,0,7);X.fill();X.restore()}
+function theodolite(x,y,s,ang,col=GOLD){X.save();X.translate(x,y);X.scale(s,s);glow(()=>{poly([[0,-60],[-50,60]]);poly([[0,-60],[50,60]]);poly([[0,-60],[0,60]]);X.strokeRect(-26,-92,52,30);X.save();X.translate(0,-110);X.rotate(ang);X.strokeRect(-44,-12,88,24);poly([[44,-16],[56,-20],[56,20],[44,16]]);X.restore()},col,4);X.restore()}
+function sight(x0,y0,x1,y1,k,col=GOLD){if(k<=0)return;X.save();X.setLineDash([18,12]);X.lineDashOffset=-k*60;glow(()=>poly([[x0,y0],[lerp(x0,x1,cl(k)),lerp(y0,y1,cl(k))]]),col,4);X.restore()}
+function bar(x,base,w,h,k,col,lab,val){const hh=h*ease(k);X.fillStyle='rgba(6,12,30,.85)';X.fillRect(x-w/2,base-hh,w,hh);glow(()=>X.strokeRect(x-w/2,base-hh,w,hh),col,3);
+ X.save();X.fillStyle=col;X.globalAlpha=.25;X.fillRect(x-w/2,base-hh,w,hh);X.restore();txt(lab,x,base+50,'44px AN',col,'center');if(k>.2)txt(val,x,base-hh-24,'500 34px JB',CRE,'center')}
+function nameplate(s,x,y,k,col,size=78){if(k<=0)return;X.save();X.translate(x,y);X.scale(1,Math.max(.02,Math.abs(Math.cos((1-cl(k))*Math.PI/2))));X.font=`${size}px AN`;const w=X.measureText(s).width+80;X.fillStyle='rgba(6,8,20,.94)';X.fillRect(-w/2,-size*.75,w,size*1.3);glow(()=>X.strokeRect(-w/2,-size*.75,w,size*1.3),col,3);txt(s,0,size*.32,`${size}px AN`,col,'center');X.restore()}
+const PK1=[[0,0,1.25,1]],PK2=[[-.95,.1,.95,.8],[.85,-.1,1.22,.85]];
+const S={
+ hook(u){
+  if(u<1.42){const k=u/1.3;heroPhoto(k);heroText();
+   bracket(540,960,lerp(1000,560,ease(k*1.5)),cl(u/.12)*(.75+.25*Math.sin(u*22)),RED,lerp(800,520,ease(k*1.5)));
+   if(u>1.3){X.fillStyle=`rgba(255,255,255,${.85*(1-(u-1.3)/.12)})`;X.fillRect(0,0,1080,1920)}return}
+  X.save();shake(u,3.6,18);pulses(u);label('GREAT TRIGONOMETRICAL SURVEY',60,330,GOLD,26);
+  const top=mtn(540,1180,330,-.35+u*.12,.42,PK1,{draw:ease((u-1.4)/1.2)});const p=top(0,0);
+  [[150,1330],[930,1360],[300,1440]].forEach(([sx,sy],i)=>{theodolite(sx,sy+40,.5,-.4,GOLD);sight(sx,sy-15,p[0],p[1],(u-2.0-i*.25)/.6)});
+  if(u>2.9){snowcap(p);ping(p[0],p[1],u,RD)}
+  flap('1852',540,560,1.45,u,120,SN);
+  if(u>3.6)stamp('HIGHEST ON EARTH',540,1440,-.04,3.6,u,84,RED);X.restore();
+ },
+ kang(u){X.save();
+  if(u<1.9){photo('kang',540,900,900,660,-.02,u,0,1.7,'Kangchenjunga from Darjeeling','Photo 1890s · then thought "the highest"',.5,.5,1.0,'contrast(1.08) sepia(.2)');label('BEFORE 1852',60,330,GOLD,28);X.restore();return}
+  pulses(u,.7);label('WHAT THE WORLD BELIEVED',60,330,GOLD,26);
+  const top=mtn(540,1200,320,-.2+u*.1,.42,PK1,{col:'#c9d8ff'});const p=top(0,0);snowcap(p,GOLD);
+  const k=ease((u-2.0)/.4);X.save();X.globalAlpha=k;glow(()=>poly([[p[0],p[1]-30],[p[0],p[1]-180]]),GOLD,3);X.restore();
+  if(u>2.1)nameplate('KANGCHENJUNGA',540,p[1]-240,(u-2.1)/.35,GOLD,80);
+  if(u>2.6){X.save();X.globalAlpha=cl((u-2.6)/.3);bigbox('"No. 1 IN THE WORLD"',150,1460,CRE,62);X.restore()}
+  if(u>3.3)txt('?',870,700,`${lerp(40,220,back((u-3.3)/.4))}px AN`,RD,'center');X.restore();
+ },
+ peak15(u){X.save();
+  if(u<1.9){photo('theo',540,900,700,840,.02,u,0,1.7,'Great theodolite (Ramsden, 1780s type)','Giant instruments like this measured India',.5,.45,1.0,'contrast(1.06)');label('THE TOOLS',60,330,GOLD,28);X.restore();return}
+  pulses(u,.6);label('1849 · SIGHTED FROM THE PLAINS',60,330,GOLD,26);
+  // side view: curved ground with station left, distant peak right
+  X.save();const R=5200,cx=540,cy=1350+R;glow(()=>{X.beginPath();X.arc(cx,cy,R,-Math.PI/2-.12,-Math.PI/2+.12);X.stroke()},ICE,3);X.restore();
+  const yG=x=>cy-Math.sqrt(R*R-(x-cx)*(x-cx));
+  theodolite(170,yG(170)-60,.8,-.22,GOLD);txt('SURVEY STATION',170,yG(170)+60,'500 26px JB',GOLD,'center');
+  // far peak silhouette
+  X.save();const px=880,pb=yG(px);X.fillStyle='rgba(8,14,36,.95)';X.beginPath();X.moveTo(px-200,pb);X.lineTo(px-60,pb-300);X.lineTo(px,pb-380);X.lineTo(px+80,pb-280);X.lineTo(px+200,pb);X.closePath();X.fill();glow(()=>{poly([[px-200,pb],[px-60,pb-300],[px,pb-380],[px+80,pb-280],[px+200,pb]])},'#e6f1ff',3);X.restore();
+  snowcap([880,yG(880)-380]);
+  sight(220,yG(170)-150,880,yG(880)-380,(u-2.1)/.8,GOLD);
+  if(u>2.9){const d=Math.round(190*ease((u-2.9)/1.0));const k=cl((u-2.9)/.2);X.save();X.globalAlpha=k;glow(()=>{poly([[170,1420],[880,1420]]);poly([[170,1400],[170,1440]]);poly([[880,1400],[880,1440]])},CRE,3);X.restore();bigbox(d+' KM AWAY',80,800,GOLD,80)}
+  if(u>2.5)nameplate('PEAK XV',880,yG(880)-470,(u-2.5)/.35,RD,70);
+  if(u>4.3)txt('?',640,1000,`${lerp(40,180,back((u-4.3)/.4))}px AN`,RD,'center');X.restore();
+ },
+ sikdar(u){X.save();pulses(u,.5);label('RADHANATH SIKDAR · CHIEF COMPUTER',60,330,GOLD,26);
+  figure(250,700,1.0,GOLD);txt('(no photo used)',250,1000,'500 20px JB','rgba(244,248,255,.5)','center');
+  const eqs=['tan θ = h / d','h = d·tan θ + d²/2R','refraction  −k·d²/2R','Δ = Σ angles − 180°'];
+  eqs.forEach((e,i)=>{const k=(u-.3-i*.45)/.4;if(k>0){X.save();X.globalAlpha=cl(k*2);typed(e,450,560+i*80,'500 36px JB',k,CY);X.restore()}});
+  const base=1430;bar(330,base,200,340*1.0,(u-2.0)/.8,'#c9d8ff','PEAK IX','28,156 FT');bar(750,base,200,340*1.04,(u-2.6)/.9,RD,'PEAK XV','29,002 FT');
+  txt('heights as announced in 1856',540,base+100,'500 24px JB','rgba(244,248,255,.6)','center');
+  if(u>3.7){shake(u,3.7,16);stamp('HIGHER',760,940,-.06,3.7,u,100,RED)}X.restore();
+ },
+ feet(u){X.save();pulses(u,.5);label('THE NUMBER · 1852-1856',60,330,GOLD,26);
+  card(540,880,920,720,-.012,enter(.05,u),(w,h)=>{docHead(w,'PEAK XV · HEIGHT FILE','Summary of published accounts · not original text');
+   typed('Computed:   29,000 ft',46,250,'44px CP',(u-.3)/.4,INK);
+   if(u>1.9){X.save();X.strokeStyle='#7a1010';X.lineWidth=6;X.beginPath();X.moveTo(40,236);X.lineTo(40+560*ease((u-1.9)/.3),236);X.stroke();X.restore()}
+   typed('Worry:  "looks rounded"',46,345,'40px CP',(u-1.1)/.4,'#7a1010');
+   typed('Announced:  29,002 ft',46,460,'48px CP',(u-2.4)/.4,INK);hl(40,420,560,58,(u-3.0)/.3,'rgba(255,200,60,.55)');
+   typed('Announced by A. Waugh, 1856',46,560,'30px CP',(u-3.3)/.4,'#6f6253')},'#efe6d2');
+  flap('29,002',540,1420,2.4,u,130,SN);
+  if(u>3.8){shake(u,3.8,16);stamp('+2 FT',780,1110,-.08,3.8,u,120,RED)}X.restore();
+ },
+ name(u){X.save();
+  if(u<1.8){photo('ev2',540,900,920,640,-.02,u,0,1.6,'Peak XV today · Nepal-China border','Photo 2009',.5,.5,1.0,'contrast(1.06)');label('PEAK XV',60,330,GOLD,28);X.restore();return}
+  pulses(u,.7);label('ROYAL GEOGRAPHICAL SOCIETY · 1865',60,330,GOLD,26);
+  const top=mtn(540,1280,270,.25*Math.sin(u*.5),.5,PK1);const p=top(0,0);snowcap(p);
+  flap('1865',540,560,1.85,u,110,SN);
+  const k=(u-2.3)/.5;if(k<1)nameplate('PEAK XV',540,820,1-cl(k)*1.0+ (k<0?0:0),RD,80);else nameplate('MOUNT EVEREST',540,820,(u-2.8)/.35,GOLD,86);
+  if(u>3.6){X.save();X.globalAlpha=cl((u-3.6)/.3);figure(180,760,.55,'rgba(201,216,255,.7)',.8);txt('SIKDAR',180,940,'500 28px JB','rgba(201,216,255,.7)','center');X.restore()}
+  if(u>4.0){shake(u,4.0,14);stamp('NOT HIS NAME',600,1420,-.05,4.0,u,90,RED)}X.restore();
+ },
+ end(u){
+  if(u>=ENDK){const k=(u-ENDK)/1.5;heroPhoto(1+k*.3);heroText();
+   if(u<ENDK+.15){X.fillStyle=`rgba(255,255,255,${.8*(1-(u-ENDK)/.15)})`;X.fillRect(0,0,1080,1920)}
+   bracket(540,960,560,.85,RED,520);
+   X.fillStyle='rgba(3,6,20,.82)';X.fillRect(150,1540,780,64);txt('Follow @currentcove_ for File #95',540,1585,'38px CP',CRE,'center');X.fillStyle='rgba(3,6,20,.92)';X.fillRect(30,1625,1020,150);
+   X.font='500 16px JB';X.fillStyle='rgba(244,248,255,.92)';X.textAlign='center';CRED.forEach((s,i)=>X.fillText(s,540,1662+i*32));return}
+  X.save();pulses(u);
+  if(u<2.9){label('GEORGE EVEREST · 1857',60,330,GOLD,26);
+   card(540,880,920,640,.012,enter(.05,u),(w,h)=>{docHead(w,'TO THE ROYAL GEOGRAPHICAL SOCIETY','Everest\'s objection, 1857 · as reported');
+    typed('The name "Everest" could',46,250,'40px CP',(u-.25)/.4,INK);typed('neither be written in Hindi',46,320,'40px CP',(u-.6)/.4,'#7a1010');typed('nor pronounced by',46,390,'40px CP',(u-.95)/.35,'#7a1010');typed('"the native of India".',46,460,'40px CP',(u-1.25)/.35,'#7a1010');
+    hl(40,280,560,54,(u-1.7)/.3,'rgba(255,200,60,.55)');hl(40,350,380,54,(u-1.9)/.3,'rgba(255,200,60,.55)');typed('Name adopted anyway: 1865',46,560,'30px CP',(u-2.1)/.3,'#6f6253')},'#efe6d2');
+   if(u>2.2){shake(u,2.2,14);stamp('HE OBJECTED',560,1400,-.05,2.2,u,100,RED)}X.restore();return}
+  label('YOU DECIDE',60,330,GOLD,28);const top=mtn(540,1150,270,.3*Math.sin(u*.6),.5,PK1);snowcap(top(0,0));
+  tile('EVEREST?',300,1380,(u-3.0)/.3,'#c9d8ff');tile('SIKDAR?',780,1380,(u-3.6)/.3,GOLD);X.restore();
+ }};
+function heroPhoto(k){cover('hero',0,0,1080,1920,.5,.5,1.0,'blur(22px) brightness(.35)');const z=lerp(1.0,1.08,cl(k));cover('hero',0,560,1080,860,.5,.3,1.0*z,'contrast(1.1) saturate(1.05) brightness(.95)');X.strokeStyle='rgba(159,216,255,.5)';X.lineWidth=2;X.strokeRect(0,560,1080,860)}
+function heroText(){const tg=X.createLinearGradient(0,0,0,620);tg.addColorStop(0,'rgba(3,6,20,.97)');tg.addColorStop(1,'rgba(3,6,20,0)');X.fillStyle=tg;X.fillRect(0,0,1080,620);
+ X.save();X.shadowColor='#000';X.shadowBlur=24;txt('AN INDIAN FOUND IT FIRST',540,250,'68px AN',CRE,'center');txt('EVEREST',540,410,'170px AN',RD,'center');txt('BUT IT GOT A BRITISH NAME',540,490,'56px AN',GOLD,'center');X.restore();
+ X.fillStyle='rgba(3,6,20,.86)';X.fillRect(60,1452,960,46);X.font='500 24px JB';X.fillStyle='#ff6a5a';X.textAlign='left';X.fillText('● REAL PHOTO',80,1484);X.fillStyle=CRE;X.fillText('Mount Everest from Kala Patthar, Nepal',290,1484)}
+let SC=[],TOTAL=40,SFX=[];let ENDK=3.4;
+window.setT=(s,T)=>{SC=s;TOTAL=T;SFX=[];const e=SC[SC.length-1];ENDK=e[3]-e[1]+e[4]+.05;
+ for(const sc of SC){const [id,s0,s1]=sc;const add=(dt,k)=>SFX.push([+(s0+dt).toFixed(3),k]);
+  if(id!=='hook')add(0,'whoosh');
+  ({hook:()=>{add(.02,'rise');add(1.3,'whoosh');add(1.4,'glitch');add(1.5,'tick');add(2.0,'pop');add(2.25,'pop');add(2.5,'pop');add(2.9,'beep');add(3.6,'stamp')},
+    kang:()=>{add(.1,'paper');add(1.9,'whoosh');add(2.1,'swing');add(2.6,'thud');add(3.3,'pop')},
+    peak15:()=>{add(.1,'paper');add(1.9,'whoosh');add(2.1,'rise');add(2.5,'swing');for(let i=0;i<6;i++)add(2.9+i*.17,'tick');add(4.3,'pop')},
+    sikdar:()=>{for(let i=0;i<4;i++)add(.3+i*.45,'type');add(2.0,'rise');add(2.6,'rise');add(3.7,'stamp')},
+    feet:()=>{add(.05,'paper');add(.3,'type');add(1.1,'type');add(1.9,'marker');add(2.4,'type');add(3.0,'marker');add(3.8,'stamp')},
+    name:()=>{add(.1,'paper');add(1.8,'whoosh');add(2.3,'swing');add(2.8,'thud');add(3.6,'pop');add(4.0,'stamp')},
+    end:()=>{add(.05,'paper');add(.25,'type');add(1.25,'type');add(1.7,'marker');add(2.2,'stamp');add(2.9,'whoosh');add(3.0,'pop');add(3.6,'pop');add(ENDK,'whoosh');add(ENDK+.05,'glitch');add(ENDK+.15,'thud')}}[id]||(()=>{}))();
+ }};
+window.getSFX=()=>SFX;
+let CRED=[];
+window.frame=t=>{X.setTransform(1,0,0,1,0,0);X.filter='none';
+ const sc=SC.find(s=>t>=s[1]&&t<s[2])||SC[SC.length-1];const id=sc[0],u=t-sc[1];
+ const whipIn=id==='hook'?1:ease(u/.22);const dx=(1-whipIn)*700;
+ X.save();X.translate(540+dx,960);const z=1.03+.02*Math.sin(t*.25)+.03*cl(u/6);X.scale(z,z);X.translate(-540,-960);
+ X.drawImage(bg,-200,-200-t*6);vign(.55);
+ (S[id]||(()=>{}))(u);
+ X.restore();
+ const bare=(id==='hook'&&u<1.42)||(id==='end'&&u>ENDK);
+ if(dx>2){X.save();X.globalAlpha=Math.min(.5,dx/900);X.filter='blur(14px)';X.drawImage(C,-60,0);X.restore()}
+ X.save();X.fillStyle='rgba(3,6,20,.82)';X.fillRect(0,40,1080,74);txt('CURRENT COVE FILES · #94',60,90,'30px AN',CRE);txt('PEAK XV',1020,90,'30px AN','#ff5a4a','right');X.restore();
+ if(!bare)caption(sc,t);
+ txt('@currentcove_',540,1868,'30px CP','rgba(244,248,255,.75)','center');
+};
+CRED=["Images via Wikimedia Commons: Everest – Pavel Novak (CC BY-SA 2.5); Kangchenjunga 1890s (public domain);","Ramsden theodolite – geni (CC BY-SA 4.0); Everest 2009 – Vyacheslav Argenberg (CC BY 4.0) · diagrams not to scale","Sources: Wikipedia (Mount Everest; Radhanath Sikdar; George Everest)","3D models and document cards are illustrations/summaries · AI narration"];
+Promise.all([...['58px SER','60px SERI','30px CP','40px AN','40px TY','500 24px JB'].map(f=>document.fonts.load(f)),...Object.values(IMG).map(i=>i.decode().catch(()=>0))]).then(()=>{window.go=true});
+</script></body></html>
