@@ -127,3 +127,6 @@ AT LEAST 4 Shorts per IST day: runs at 08:41, 12:41, 16:41, 20:41 IST, one Short
 
 ## 13. YouTube API quota (26 Nov)
 Zapier `upload_video` returning `429 (Too Many Requests)` usually means the channel's daily YouTube API quota is spent (each upload costs ~1,600 units of 10,000; ~5-6 uploads + comments a day). It resets at midnight Pacific = 13:30 IST (12:30 IST in US summer time). If you hit it, render + push anyway, log as pending, and if the reset is within ~45 min wait and upload then; otherwise the next run uploads the pending file first. Plan the day so no more than 5 uploads fall inside one Pacific day (13:30 IST to 13:30 IST).
+
+## 14. Raw URL lag (14 Dec)
+Right after a push, `raw.githubusercontent.com/.../main/shorts/<file>` can return 404 for several minutes. Use the commit-SHA form `https://raw.githubusercontent.com/nancy8580/currentcove-media/<sha>/shorts/<file>` (works instantly) for the YouTube and Facebook uploads. Wikimedia API/upload servers may also 429 for long stretches: fetch photos early, one at a time, and plan the Short around the photos that arrive.
