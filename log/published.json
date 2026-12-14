@@ -1898,5 +1898,19 @@
   "via": "zapier",
   "status": "published",
   "notes": "Upload hit 429 at 12:54 IST (YouTube quota); waited for the 13:30 IST reset. raw.githubusercontent main/ URL 404'd for minutes after push, so the commit-SHA raw URL was used."
+ },
+ {
+  "date": "2026-12-14",
+  "slug": "dhanushkodi-lost-train",
+  "title": "The sea SWALLOWED a whole train in India #shorts",
+  "format": "dark history / disaster + engineering twist (India: 1964 Rameswaram cyclone; Train 653 Pamban–Dhanushkodi passenger left 23:10 on 22 Dec, overturned near Dhanushkodi, all on board killed (115 vs 200 conflict, said 'more than a hundred'); ~7 m surge; Dhanushkodi declared ghost town unfit for living by Govt of Madras; Pamban bridge restoration expected 6 months, E. Sreedharan did it in 45 days (Wikipedia figure; popular figure 46). Sources: Wikipedia 1964 Rameswaram cyclone, Dhanushkodi, Dhanushkodi railway station; ThePrint/PTI 2022)",
+  "style": "storm 3D line-art (new: navy survey grid, glowing wireframe train on bridge, wireframe sea with a filled surge wall, rain + lightning, schematic island map with dashed route and train info panel, 7 m height gauge, overturning coaches, document summary card, flying bridge spans + 6 MONTHS struck out / 45 DAYS flap counter, tracks fading into the sea)",
+  "published": "2026-12-14T16:53+05:30",
+  "youtube_id": "Fk4XoAyZq4o",
+  "facebook_id": "1149681957692832",
+  "first_comment": "UgxtEAAIWPVLW4m3aCt4AaABAg",
+  "via": "zapier",
+  "status": "published",
+  "notes": "Commit-SHA raw URL used. Wikimedia API 429'd intermittently; fetched photos one at a time. Swapped a station photo that showed identifiable tourists."
  }
 ]
