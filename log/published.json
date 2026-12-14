@@ -1912,5 +1912,19 @@
   "via": "zapier",
   "status": "published",
   "notes": "Commit-SHA raw URL used. Wikimedia API 429'd intermittently; fetched photos one at a time. Swapped a station photo that showed identifiable tourists."
+ },
+ {
+  "date": "2026-12-14",
+  "slug": "rin-mutiny-1946",
+  "title": "Indian sailors SEIZED Britain's warships #shorts",
+  "format": "spy & military operations / revolt (India: Royal Indian Navy mutiny — began 18 Feb 1946 at HMIS Talwar, Bombay; triggers rotten food, racist abuse, Balai Chand Dutt arrested over 'Quit India' slogans; ~78 ships, 20 shore establishments, ~20,000 sailors, Karachi to Calcutta; Congress, Muslim League and Communist flags hoisted together; guns trained on Gateway of India/Taj, RAF told to prepare air strikes; surrender 23 Feb 1946; 476 dismissed, never taken back by India or Pakistan; Cabinet Mission sent soon after. Casualty figures conflict across sources so omitted. Sources: GKToday, Drishti IAS blog, Vajiram & Ravi, Deccan Chronicle)",
+  "style": "naval signal night (new: steel-black naval chart with soundings, compass rose and brass/signal-red palette; real Naval Uprising Memorial photo frame 1 with brackets + THE FORGOTTEN REVOLT stamp + whip-flash 1.3 s, loops back; rotating 3D wireframe warship on wireframe sea with funnel smoke, lit portholes and swivelling gun turrets + 1946 + MUTINY stamp; HMIS TALWAR complaints doc card typed + highlighter + STRIKE stamp; d3 land-only subcontinent map with 6 ports pinging + ship icons + 0->78 SHIPS / 0->20,000 SAILORS + KARACHI -> CALCUTTA stamp; Union Jack lowering then three waving flags rising side by side + SIDE BY SIDE stamp; side-view ship turning guns to line-art Gateway with crosshair + 3 RAF planes + RAF: PREPARE FOR AIR STRIKES + STAND-OFF stamp; 23-02-1946 flap + white flag + grid of 476 sailor icons turning red + NEVER TAKEN BACK; London->Delhi curved route with plane + THE CABINET MISSION + YES/NO tiles; REAL PHOTO polaroids naval uprising statue 2005, Gateway of India 1948; SFX layer; gen_synth major 104bpm)",
+  "published": "2026-12-14T21:00+05:30",
+  "youtube_id": "yPjA7ZEc9hg",
+  "facebook_id": "1526271752969084",
+  "first_comment": "UgxuRZZhUK4i96fuOzt4AaABAg",
+  "via": "zapier",
+  "status": "published",
+  "notes": "Commit-SHA raw URL used. Wikimedia API 429'd repeatedly; photos fetched one at a time with long sleeps. Duration 40.5 s (voice sped up to fit)."
  }
 ]
