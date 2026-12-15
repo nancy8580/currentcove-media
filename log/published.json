@@ -1940,7 +1940,7 @@
   "status": "pending_youtube",
   "video_url": "https://raw.githubusercontent.com/nancy8580/currentcove-media/93ad5656ebb910fdcc5a1c8e75d76f0635aade59/shorts/2026-12-15_bangalore-torpedo-dday.mp4",
   "first_comment_text": "Should India be prouder of this invention: YES or NO?",
-  "notes": "Zapier YouTube upload_video returned 'This action has been throttled without retry' on every attempt 08:59-09:2x IST (not quota: only 2 uploads since the 13:30 IST reset; YouTube GET requests work). Facebook upload succeeded. Duration 39.1 s. Next run: upload this pending file first (description saved in tools/bangalore/yt_desc.txt)."
+  "notes": "Zapier YouTube upload_video returned 'This action has been throttled without retry' on every attempt 08:59-09:2x IST (not quota: only 2 uploads since the 13:30 IST reset; YouTube GET requests work). Facebook upload succeeded. Duration 39.1 s. Next run: upload this pending file first (description saved in tools/bangalore/yt_desc.txt). 15 Dec 12:41 run: 429 before the quota reset; after the reset (13:31 IST) still 'throttled without retry' twice (commit-SHA and main URLs), while the new Short uploaded fine on the same connection, so the throttle looks specific to this upload. Next run: try again with a slightly changed title/description, or Nancy can upload it by hand."
  },
  {
   "date": "2026-12-15",
@@ -1948,13 +1948,14 @@
   "title": "A board game CAUGHT the £2.6M train robbers #shorts",
   "format": "heists, cons & scandals (world: Great Train Robbery, 8 Aug 1963 ~3 a.m., Sears Crossing/Bridego Bridge, Buckinghamshire — glove masked green signal, 6 V battery lit red; Glasgow–London TPO; 15-man gang; 120 mailbags ~2.5 t; ~£2.6M (BTP says £2.3M); hideout Leatherslade Farm, Monopoly with real money; prints on Monopoly board + ketchup bottle; most got 30 years, 16 Apr 1964; one escaped Wandsworth 15 months later in a furniture van. Sources: National Archives blog, British Transport Police, HowStuffWorks. Kahuta/RAW hair-sample topic dropped first: sources thin and contradictory)",
   "style": "railway noir (new: near-black green railway survey grid with track lines, sleepers and stencil codes, signal green/red + cash-green palette; real Bridego Bridge photo frame 1 with brackets + £2.6 MILLION / CAUGHT BY A BOARD GAME + 1963 · ENGLAND stamp + whip-flash 1.3 s, loops back; 3D wireframe mail train with lit windows and headlamp rolling on tracks + £0->2.6 MILLION + CAUGHT BY A GAME stamp; 03:03 / 08·08·1963 flaps + line-art signal with glove sliding over green, dashed wire to 6V battery lighting red + speed 70->0 MPH + STOPPED; mailbags arcing off the train into piles + 0->120 counter + REAL PHOTO plaque polaroid + 2.5 TONNES OF CASH; REAL PHOTO Leatherslade Farm polaroid then 3D generic board game with banknotes raining and rolling dice + WITH REAL MONEY; evidence doc card typed + highlighter + fingerprint, then glowing fingerprint scan over board + MATCH; prison bars dropping + 0->30 YEARS, line-art removals van driving off from prison + ESCAPED; spinning board + GENIUS?/GREED? tiles; SFX layer; gen_synth major 104bpm)",
-  "published": null,
-  "youtube_id": null,
+  "published": "2026-12-15T13:30+05:30",
+  "youtube_id": "UTxBkds7pLs",
   "facebook_id": "2407910139978201",
   "via": "zapier",
-  "status": "pending_youtube",
+  "status": "published",
   "video_url": "https://raw.githubusercontent.com/nancy8580/currentcove-media/8ddd1af56b45eea3396f8a41625ebba8ee3495fe/shorts/2026-12-15_great-train-robbery-monopoly.mp4",
   "first_comment_text": "Genius plan or pure greed — which ruined them?",
-  "notes": "YouTube upload_video 429 at 12:45 and 13:05-13:11 IST (daily quota before the 13:30 IST reset). Facebook OK. Duration 37.3 s. Description in tools/gtr/yt_desc.txt."
+  "notes": "YouTube 429 (daily quota) until the 13:30 IST reset; uploaded right after, published 08:00:26Z. Facebook OK. Duration 37.3 s. Commit-SHA raw URL used. Wikimedia API 429'd; photos fetched one at a time.",
+  "first_comment": "Ugyr7Y9jUWDHI7ZoOX54AaABAg"
  }
 ]
