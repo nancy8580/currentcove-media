@@ -1926,5 +1926,20 @@
   "via": "zapier",
   "status": "published",
   "notes": "Commit-SHA raw URL used. Wikimedia API 429'd repeatedly; photos fetched one at a time with long sleeps. Duration 40.5 s (voice sped up to fit)."
+ },
+ {
+  "date": "2026-12-15",
+  "slug": "bangalore-torpedo-dday",
+  "title": "A weapon named BANGALORE blasted open D-Day #shorts",
+  "format": "powerful-object / secret tech & military (India: Bangalore torpedo — devised 1912 by Capt. McClintock, Madras Sappers and Miners, Bangalore, to clear barbed wire and booby traps left from the Boer and Russo-Japanese wars; explosive-filled steel tube sections screwed together and pushed under wire; Madras Sappers used it in WWI (1916 photo); US engineers used Bangalores to breach wire on Omaha Beach, 6 June 1944; M1A2 still in service. Bangalore->Normandy 8,085 km great-circle computed. Sources: Wikipedia, Deccan Herald, The Quint, The Better India, Army Recognition)",
+  "style": "blueprint war-room (new: blueprint-blue grid paper with drawing title block; real M1A1 torpedo photo frame 1 with brackets + TOP SECRET? NO. FORGOTTEN. stamp + whip-flash 1.3 s, loops back; 3D line-art beach with barbed-wire coils, Czech hedgehogs, tube sliding under wire + cartoon blast + BANGALORE stamp; India map ping BANGALORE + MADRAS SAPPERS HQ; FIELD PROBLEM doc card typed + highlighter; exploded blueprint diagram of 3 tube sections filling with explosive + nose cone + ≈1.5 m dimension line + labels, push-under-wire blast + A PATH THROUGH; REAL PHOTO polaroid Madras Sappers 1916 + WORLD WAR I stamp; world map Bangalore->Normandy dashed arc + 0->8,085 KM + 06·06·1944 flap; Omaha beach blast with soldiers walking through gap + PATH CLEARED; REAL PHOTO US Army 2014 + 0->114 YEARS + M1A2 sections; Bengaluru line-art skyline with code then tube slams across + MADE IN BANGALORE; SFX layer with booms; gen_synth major 96bpm)",
+  "published": null,
+  "youtube_id": null,
+  "facebook_id": "983577524624335",
+  "via": "zapier",
+  "status": "pending_youtube",
+  "video_url": "https://raw.githubusercontent.com/nancy8580/currentcove-media/93ad5656ebb910fdcc5a1c8e75d76f0635aade59/shorts/2026-12-15_bangalore-torpedo-dday.mp4",
+  "first_comment_text": "Should India be prouder of this invention: YES or NO?",
+  "notes": "Zapier YouTube upload_video returned 'This action has been throttled without retry' on every attempt 08:59-09:2x IST (not quota: only 2 uploads since the 13:30 IST reset; YouTube GET requests work). Facebook upload succeeded. Duration 39.1 s. Next run: upload this pending file first (description saved in tools/bangalore/yt_desc.txt)."
  }
 ]
