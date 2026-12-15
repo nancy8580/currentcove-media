@@ -1940,7 +1940,7 @@
   "status": "pending_youtube",
   "video_url": "https://raw.githubusercontent.com/nancy8580/currentcove-media/93ad5656ebb910fdcc5a1c8e75d76f0635aade59/shorts/2026-12-15_bangalore-torpedo-dday.mp4",
   "first_comment_text": "Should India be prouder of this invention: YES or NO?",
-  "notes": "Zapier YouTube upload_video returned 'This action has been throttled without retry' on every attempt 08:59-09:2x IST (not quota: only 2 uploads since the 13:30 IST reset; YouTube GET requests work). Facebook upload succeeded. Duration 39.1 s. Next run: upload this pending file first (description saved in tools/bangalore/yt_desc.txt). 15 Dec 12:41 run: 429 before the quota reset; after the reset (13:31 IST) still 'throttled without retry' twice (commit-SHA and main URLs), while the new Short uploaded fine on the same connection, so the throttle looks specific to this upload. Next run: try again with a slightly changed title/description, or Nancy can upload it by hand."
+  "notes": "Zapier YouTube upload_video returned 'This action has been throttled without retry' on every attempt 08:59-09:2x IST (not quota: only 2 uploads since the 13:30 IST reset; YouTube GET requests work). Facebook upload succeeded. Duration 39.1 s. Next run: upload this pending file first (description saved in tools/bangalore/yt_desc.txt). 15 Dec 12:41 run: 429 before the quota reset; after the reset (13:31 IST) still 'throttled without retry' twice (commit-SHA and main URLs), while the new Short uploaded fine on the same connection, so the throttle looks specific to this upload. Next run: try again with a slightly changed title/description, or Nancy can upload it by hand. 15 Dec 16:41 run: retried with new title 'BANGALORE's weapon blew open D-Day #shorts' — still 'throttled without retry'."
  },
  {
   "date": "2026-12-15",
@@ -1957,5 +1957,20 @@
   "first_comment_text": "Genius plan or pure greed — which ruined them?",
   "notes": "YouTube 429 (daily quota) until the 13:30 IST reset; uploaded right after, published 08:00:26Z. Facebook OK. Duration 37.3 s. Commit-SHA raw URL used. Wikimedia API 429'd; photos fetched one at a time.",
   "first_comment": "Ugyr7Y9jUWDHI7ZoOX54AaABAg"
+ },
+ {
+  "date": "2026-12-15",
+  "slug": "komagata-maru-turned-away",
+  "title": "Canada used ONE law to turn away 376 Indians #shorts",
+  "format": "dark history / scandal (India: Komagata Maru 1914 — 1908 continuous-journey order in council, no direct India–Canada shipping; chartered Japanese steamer left Hong Kong 4 Apr 1914, 376 passengers, anchored Vancouver 23 May, ~22-24 admitted, held ~2 months short of food/water; 19 Jul police boarding party (150 on tug Sea Lion) driven back with coal; HMCS Rainbow called in; left 23 Jul; Budge Budge 29 Sep 1914, police fired, 20 passengers killed; Canada's House of Commons apology 18 May 2016. Sources: Wikipedia, Parks Canada, The Canadian Encyclopedia)",
+  "style": "sepia harbour telegraph (new: dark sepia ink with bent longitude lines and telegraph codes, glowing line-art steamer on wave lines, schematic Pacific map with dashed routes and red X, gauges for food/water, warship line-art, typed order-in-council and House of Commons cards; real Komagata Maru photo frame 1 with brackets + ENTRY DENIED stamp, whip-flash 1.3 s, loops back)",
+  "published": null,
+  "youtube_id": null,
+  "facebook_id": "29168387829510315",
+  "via": "zapier",
+  "status": "pending_youtube",
+  "video_url": "https://raw.githubusercontent.com/nancy8580/currentcove-media/545acdc479ecbd294ddbbf95b618b40ec12eb394/shorts/2026-12-15_komagata-maru-turned-away.mp4",
+  "first_comment_text": "Who deserves the bigger share of blame: Canada or the British Raj?",
+  "notes": "Zapier YouTube upload_video returned 'This action has been throttled without retry' 3 times (~16:55-17:04 IST), same as the pending Bangalore Short. Facebook OK. Duration 39.1 s. Description in tools/komagata/yt_desc.txt. Wikimedia 429'd: only 2 photos arrived (ship, ship+HMCS Rainbow). Next run: upload pending files first."
  }
 ]
