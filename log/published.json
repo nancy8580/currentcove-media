@@ -2018,5 +2018,18 @@
   "metricool_id": 470705518,
   "status": "published",
   "note": "Zapier upload_video 429; Metricool 13:06 attempt failed with YouTube \"Video Uploads per day\" quota exceeded; rescheduled to 13:38 IST (after 13:30 IST Pacific reset) and published. Backlog Komagata/Chittagong not published this run (prompt: exactly 1 Short per run)."
+ },
+ {
+  "date": "2026-12-16",
+  "slug": "purulia-arms-drop-1995",
+  "title": "Guns FELL from the sky over an Indian village #shorts",
+  "format": "spy & secret operations / unsolved mystery (India: Purulia arms drop — night of 17 Dec 1995 (~23:00-23:30 per eyewitnesses in The Week), Latvian An-26 dropped arms by parachute over villages of Purulia district, West Bengal; police recovery per CS Monitor 28 Dec 1995: 231 AK-type rifles, 17,000+ rounds, 8 rocket launchers, 80 anti-tank grenades, 7 9mm pistols (Wikipedia: 16,000+ rounds); villagers found a parachute in a tree at dawn; plane returned via Phuket/Madras and was forced down in Bombay by an IAF MiG-21; 5 Latvian crew + British arms dealer Peter Bleach arrested; alleged mastermind Kim Davy/Niels Holck escaped; Danish courts refused extradition 2011 and 2024. Intended recipient deliberately not named (religious-organisation angle avoided). Sources: CS Monitor 1995, The Week 2024/2025, Wikipedia)",
+  "style": "radar night-drop (new: phosphor-green radar night with range rings, bearing ticks and flight-log codes, CRT scanlines, green/gold/red palette; real An-26 YL-RAC (Latvian-registered, same type) photo frame 1 with brackets + GUNS FELL FROM THE SKY + INDIA'S STRANGEST NIGHT stamp + whip-flash 1.3 s, loops back; radar scope sweep with rotating 3D wireframe An-26 (spinning props) + IT RAINED GUNS stamp; blip track to PURULIA ping + 23:30 flap + REAL PHOTO An-26 polaroid; side-view plane dropping 7 parachute crates over hills + AK-47 line-art + 0->16,000 rounds counter + ROCKET LAUNCHERS stamp; dawn tree with caught parachute; POLICE RECOVERY doc card typed + highlighter + 231 RIFLES stamp; radar return track Phuket->Madras->Bombay + RE-ENTERING alert + THEY CAME BACK; MiG-21 line-art jet intercept + REAL PHOTO MiG-21; 6 arrested figures + REAL PHOTO Mumbai airport; figure slipping out an EXIT door; EXTRADITION FILE card + NEVER EXTRADITED stamp; SFX layer; gen_dread score)",
+  "published": "2026-12-16T17:01+05:30",
+  "youtube_id": "u0VMqiFDkws",
+  "facebook_id": "995286406701676",
+  "status": "published",
+  "via": "zapier",
+  "note": "Zapier upload_video worked again (no throttle). Wikimedia api.php 429 all run; commons /w/rest.php/v1/search/page and /v1/file worked (with retries)."
  }
 ]

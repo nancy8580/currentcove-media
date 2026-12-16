@@ -136,3 +136,8 @@ Since 15 Dec afternoon, Zapier `upload_video` returns "This action has been thro
 
 ## 16. Upload-per-day quota (16 Dec)
 Metricool YouTube can also fail with "Quota exceeded ... 'Video Uploads per day'" (YouTube's own per-channel daily upload cap, shared by Zapier and Metricool). It resets at 13:30 IST (Pacific midnight). On 16 Dec the cap was hit after 2 uploads that Pacific day (Mogul 09:02 + Bangalore 10:46 IST); the 12:41 run rescheduled its Metricool post to 13:38 IST and it published. So: the 12:41 run should schedule for ~13:35+ IST by default, and expect only ~2–3 uploads per Pacific day to succeed; check Metricool status after the publish time (getScheduledPosts shows ERROR/PUBLISHED with the YouTube id).
+
+## 17. Notes (16 Dec, 16:41 run)
+- Zapier `upload_video` worked again at 17:01 IST (not throttled). Keep trying Zapier first.
+- When Wikimedia `api.php` returns 429, the REST endpoints often still work: search `https://commons.wikimedia.org/w/rest.php/v1/search/page?q=<terms> filetype:bitmap`, file URL via `/w/rest.php/v1/file/File:<name>`, licence/author from `/w/rest.php/v1/page/File:<name>` (wikitext). See `tools/purulia/rfetch.py`.
+- Zapier YouTube raw request needs `fail_on_errors` set ("true").
