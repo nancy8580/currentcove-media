@@ -1,0 +1,37 @@
+{
+ "hero": {
+  "title": "File:Golconda Fort 005.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Bernard Gagnon",
+  "date": "2013-12-06",
+  "url": "https://commons.wikimedia.org/wiki/File:Golconda_Fort_005.jpg"
+ },
+ "tav": {
+  "title": "File:Grand Mogol d'apres Tavernier.gif",
+  "license": "Public domain",
+  "artist": "Jean-Baptiste Tavernier",
+  "date": "1676",
+  "url": "https://commons.wikimedia.org/wiki/File:Grand_Mogol_d%27apres_Tavernier.gif"
+ },
+ "dk": {
+  "title": "File:20191203 Diwan-i-Khas, Red Fort, Delhi 0503 6358 DxO.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Jakub Ha\u0142un",
+  "date": "2019-12-03 05:03:29",
+  "url": "https://commons.wikimedia.org/wiki/File:20191203_Diwan-i-Khas,_Red_Fort,_Delhi_0503_6358_DxO.jpg"
+ },
+ "gfort": {
+  "title": "File:Golconda Fort and Hyderabad city.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "iMahesh",
+  "date": "2019-09-15 14:57:55",
+  "url": "https://commons.wikimedia.org/wiki/File:Golconda_Fort_and_Hyderabad_city.jpg"
+ },
+ "krem": {
+  "title": "File:Moscow Kremlin from Kamenny bridge.jpg",
+  "license": "CC BY-SA 1.0",
+  "artist": "\u041c\u0438\u043d\u0435\u0435\u0432\u0430 \u042e. (Julmin) (retouched by Surendil)",
+  "date": "Taken on\u00a019 May 2007",
+  "url": "https://commons.wikimedia.org/wiki/File:Moscow_Kremlin_from_Kamenny_bridge.jpg"
+ }
+}
