@@ -1933,11 +1933,11 @@
   "title": "A weapon named BANGALORE blasted open D-Day #shorts",
   "format": "powerful-object / secret tech & military (India: Bangalore torpedo — devised 1912 by Capt. McClintock, Madras Sappers and Miners, Bangalore, to clear barbed wire and booby traps left from the Boer and Russo-Japanese wars; explosive-filled steel tube sections screwed together and pushed under wire; Madras Sappers used it in WWI (1916 photo); US engineers used Bangalores to breach wire on Omaha Beach, 6 June 1944; M1A2 still in service. Bangalore->Normandy 8,085 km great-circle computed. Sources: Wikipedia, Deccan Herald, The Quint, The Better India, Army Recognition)",
   "style": "blueprint war-room (new: blueprint-blue grid paper with drawing title block; real M1A1 torpedo photo frame 1 with brackets + TOP SECRET? NO. FORGOTTEN. stamp + whip-flash 1.3 s, loops back; 3D line-art beach with barbed-wire coils, Czech hedgehogs, tube sliding under wire + cartoon blast + BANGALORE stamp; India map ping BANGALORE + MADRAS SAPPERS HQ; FIELD PROBLEM doc card typed + highlighter; exploded blueprint diagram of 3 tube sections filling with explosive + nose cone + ≈1.5 m dimension line + labels, push-under-wire blast + A PATH THROUGH; REAL PHOTO polaroid Madras Sappers 1916 + WORLD WAR I stamp; world map Bangalore->Normandy dashed arc + 0->8,085 KM + 06·06·1944 flap; Omaha beach blast with soldiers walking through gap + PATH CLEARED; REAL PHOTO US Army 2014 + 0->114 YEARS + M1A2 sections; Bengaluru line-art skyline with code then tube slams across + MADE IN BANGALORE; SFX layer with booms; gen_synth major 96bpm)",
-  "published": null,
-  "youtube_id": null,
+  "published": "2026-12-16T10:46+05:30",
+  "youtube_id": "JaS0gEJAOSI",
   "facebook_id": "983577524624335",
   "via": "metricool",
-  "status": "scheduled_metricool",
+  "status": "published",
   "video_url": "https://raw.githubusercontent.com/nancy8580/currentcove-media/93ad5656ebb910fdcc5a1c8e75d76f0635aade59/shorts/2026-12-15_bangalore-torpedo-dday.mp4",
   "first_comment_text": "Should India be prouder of this invention: YES or NO?",
   "notes": "Zapier YouTube upload_video returned 'This action has been throttled without retry' on every attempt 08:59-09:2x IST (not quota: only 2 uploads since the 13:30 IST reset; YouTube GET requests work). Facebook upload succeeded. Duration 39.1 s. Next run: upload this pending file first (description saved in tools/bangalore/yt_desc.txt). 15 Dec 12:41 run: 429 before the quota reset; after the reset (13:31 IST) still 'throttled without retry' twice (commit-SHA and main URLs), while the new Short uploaded fine on the same connection, so the throttle looks specific to this upload. Next run: try again with a slightly changed title/description, or Nancy can upload it by hand. 15 Dec 16:41 run: retried with new title 'BANGALORE's weapon blew open D-Day #shorts' — still 'throttled without retry'. 16 Dec 08:41 run: scheduled via Metricool for 10:46 IST (post 470537446); next run should verify youtube_id with a search?forMine GET and mark published.",
@@ -2011,12 +2011,12 @@
   "title": "India's most WATCHED man escaped as an Italian #shorts",
   "format": "spy & escape operations (India: Subhas Chandra Bose's 'Great Escape' — under house arrest at 38/2 Elgin Road, Calcutta; night of 16–17 Jan 1941 walked out disguised as Pathan insurance agent 'Muhammad Ziauddin'; nephew Sisir Kumar Bose drove a 1937 German Wanderer W24 sedan to Gomoh (renamed Netaji Subhas Chandra Bose Gomoh, 2009); Kalka Mail to Peshawar; across the border to Kabul with Bhagat Ram Talwar; Italian Legation gave passport of 'Orlando Mazzotta'; via Moscow to Berlin by early April 1941; car restored, at Netaji Bhawan. Deaf-mute claim, exact dates of discovery skipped (unverified). Related to #? silver-spy (Talwar's double-agent story) but different angle. Sources: Tribune India/IANS 2021, Live History India 2022, Organiser 2023, GKToday, Wikipedia Gomoh station)",
   "style": "midnight railway escape (new: indigo night grid with stars, rail tracks and timetable codes, amber lantern/ice-blue/red palette; real Wanderer car (Netaji Bhawan) photo frame 1 with brackets + VANISHED + THE GREAT ESCAPE stamp + whip-flash 1.3 s, loops back; schematic Calcutta->Gomoh->Peshawar->Kabul->Moscow->Berlin dashed red route + AS AN ITALIAN stamp; rotating 3D wireframe house with searchlight + 4 line-art police popping in + POLICE WATCHING 24x7 + HOUSE ARREST stamp; line-art long-coat walker leaving house + 16·01·1941 flap; COVER IDENTITY doc card typed + highlighter + NO PHOTO box + DISGUISED stamp; line-art Wanderer sedan with spinning wheels, headlight beam, scrolling road + REAL PHOTO car polaroid; map route to GOMOH ping + A QUIET STATION; train dot to Peshawar + border dash to Kabul + REAL PHOTO Khyber Pass 1923 + KABUL stamp; PASSAPORTO reconstruction card typed + ORLANDO MAZZOTTA stamp + REAL PHOTO Kabul 2009; Kabul->Moscow->Berlin + APRIL 1941 flap + REAL PHOTO Kremlin; car polaroid + STILL THERE; SFX layer; gen_synth major 104bpm). Wikimedia API/upload 429 all run: reused licensed photos from tools/silver and tools/mogul",
-  "published": "2026-12-16T13:06+05:30",
-  "youtube_id": null,
+  "published": "2026-12-16T13:38+05:30",
+  "youtube_id": "XERqp5GOBeM",
   "facebook_id": "2267629710767398",
   "via": "metricool",
-  "metricool_id": 470697132,
-  "status": "scheduled_metricool",
-  "note": "Zapier upload_video returned 429 (Too Many Requests); Metricool fallback scheduled 13:06 IST. Backlog Komagata/Chittagong not published this run (prompt: exactly 1 Short per run)."
+  "metricool_id": 470705518,
+  "status": "published",
+  "note": "Zapier upload_video 429; Metricool 13:06 attempt failed with YouTube \"Video Uploads per day\" quota exceeded; rescheduled to 13:38 IST (after 13:30 IST Pacific reset) and published. Backlog Komagata/Chittagong not published this run (prompt: exactly 1 Short per run)."
  }
 ]
