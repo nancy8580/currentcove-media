@@ -2031,5 +2031,17 @@
   "status": "published",
   "via": "zapier",
   "note": "Zapier upload_video worked again (no throttle). Wikimedia api.php 429 all run; commons /w/rest.php/v1/search/page and /v1/file worked (with retries)."
+ },
+ {
+  "date": "2026-12-16",
+  "slug": "operation-mincemeat-dead-man",
+  "title": "A DEAD man fooled Hitler with one briefcase #shorts",
+  "format": "spy & military operations (world: Operation Mincemeat — 30 Apr 1943, 4:15 am, HMS Seraph released the body of 'Captain (Acting Major) William Martin, Royal Marines' off Huelva, Spain, briefcase chained to his coat; letters said the next target was Greece (and Crete), with Sicily as cover and a hint at Sardinia; pocket litter: love letters/photo of 'Pam', theatre ticket stubs, Lloyds overdraft notice £79 19s 2d, ring receipt £53 10s 6d; Spain shared copies with the Abwehr; Hitler ordered 1st Panzer Division from France to Greece; Sicily landings 10 Jul 1943 (Operation Husky); the body was Glyndwr Michael, a homeless Welshman; his real name was added to the grave decades later (1997 per NWW2 Museum). 'Rod, line and sinker' telegram skipped as unverified. Sources: National WWII Museum, Wikipedia)",
+  "style": "naval intelligence chart (new: deep-navy admiralty chart with soundings, rhumb lines and cipher codes, ice-blue/brass/red palette; real Huelva grave photo frame 1 (inscription GLYNDWR MICHAEL SERVED AS MAJOR WILLIAM MARTIN) with brackets + A DEAD MAN FOOLED HITLER + OPERATION MINCEMEAT stamp + whip-flash 1.3 s, loops back; rotating 3D wireframe submarine with periscope and spinning propeller over wave lines + THE CORPSE SPY stamp; schematic Europe chart Britain->Huelva dashed sub route + 30·04·1943 flap; dashed ghost figure drifting in with chained briefcase + BRIEFCASE CHAINED; MOST SECRET letter doc card typed + highlighter + PLANTED ellipse + TARGET: GREECE; pocket-litter props popping in (love letters, theatre tickets, overdraft and ring receipts) + ALL FAKE slam; Huelva->Madrid->Berlin copies route + panzer tank arrow France->Greece + HITLER BOUGHT IT; 10·07·1943 flap + landing arrows onto Sicily + REAL PHOTO Sicily landings polaroid + WRONG ISLAND; ghost fading + HE NEVER EXISTED, REAL PHOTO grave + plaque polaroids + 50+ YEARS LATER; SFX layer; gen_story dark dorian). Wikimedia api/REST 429 all run: photos fetched via en.wikipedia.org API imageinfo",
+  "published": "2026-12-16T20:55+05:30",
+  "youtube_id": "59UYvDt44yo",
+  "facebook_id": "3602706073221797",
+  "via": "zapier",
+  "num": 113
  }
 ]

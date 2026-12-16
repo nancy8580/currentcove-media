@@ -141,3 +141,7 @@ Metricool YouTube can also fail with "Quota exceeded ... 'Video Uploads per day'
 - Zapier `upload_video` worked again at 17:01 IST (not throttled). Keep trying Zapier first.
 - When Wikimedia `api.php` returns 429, the REST endpoints often still work: search `https://commons.wikimedia.org/w/rest.php/v1/search/page?q=<terms> filetype:bitmap`, file URL via `/w/rest.php/v1/file/File:<name>`, licence/author from `/w/rest.php/v1/page/File:<name>` (wikitext). See `tools/purulia/rfetch.py`.
 - Zapier YouTube raw request needs `fail_on_errors` set ("true").
+
+## 18. Notes (16 Dec, 20:41 run)
+- When commons.wikimedia.org api.php AND rest.php both return 429, `https://en.wikipedia.org/w/api.php?action=query&titles=File:<name>&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1400` still works (shared Commons repo) and upload.wikimedia.org thumbs download (slowly). List an article's photos with `prop=images` on the article title. See `tools/mince/fetch.py`.
+- Zapier `upload_video` worked again at 20:55 IST (4th upload of the IST day).
