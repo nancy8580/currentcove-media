@@ -2069,5 +2069,18 @@
   "status": null,
   "via": "metricool",
   "note": "Zapier upload_video 429 at 12:58 IST (daily YouTube quota, resets 13:30 IST); Metricool post 472382042 scheduled for 13:38 IST"
+ },
+ {
+  "n": 116,
+  "date": "2026-12-17",
+  "slug": "hicky-bengal-gazette-1780",
+  "title": "India's first paper was KILLED by its target #shorts",
+  "format": "heists, cons & scandals / dark history (India: Hicky's Bengal Gazette — first issue Calcutta 29 Jan 1780 (Quartz says 20 Jan; Wikipedia 29), weekly, Rs 1, 'first newspaper printed in Asia' (Wikipedia); accused Governor-General Warren Hastings of corruption/tyranny and Chief Justice Impey of bribes; Hastings' Supreme Council banned it from the post office; Company-backed India Gazette (Nov 1780) got free postage; four libel trials June 1781, convicted and jailed, kept printing from jail; types seized by Supreme Court order, last issue 30 Mar 1782; Hastings impeached in London 1787. '400 men' arrest claim skipped (not in sources). Sources: Wikipedia (Hicky's Bengal Gazette, James Augustus Hicky), Quartz India 2018)",
+  "style": "candlelit letterpress ledger (new: indigo-black ruled ledger paper with red margin lines, candle gold + red palette; real 1781 Gazette scan frame 1 with brackets + INDIA'S FIRST NEWSPAPER / SHUT DOWN BY ITS TARGET stamp, whip-flash 1.3 s, loops back; rotating 3D wireframe hand press with pumping platen + flying printed sheets + flickering candle + SILENCED stamp; line-art Calcutta riverfront skyline with tall ship + CALCUTTA ping + 29·01·1780 flap + REAL SCAN issue No.1 polaroid + FIRST IN ASIA; WHAT THE GAZETTE ALLEGED doc card typed + highlighter + IN PRINT ellipse + REAL SCAN 1781 polaroid; mail bag with red X + sheets flying + rival INDIA GAZETTE with green tick + REAL PHOTO GPO Kolkata + BANNED -> FREE POSTAGE stamps; prison bars dropping over the still-printing press + JUNE 1781 flap + STILL PRINTING; Supreme Court order summary card + SEIZED, type blocks (mirrored letters) tumbling + candle snuffed with smoke + THE PAPER WAS DEAD; Calcutta->London dashed sea route with ship + wireframe Westminster Hall + 1787 flap + IMPEACHED; SFX layer; gen_synth major 104bpm). Wikimedia api 429 for Writers' Building photo (skipped)",
+  "published": "2026-12-17T16:50+05:30",
+  "youtube_id": "C32YVU7xaMg",
+  "facebook_id": "1678694037331692",
+  "via": "zapier",
+  "status": "published"
  }
 ]
