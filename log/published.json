@@ -2129,5 +2129,23 @@
   "youtube_id": "O9xVVY18fpo",
   "facebook_id": "984285981231820",
   "published": "2026-12-18T13:38:00+05:30"
+ },
+ {
+  "n": 120,
+  "date": "2026-12-18",
+  "slug": "jc-bose-radio-pioneer",
+  "title": "Marconi's big signal used an Indian's DETECTOR #shorts",
+  "format": "secret tech / scandal (India: J. C. Bose — Nov 1895 Calcutta Town Hall demo, waves 75 ft through walls rang a bell and ignited gunpowder (Quartz, Hackaday); spark transmitters ~60 GHz / mm waves (Hackaday); Royal Institution 29 Jan 1897 showed coherer openly, never patented it (British Library); Marconi used Bose's 1899 improved coherer for the 12 Dec 1901 transatlantic signal (British Library, contested); Marconi + Braun 1909 Nobel, neither lecture mentioned Bose (BL); Poldhu–Signal Hill 3,425 km computed)",
+  "style": "spark-gap lab (new: deep indigo lab-notebook grid, glowing cyan EM waves, brass instrument line-art + red stamps; real Town Hall Kolkata photo frame 1 with brackets; REAL PHOTO cards: Bose microwave apparatus (Bose Institute museum), Signal Hill/Cabot Tower; document card: Royal Institution 1897 lecture summary with Bose's 1897 oscillator figure; Atlantic line map)",
+  "duration": 38.6,
+  "file": "shorts/2026-12-18_jc-bose-radio-pioneer.mp4",
+  "commit": "4dad77827ee1749a6088587cbe69d0798dc464f7",
+  "via": "zapier",
+  "metricool_id": null,
+  "scheduled": null,
+  "youtube_id": "gCtsYafFBO0",
+  "facebook_id": "2331307750773467",
+  "published": "2026-12-18T16:59:41+05:30",
+  "first_comment": "UgzYbZH8T28mnJjwpDN4AaABAg"
  }
 ]
