@@ -2183,5 +2183,25 @@
   "facebook_id": "1106061492452789",
   "published": "2026-12-19T08:56:14+05:30",
   "first_comment": "UgwR8IsaO_wmwYqCZdp4AaABAg"
+ },
+ {
+  "date": "2026-12-19",
+  "num": 123,
+  "slug": "black-hole-calcutta-1756",
+  "title": "A tiny cell's story HELPED Britain win India #shorts",
+  "format": "dark history / scandal (India: Black Hole of Calcutta — Fort William captured by Siraj-ud-Daulah's forces 20 June 1756; prisoners held overnight in a 14 x 18 ft guardroom; Holwell's 1758 narrative: 146 in, 23 survived; later estimates ~64 imprisoned, 21 survived (Wolpert 2009); Clive retook Calcutta Jan 1757, Plassey 23 June 1757; monument removed from Dalhousie Square July 1940 after protests, re-erected at St John's churchyard; site in alley beside GPO, BBD Bagh. Source: Wikipedia 'Black Hole of Calcutta')",
+  "style": "oxblood brick cell (new: dark brick wall texture, ash-white + ember-orange + red; real GPO Kolkata photo frame 1 with brackets + THE BLACK HOLE stamp + whip-flash 1.3 s, loops back; rotating 3D wireframe cell with dropping iron bars and 18/14 ft dimension lines; line-art star fort with converging attack arrows + bursts + 20·06·1756 flap; HOLWELL'S NARRATIVE doc card + highlighter + 146->23 counter; REAL ENGRAVING East India House polaroid; Madras->Calcutta sea route + PLASSEY ping + 23·06·1757 flap + BENGAL LOST; 146 figure census fading to 64 + HISTORIANS' RECOUNT card + INFLATED?; REAL PHOTO monument polaroid + REMOVED; REAL PHOTO GPO polaroid + HIDDEN IN PLAIN SIGHT; SFX layer; gen_dread score)",
+  "file": "shorts/2026-12-19_black-hole-calcutta-1756.mp4",
+  "commit": "bb378a24786b565b1e2b536b1bfe020d96127b33",
+  "duration_s": 40.9,
+  "music_seed": "2026-12-19 blackhole-calcutta-1756",
+  "voice": "en-IN-Priya:MAI-Voice-2.1",
+  "scheduled": "2026-12-19T13:38+05:30",
+  "via": "metricool (Zapier upload_video 429 quota at 12:59 IST)",
+  "metricool_post_id": 475577866,
+  "first_comment_text": "Was the Black Hole a real atrocity or British propaganda?",
+  "youtube_id": null,
+  "status": "scheduled",
+  "facebook_id": "1144421618410000"
  }
 ]
