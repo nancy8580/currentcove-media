@@ -1,0 +1,2 @@
+for r in 1 2 3 4 5 6 7 8; do
+for kv in "s1|North American F-86 Sabre of No 19 Squadron PAF.jpg" "s2|Pakistan Haripur District F-86 Sabre.jpg" "s3|PAF F-86F (31125).jpg" "rw|Runway - Netaji Subhas Chandra Bose International Airport - Kolkata 2016-08-04 5666.JPG" "rw2|Kolkata Airport Runway01.jpg" "g1|Folland Gnat F.1.jpg" "g2|E2016 Folland Gnat Indian Air Force (8447287117).jpg"; do k=${kv%%|*}; [ -s media/$k.jpg ] && continue; python3 md5get.py "$k" "${kv#*|}" 1280; sleep 8; done; sleep 30; done
