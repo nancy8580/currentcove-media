@@ -1,0 +1,2 @@
+for r in 1 2 3 4 5 6 7 8 9 10; do
+for kv in "lake|Toplitzsee.jpg" "note|Forgednote.jpg" "camp|Sachsenhausen concentration camp 0009.jpg" "gate|Entrance of Sachsenhausen concentration camp.jpg" "brit|Britannia, detail from a 1931 five pound note.jpg"; do k=${kv%%|*}; [ -s media/$k.jpg ] && continue; for w in 1280 960; do python3 md5get.py "$k" "${kv#*|}" $w && [ -s media/$k.jpg ] && break; sleep 4; done; sleep 6; done; sleep 20; done
