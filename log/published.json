@@ -2251,5 +2251,23 @@
   "first_comment": "UgxPlrPxDSijMsJALUR4AaABAg",
   "published": "2026-12-21T08:56:50+05:30",
   "status": "published"
+ },
+ {
+  "n": 127,
+  "date": "2026-12-21",
+  "slug": "monkey-man-delhi-2001",
+  "title": "Delhi Police hunted a MONKEY MAN in 2001 #shorts",
+  "format": "unsolved mysteries (India: Monkey Man of Delhi, May 2001; Rs 50,000 reward, 350+ sightings, ~60 hurt, deaths 2-4 depending on source, medical board: accidental injuries during power failure. Sources: TIME 28 May 2001; Irish Times 21 May 2001; Salon 25 May 2001; Verma & Srivastava 2003 abstract; Wikipedia)",
+  "style": "blackout rooftops (new: teal-black Delhi skyline with sodium windows dying in a power cut, red-eyed silhouette, chalk police-sketch height chart, dot map, torch beams, sketch polaroids, medical board card, monster shadow turning into laundry; real Zakir Nagar night photo frame 1; 2 REAL PHOTO polaroids Vasant Kunj roofs, Paharganj night)",
+  "duration": 40.1,
+  "file": "shorts/2026-12-21_monkey-man-delhi-2001.mp4",
+  "commit": "96741ce057980709fa8acc3fb77fdd5a3ec577cc",
+  "music_seed": "2026-12-21 monkey-man-delhi-2001 c",
+  "voice": "en-IN-Priya:MAI-Voice-2.1",
+  "via": "metricool",
+  "metricool_id": 478031246,
+  "youtube_id": null,
+  "facebook_id": null,
+  "status": "scheduled 13:34 IST via Metricool (Zapier 429, quota resets 13:30 IST)"
  }
 ]
