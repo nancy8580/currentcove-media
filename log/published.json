@@ -2218,5 +2218,38 @@
   "via": "zapier",
   "status": "published",
   "duration": 40.2
+ },
+ {
+  "n": 125,
+  "date": "2026-12-19",
+  "slug": "operation-bernhard-fake-pounds",
+  "title": "Hitler's secret weapon was FAKE money #shorts",
+  "format": "heists, cons & scandals (world: Operation Bernhard, WWII forged pounds; details in the YouTube description)",
+  "file": "shorts/2026-12-19_operation-bernhard-fake-pounds.mp4",
+  "via": "unknown",
+  "youtube_id": "uItjHi6jUOg",
+  "facebook_id": null,
+  "published": "2026-12-19T20:53:30+05:30",
+  "status": "published",
+  "note": "The 19 Dec 20:41 run never logged this; backfilled 21 Dec from the YouTube API. Facebook upload not verified."
+ },
+ {
+  "n": 126,
+  "date": "2026-12-21",
+  "slug": "fork-escape-rawalpindi-1972",
+  "title": "3 Indians ESCAPED a Pakistani jail with a fork #shorts",
+  "format": "spy & military operations / escape (India: 3 IAF POW pilots, Rawalpindi camp, 18-inch wall, fork+knife+scissors, over a month, out at midnight 13 Aug 1972, asked for Landi Khana station closed Dec 1932, caught near Landi Kotal, home Dec 1972. Sources: ThePrint 2017; The Better India 2017; Business Standard 2013 extract. Accounts conflict on place of capture and on who took the phone call, so both were left out)",
+  "style": "silk escape map (new: khaki contour cloth day / indigo contour night, brick wall with removable bricks, big metal fork, 3D wireframe camp, night counter, tourist tags, dashed red route map, prison bars, Wagah gate; real Khyber Pass photo frame 1; 2 REAL PHOTO polaroids Khyber Railway 1993; prisoner record card)",
+  "duration": 40.0,
+  "file": "shorts/2026-12-21_fork-escape-rawalpindi-1972.mp4",
+  "commit": "80e5002877e44bf88b79f17f430464a54e1d170c",
+  "music_seed": "2026-12-21 parulkar-fork-escape-1972",
+  "voice": "en-IN-Priya:MAI-Voice-2.1",
+  "via": "zapier",
+  "youtube_id": "hNI1QTIdemQ",
+  "facebook_id": "1642272673828413",
+  "first_comment": "UgxPlrPxDSijMsJALUR4AaABAg",
+  "published": "2026-12-21T08:56:50+05:30",
+  "status": "published"
  }
 ]
