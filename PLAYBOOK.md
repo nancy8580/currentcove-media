@@ -145,3 +145,6 @@ Metricool YouTube can also fail with "Quota exceeded ... 'Video Uploads per day'
 ## 18. Notes (16 Dec, 20:41 run)
 - When commons.wikimedia.org api.php AND rest.php both return 429, `https://en.wikipedia.org/w/api.php?action=query&titles=File:<name>&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1400` still works (shared Commons repo) and upload.wikimedia.org thumbs download (slowly). List an article's photos with `prop=images` on the article title. See `tools/mince/fetch.py`.
 - Zapier `upload_video` worked again at 20:55 IST (4th upload of the IST day).
+
+## 19. Pause, week of 21 Dec 2026 (Nancy)
+Nancy asked on 21 Dec to stop for that week and start again the next week. No Shorts before Mon 28 Dec. #127 (monkey-man-delhi-2001) is finished and scheduled in Metricool for 28 Dec 13:34 IST: do not remake it or upload it again. The first run after that time checks that it published, posts it to Facebook, and fills in its youtube_id and facebook_id in the log. It counts towards the 28 Dec total (max 5).

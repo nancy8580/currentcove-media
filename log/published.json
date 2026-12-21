@@ -2265,9 +2265,10 @@
   "music_seed": "2026-12-21 monkey-man-delhi-2001 c",
   "voice": "en-IN-Priya:MAI-Voice-2.1",
   "via": "metricool",
-  "metricool_id": 478031246,
+  "metricool_id": 478060552,
   "youtube_id": null,
   "facebook_id": null,
-  "status": "scheduled 13:34 IST via Metricool (Zapier 429, quota resets 13:30 IST)"
+  "status": "scheduled 2026-12-28 13:34 IST via Metricool. Nancy asked on 21 Dec to stop for the week. NOT yet on YouTube or Facebook: first run after 28 Dec 13:34 IST must verify the YouTube id and then post to Facebook",
+  "metricool_uuid": "7975663398317867631"
  }
 ]
