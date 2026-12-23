@@ -161,3 +161,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 ## 22. Notes (23 Dec, 16:41 run)
 - #130 Saragarhi published via Zapier `upload_video` at 16:56 IST (K2WvbaHtk8U), FB + first comment done. Zapier worked first try (3rd upload of this Pacific day).
 - Wikimedia still 429 on api.php; rest.php search worked intermittently, and `upload.wikimedia.org/wikipedia/commons/<h0>/<h0h1>/<name>` (md5 path, ORIGINAL not thumb) succeeded ~1 in 10 tries: run a background retry loop (4–15 s gaps) right at the start while writing the script (see /tools/saragarhi workflow). Don't create the output file before the download succeeds.
+
+## 23. Notes (23 Dec, 20:41 run)
+- #131 Mundhra/LIC scandal published via Zapier `upload_video` at 20:54 IST (y2GrbWp_Vkc), first comment + FB done. Zapier worked first try (4th upload of this Pacific day).
+- WebFetch on en.wikipedia.org URLs typed from memory was refused (provenance); run WebSearch first and fetch only URLs it returned — that worked.
+- No Wikimedia fetch needed: reused photos already in tools/*/media (natwar/parl, satyam/bse, jacob/court).
