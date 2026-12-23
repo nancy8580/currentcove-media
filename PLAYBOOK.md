@@ -148,3 +148,7 @@ Metricool YouTube can also fail with "Quota exceeded ... 'Video Uploads per day'
 
 ## 19. Pause LIFTED (22 Dec 2026, Nancy)
 The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Facebook automation to be live again. Normal schedule applies from 23 Dec 08:41 IST: one Short per run, 4 a day, each also posted to Facebook. #127 (monkey-man-delhi-2001) was published to both on 22 Dec. Its old Metricool entry for 28 Dec is only a draft: never publish it. The next Short is #128.
+
+## 20. Notes (23 Dec, 08:41 run)
+- #128 (delhi-durbar-secret-capital) could not go out on YouTube in the morning: Zapier `upload_video` 429 and Metricool "Video Uploads per day" quota at 09:04 IST, even though only one upload had happened the previous Pacific day. It is rescheduled on Metricool (uuid 2290918854160895229) for 13:36 IST; Facebook is already done. The 12:41 run must check that post after 13:36 (getScheduledPosts / YouTube search), write its youtube_id + published time into the log, and schedule its own Short for ~13:45 IST or later (not before 13:36).
+- The 08:41 run's upload seems to be the one most exposed to the shared upload quota: render and push early, try Zapier once, and if it fails schedule for 13:36 straight away.
