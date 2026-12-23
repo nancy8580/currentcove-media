@@ -152,3 +152,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 ## 20. Notes (23 Dec, 08:41 run)
 - #128 (delhi-durbar-secret-capital) could not go out on YouTube in the morning: Zapier `upload_video` 429 and Metricool "Video Uploads per day" quota at 09:04 IST, even though only one upload had happened the previous Pacific day. It is rescheduled on Metricool (uuid 2290918854160895229) for 13:36 IST; Facebook is already done. The 12:41 run must check that post after 13:36 (getScheduledPosts / YouTube search), write its youtube_id + published time into the log, and schedule its own Short for ~13:45 IST or later (not before 13:36).
 - The 08:41 run's upload seems to be the one most exposed to the shared upload quota: render and push early, try Zapier once, and if it fails schedule for 13:36 straight away.
+
+## 21. Notes (23 Dec, 12:41 run)
+- #128 Durbar published via Metricool 13:36 IST (PclDilZB6do). #129 INA Red Fort trial published via Metricool 13:50 IST (KwFcNEWWzFw); FB done. Both uploads after the 13:30 IST Pacific reset succeeded, so 2 of today's Pacific-day uploads are used: the 16:41 and 20:41 runs should try Zapier first, then Metricool ~10 min ahead.
+- Wikimedia (api.php, rest.php, en.wikipedia API and upload.wikimedia.org thumbs) all returned 429 "robot policy" for this run. Fallback that worked: pick a topic whose real photos are already in tools/*/media (credits.json lists title/licence/author) and reuse them, crediting as before.
+- Bash `sleep 590` can return early in this container; use a loop of `sleep 30`.
