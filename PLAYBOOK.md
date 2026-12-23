@@ -157,3 +157,7 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - #128 Durbar published via Metricool 13:36 IST (PclDilZB6do). #129 INA Red Fort trial published via Metricool 13:50 IST (KwFcNEWWzFw); FB done. Both uploads after the 13:30 IST Pacific reset succeeded, so 2 of today's Pacific-day uploads are used: the 16:41 and 20:41 runs should try Zapier first, then Metricool ~10 min ahead.
 - Wikimedia (api.php, rest.php, en.wikipedia API and upload.wikimedia.org thumbs) all returned 429 "robot policy" for this run. Fallback that worked: pick a topic whose real photos are already in tools/*/media (credits.json lists title/licence/author) and reuse them, crediting as before.
 - Bash `sleep 590` can return early in this container; use a loop of `sleep 30`.
+
+## 22. Notes (23 Dec, 16:41 run)
+- #130 Saragarhi published via Zapier `upload_video` at 16:56 IST (K2WvbaHtk8U), FB + first comment done. Zapier worked first try (3rd upload of this Pacific day).
+- Wikimedia still 429 on api.php; rest.php search worked intermittently, and `upload.wikimedia.org/wikipedia/commons/<h0>/<h0h1>/<name>` (md5 path, ORIGINAL not thumb) succeeded ~1 in 10 tries: run a background retry loop (4–15 s gaps) right at the start while writing the script (see /tools/saragarhi workflow). Don't create the output file before the download succeeds.

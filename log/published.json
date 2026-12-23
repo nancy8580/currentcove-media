@@ -2299,5 +2299,24 @@
   "metricool_uuid": "5391254235955480674",
   "scheduled": "2026-12-23T13:50+05:30",
   "facebook_id": "1197358356158318"
+ },
+ {
+  "n": 130,
+  "date": "2026-12-23",
+  "slug": "saragarhi-heliograph-1897",
+  "title": "21 soldiers vs 10,000, told by a MIRROR #shorts",
+  "format": "spy & military operations (India: Battle of Saragarhi, 12 Sep 1897 - 21 soldiers of the 36th Sikhs (3 NCOs + 18 ORs) led by Havildar Ishar Singh at a heliograph relay post between Fort Lockhart and Fort Gulistan (not mutually visible); attackers ~10,000 (estimates 10,000-14,000+); Fort Lockhart could not send immediate help; nearly seven hours (HistoryNet); signaller Sepoy Gurmukh Singh signalled events to Fort Lockhart as they occurred, last message asked permission to take up his rifle ('Shall I take a rifle, or shall I go on signaling?' per HistoryNet), fought on alone; all 21 posthumous Indian Order of Merit; Saragarhi Day 12 Sep. Sources: Wikipedia 'Battle of Saragarhi'; HistoryNet 2023)",
+  "style": "heliograph ridge (new: dusk-violet to umber frontier sky with khaki contour lines, drifting dust and low sun glow; real 1897 Saragarhi-ruins photo frame 1 with brackets + 21 SOLDIERS VS 10,000 AND ONE MIRROR + SARAGARHI 1897 stamp, whip-flash 1.3 s, loops back; top-down post with 21 gold dots inside a closing red swarm + 21 VS 10,000 tiles + NO RETREAT stamp; rotating 3D wireframe ridge with three wireframe forts, red dashed 'can't see each other' line then animated gold heliograph beams + Morse dashes; REAL PHOTO US Signal Corps heliograph c.1916 polaroid; 12-09-1897 flap + SURROUNDED stamp; HELIOGRAPH SIGNAL doc card typed + NO HELP stamp; REAL PHOTO Khyber Pass polaroid + 7-hour clock dial + ~7 HOURS flap; line-art heliograph tripod flashing; BATTLE RECORD quote card with highlighter + LIVE stamp; 'SHALL I TAKE A RIFLE' card, mirror morphs to line-art rifle, PERMISSION GIVEN stamp, HE FOUGHT ON ALONE; 21 gold Order-of-Merit stars + REAL PHOTO ruins polaroid + 12 SEPT flap + SARAGARHI DAY stamp; SFX layer; gen_synth). Wikimedia mostly 429: photos fetched via upload.wikimedia.org original URLs in a slow retry loop",
+  "duration": 39.9,
+  "file": "shorts/2026-12-23_saragarhi-heliograph-1897.mp4",
+  "commit": "0776642814e39c9573f3b947c5ace8d41d70d9ac",
+  "music_seed": "2026-12-23 saragarhi-heliograph-1897 a",
+  "voice": "en-IN-Priya:MAI-Voice-2.1",
+  "via": "zapier",
+  "youtube_id": "K2WvbaHtk8U",
+  "facebook_id": "1479421540387864",
+  "first_comment": "UgynNBmSJAFwWxk4wrZ4AaABAg",
+  "status": "published",
+  "published": "2026-12-23T16:56:13+05:30"
  }
 ]
