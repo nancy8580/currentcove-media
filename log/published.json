@@ -2284,5 +2284,19 @@
   "metricool_post_id": 481692101,
   "scheduled": "2026-12-23T13:36+05:30",
   "status": "pending: Zapier upload_video 429 at 08:54 IST; Metricool 09:04 failed with YouTube 'Video Uploads per day' quota; rescheduled on Metricool for 13:36 IST (after 13:30 reset). FB done 08:56 IST."
+ },
+ {
+  "n": 129,
+  "date": "2026-12-23",
+  "slug": "ina-red-fort-trial-1945",
+  "title": "Britain WON the trial and lost India #shorts",
+  "format": "scandal / dark history (India: INA Red Fort trials, Nov-Dec 1945 — three INA officers (Sahgal, Dhillon, Shah Nawaz Khan) charged with waging war against the King, s.121 IPC; ~two dozen defence counsel led by Tej Bahadur Sapru; chant 'Laal quile se aayi aawaz, Sahgal, Dhillon, Shahnawaaz'; sentenced to transportation for life/cashiered, released after public pressure (Auchinleck), remission reported 4 Jan 1946; RIN mutiny Feb 1946. Sources: Wikipedia 'Indian National Army trials'; ThePrint 5 Nov 2018; Papers Past NA 4 Jan 1946 headline)",
+  "style": "court-martial ledger (new: oxblood leather with gold tooled border, ivory line-art officers with peaked caps in a gold dock, schematic India map with Burma->Imphal arrow, typed CHARGE SHEET doc card + highlighter + AGAINST THE KING stamp, REAL PHOTO Diwan-i-Khas polaroid, rotating 3D wireframe bench + 24 counsel counter, placard crowd + kinetic SAHGAL/DHILLON/SHAHNAWAZ slams, FINDING & SENTENCE card + gavel + GUILTY stamp, prison bars lifting + falling padlock, 01·1946 flap + glowing officers + WALKED FREE, REAL PHOTO Naval Uprising memorial + line-art ship with red flag, CASE WON; real Lahori Gate photo frame 1 with brackets + whip-flash 1.3 s, loops back; SFX layer; gen_synth major 96bpm). Wikimedia fully 429 (robot policy): photos reused from repo",
+  "published": null,
+  "youtube_id": null,
+  "via": "metricool",
+  "metricool_uuid": "5391254235955480674",
+  "scheduled": "2026-12-23T13:50+05:30",
+  "facebook_id": "1197358356158318"
  }
 ]
