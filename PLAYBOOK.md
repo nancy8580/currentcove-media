@@ -166,3 +166,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - #131 Mundhra/LIC scandal published via Zapier `upload_video` at 20:54 IST (y2GrbWp_Vkc), first comment + FB done. Zapier worked first try (4th upload of this Pacific day).
 - WebFetch on en.wikipedia.org URLs typed from memory was refused (provenance); run WebSearch first and fetch only URLs it returned — that worked.
 - No Wikimedia fetch needed: reused photos already in tools/*/media (natwar/parl, satyam/bse, jacob/court).
+
+## 24. Notes (24 Dec, 08:41 run)
+- #132 assembly-bomb-1929: Zapier `upload_video` 429 at 09:00 IST (4 uploads already in the Pacific day from 13:36 IST on 23 Dec). Scheduled on Metricool for 13:36 IST (uuid -7635683742576195213, id 483598341); FB done (3482910945228365). The 12:41 run must check it after 13:36 (getScheduledPosts / YouTube search), fill youtube_id + published time in the log, and schedule its own Short for ~13:45 IST or later.
+- The Louvre-heist/Regent angle is already used (regent-diamond-louvre, 11 Dec): check `format` text in the log, not just slugs, before picking a topic.
+- Wikimedia API still 429; photos reused (natwar/parl, nagar/sm01). Speko results now arrive as saved wav blobs: the tool-result JSON's first text says "saved to <path>.wav".
