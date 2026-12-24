@@ -171,3 +171,9 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - #132 assembly-bomb-1929: Zapier `upload_video` 429 at 09:00 IST (4 uploads already in the Pacific day from 13:36 IST on 23 Dec). Scheduled on Metricool for 13:36 IST (uuid -7635683742576195213, id 483598341); FB done (3482910945228365). The 12:41 run must check it after 13:36 (getScheduledPosts / YouTube search), fill youtube_id + published time in the log, and schedule its own Short for ~13:45 IST or later.
 - The Louvre-heist/Regent angle is already used (regent-diamond-louvre, 11 Dec): check `format` text in the log, not just slugs, before picking a topic.
 - Wikimedia API still 429; photos reused (natwar/parl, nagar/sm01). Speko results now arrive as saved wav blobs: the tool-result JSON's first text says "saved to <path>.wav".
+
+## 25. Notes (24 Dec, 12:41 run)
+- #132 assembly-bomb published via Metricool 13:36 IST (7WHkGfeGFr0). #133 ssg-paradrop-1965 scheduled at 12:51 on Metricool for 13:46 IST (no Zapier attempt, quota day not yet reset) and published (nUAksOgXpIk); FB done (2603699916806579). Metricool scheduling straight away worked fine, so 12:41 runs can schedule for 13:45+ as soon as the mp4 is pushed, then wait to verify. 2 uploads used so far in this Pacific day (from 13:30 IST 24 Dec).
+- Wikimedia api.php/rest.php still 429, but `tools/paradrop/orig.py` (upload.wikimedia.org original-path retry loop, run in background) got `Lockheed C-130 Hercules.jpg` on the first try. Find exact Commons filenames via WebSearch first.
+- Speko audio now comes back inline in an oversized tool result (saved .txt JSON): decode the base64 audio field with python (see this run's extraction snippet in tools/paradrop history). Priya runs slow: keep scripts ~75 words and atempo 1.15–1.25.
+- `TZ=Asia/Kolkata date` lies in this container (no tzdata); use python zoneinfo for IST time.
