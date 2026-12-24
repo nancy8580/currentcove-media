@@ -182,3 +182,9 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - #134 amber-room-vanished published via Zapier `upload_video` at 16:51 IST (wAx8Vw-yyoU), first comment + FB (995251816772281) done. Zapier worked first try (3rd upload of this Pacific day). World story (last three were India).
 - Speko results: the tool-result JSON's first text says "Binary content ... saved to <path>.wav" — extract that path with a regex and copy it.
 - orig.py got 2 of 4 Commons originals within ~2 min; licence via commons `rest.php/v1/page/File:<name>` worked on first try.
+
+## 27. Notes (24 Dec, 20:41 run)
+- #135 bombay-cotton-bubble-1865 published via Zapier `upload_video` at 20:52 IST (WeQ-qRFHb-Y), first comment + FB (1480355233709458) done. Zapier worked first try (4th upload of this Pacific day, same as 23 Dec). 4 Shorts on 24 Dec IST.
+- Fresh container: tools hard-code /root/ccm and /root/fonts; if the repo is elsewhere, `ln -sfn <repo> /root/ccm` and copy tools/fonts to /root/fonts first.
+- orig.py got 2 of 5 originals in ~1 min (tower, circle); licence via commons rest.php page worked after a few 429s (tools/cotton/lic.py retry loop).
+
