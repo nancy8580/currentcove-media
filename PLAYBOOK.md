@@ -177,3 +177,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - Wikimedia api.php/rest.php still 429, but `tools/paradrop/orig.py` (upload.wikimedia.org original-path retry loop, run in background) got `Lockheed C-130 Hercules.jpg` on the first try. Find exact Commons filenames via WebSearch first.
 - Speko audio now comes back inline in an oversized tool result (saved .txt JSON): decode the base64 audio field with python (see this run's extraction snippet in tools/paradrop history). Priya runs slow: keep scripts ~75 words and atempo 1.15–1.25.
 - `TZ=Asia/Kolkata date` lies in this container (no tzdata); use python zoneinfo for IST time.
+
+## 26. Notes (24 Dec, 16:41 run)
+- #134 amber-room-vanished published via Zapier `upload_video` at 16:51 IST (wAx8Vw-yyoU), first comment + FB (995251816772281) done. Zapier worked first try (3rd upload of this Pacific day). World story (last three were India).
+- Speko results: the tool-result JSON's first text says "Binary content ... saved to <path>.wav" — extract that path with a regex and copy it.
+- orig.py got 2 of 4 Commons originals within ~2 min; licence via commons `rest.php/v1/page/File:<name>` worked on first try.
