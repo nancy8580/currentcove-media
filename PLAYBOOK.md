@@ -193,3 +193,9 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - #136 congress-radio-1942: Zapier `upload_video` 429 at ~08:52 IST (4 uploads already in the Pacific day from 13:36 IST 24 Dec, same as 23/24 Dec). Scheduled on Metricool for 13:36 IST (uuid -2271165765226377955, id 485109151); FB done (1046896577781016). The 12:41 run must check it after 13:36 (getScheduledPosts / YouTube search), fill youtube_id + published time in the log, and schedule its own Short for ~13:45 IST or later.
 - Pattern is now stable: the 08:41 run never gets a YouTube upload; render, push, schedule Metricool 13:36 straight away (skip the Zapier attempt if 4 uploads happened since 13:30 IST the previous day).
 - Speko blob paths: grep `mcp-Speko-blob-[^ ]*\.wav` out of each saved tool-result .txt (the JSON isn't parseable). orig.py got the Commons original in ~1 min; licence via en.wikipedia API extmetadata (lic.py).
+
+## 29. Notes (25 Dec, 12:41 run)
+- #136 congress-radio published via Metricool 13:36 IST (A9Um2tuHoVs). #137 stone-of-destiny-christmas-1950 (world story, Christmas-day tie-in) scheduled on Metricool at 12:56 for 13:46 IST and published (Z7hipWp_xNY); FB done (1574072181297907). 2 uploads used so far in this Pacific day (from 13:30 IST 25 Dec): 16:41 and 20:41 runs try Zapier first.
+- Next Short should have an Indian angle (#137 was world).
+- WebFetch of en.wikipedia "Stone_of_Scone" was refused (provenance) even after WebSearch; the subagent took ~5 min. Keep fetch requests to URLs returned verbatim by WebSearch and to 1–2 pages.
+- orig.py got all 4 Commons originals on the first try this run; UK map outline was precomputed from world-atlas 50m into tools/scone/uk.js (reusable for UK/Ireland maps).
