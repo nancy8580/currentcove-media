@@ -199,3 +199,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - Next Short should have an Indian angle (#137 was world).
 - WebFetch of en.wikipedia "Stone_of_Scone" was refused (provenance) even after WebSearch; the subagent took ~5 min. Keep fetch requests to URLs returned verbatim by WebSearch and to 1–2 pages.
 - orig.py got all 4 Commons originals on the first try this run; UK map outline was precomputed from world-atlas 50m into tools/scone/uk.js (reusable for UK/Ireland maps).
+
+## 30. Notes (25 Dec, 16:41 run)
+- #138 jeep-scandal-1948 published via Zapier `upload_video` at 16:50 IST (s-_hcBNVN14), first comment + FB (2929973607395861) done. Zapier worked first try (3rd upload of this Pacific day). Whole run ~12 min.
+- Two-pass ffmpeg: put `-passlogfile` BEFORE the output in pass 1 (`-pass 1 -passlogfile X -an -f null /dev/null`), else pass 2 fails "can't open stats file".
+- Next Short can be world or India (#138 was India; 2 of last 3 India).
