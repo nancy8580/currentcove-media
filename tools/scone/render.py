@@ -1,6 +1,6 @@
 import asyncio, subprocess, sys, os, json
 from playwright.async_api import async_playwright
-H=os.path.abspath('ina.html'); OUT=sys.argv[1]; FPS=30; tj=json.load(open('vo/timing.json'))
+H=os.path.abspath('pd.html'); OUT=sys.argv[1]; FPS=30; tj=json.load(open('vo/timing.json'))
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=["--allow-file-access-from-files"])

@@ -1,0 +1,11 @@
+fail Coronation_Chair_-_geograph.org.uk_-_1195395.jpg HTTP Error 429: Too Many Reque
+fail Coronation_Chair_-_geograph.org.uk_-_1195395.jpg HTTP Error 429: Too many reque
+ok Coronation_Chair_and_Stone_of_Scone.jpg
+fail Westminster_abbey_west.jpg HTTP Error 429: Too Many Reque
+fail Westminster_abbey_west.jpg HTTP Error 429: Too Many Reque
+fail Arbroath_Abbey_-_geograph.org.uk_-_3180.jpg HTTP Error 429: Too many reque
+fail Arbroath_Abbey_-_geograph.org.uk_-_3180.jpg HTTP Error 429: Too Many Reque
+fail Coronation_Chair_-_geograph.org.uk_-_1195395.jpg HTTP Error 429: Too Many Reque
+ok Coronation_Chair_-_geograph.org.uk_-_1195395.jpg
+ok Westminster_abbey_west.jpg
+ok Arbroath_Abbey_-_geograph.org.uk_-_3180.jpg
