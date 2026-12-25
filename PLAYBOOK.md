@@ -204,3 +204,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - #138 jeep-scandal-1948 published via Zapier `upload_video` at 16:50 IST (s-_hcBNVN14), first comment + FB (2929973607395861) done. Zapier worked first try (3rd upload of this Pacific day). Whole run ~12 min.
 - Two-pass ffmpeg: put `-passlogfile` BEFORE the output in pass 1 (`-pass 1 -passlogfile X -an -f null /dev/null`), else pass 2 fails "can't open stats file".
 - Next Short can be world or India (#138 was India; 2 of last 3 India).
+
+## 31. Notes (25 Dec, 20:41 run)
+- #139 delhi-telegraph-1857 published via Zapier `upload_video` at 20:52 IST (4K3u0xtA1FI), first comment + FB (1493212552785023) done. Zapier worked first try (4th upload of this Pacific day, same as 23/24 Dec). 4 Shorts on 25 Dec IST.
+- Wikimedia upload originals all 429 for this run (orig.py got nothing in ~10 min); licences still came through commons rest.php. Reused tools/chapati/media/gate.jpg (Kashmere Gate, Bourne, PD) and tools/monkeyman/media/wires.jpg. Only credit photos that actually appear in the render.
+- Next Short (08:41 run, 26 Dec): Zapier will likely 429; schedule Metricool for 13:36 IST straight away.
