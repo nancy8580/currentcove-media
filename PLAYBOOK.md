@@ -188,3 +188,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - Fresh container: tools hard-code /root/ccm and /root/fonts; if the repo is elsewhere, `ln -sfn <repo> /root/ccm` and copy tools/fonts to /root/fonts first.
 - orig.py got 2 of 5 originals in ~1 min (tower, circle); licence via commons rest.php page worked after a few 429s (tools/cotton/lic.py retry loop).
 
+
+## 28. Notes (25 Dec, 08:41 run)
+- #136 congress-radio-1942: Zapier `upload_video` 429 at ~08:52 IST (4 uploads already in the Pacific day from 13:36 IST 24 Dec, same as 23/24 Dec). Scheduled on Metricool for 13:36 IST (uuid -2271165765226377955, id 485109151); FB done (1046896577781016). The 12:41 run must check it after 13:36 (getScheduledPosts / YouTube search), fill youtube_id + published time in the log, and schedule its own Short for ~13:45 IST or later.
+- Pattern is now stable: the 08:41 run never gets a YouTube upload; render, push, schedule Metricool 13:36 straight away (skip the Zapier attempt if 4 uploads happened since 13:30 IST the previous day).
+- Speko blob paths: grep `mcp-Speko-blob-[^ ]*\.wav` out of each saved tool-result .txt (the JSON isn't parseable). orig.py got the Commons original in ~1 min; licence via en.wikipedia API extmetadata (lic.py).
