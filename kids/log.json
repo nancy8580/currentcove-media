@@ -1,1 +1,26 @@
-[]
+[
+ {
+  "date": "2026-12-27",
+  "slug": "2026-12-27-midnight-cookie-mission",
+  "title": "Midnight Cookie Mission",
+  "story_type": "funny meme-style",
+  "cast": [
+   "Mochi",
+   "Kiwi",
+   "Pip"
+  ],
+  "guest": "Toasty (grumpy-sweet toaster, kitchen night guard)",
+  "set": "moonlit kitchen at midnight (lamp turns on)",
+  "plot": "Mochi sneaks for the last cookie, Kiwi parrots him loudly, Toasty wakes; Pip's Cookie Finder 3000 finds the cookie in Mochi's tummy and goes BOOM; Mochi ate it in the evening; Toasty forgives and shares toast, Kiwi claims all the toast.",
+  "voices": {
+   "mochi": "Puck",
+   "kiwi": "Zephyr",
+   "pip": "Fenrir",
+   "toasty": "Algenib"
+  },
+  "duration": 54.37,
+  "youtube_id": null,
+  "facebook_id": null,
+  "published": false
+ }
+]

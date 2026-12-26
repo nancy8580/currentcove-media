@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Fredoka;src:url(fredoka.woff2) format('woff2');font-weight:300 700}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Fredoka,sans-serif}
+#c{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(10,5,40,.42) 100%)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#bug{position:absolute;left:34px;top:60px;display:flex;align-items:center;gap:14px;opacity:.93}
+#bug img{width:92px;height:92px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#bug span{color:#fff;font-weight:700;font-size:40px;-webkit-text-stroke:9px #ff8a2a;paint-order:stroke fill;letter-spacing:.5px}
+#cap{position:absolute;left:60px;right:60px;top:1385px;text-align:center}
+#name{display:inline-block;font-weight:700;font-size:40px;color:#fff;padding:6px 26px 8px;border-radius:40px;margin-bottom:14px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#txt{font-weight:700;font-size:74px;line-height:1.12;color:#fff;paint-order:stroke fill;-webkit-text-stroke:16px #ff8a2a;text-shadow:0 8px 0 rgba(0,0,0,.28)}
+#txt b{display:inline-block;font-weight:700;transform-origin:50% 80%}
+#end{position:absolute;left:0;right:0;top:250px;text-align:center;opacity:0}
+#end .q{font-weight:700;font-size:96px;color:#fff;-webkit-text-stroke:20px #ff4f8a;paint-order:stroke fill;line-height:1.05;text-shadow:0 10px 0 rgba(0,0,0,.25)}
+#end .c{display:inline-block;margin-top:26px;font-weight:700;font-size:66px;color:#fff;background:#1f78e0;padding:12px 44px 18px;border-radius:60px;box-shadow:0 8px 0 #0f4c97}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="vig"></div><div id="flash"></div>
+<div id="bug"><img src="watermark.png"><span>Mochi &amp; Crew</span></div>
+<div id="cap"><div id="name"></div><div id="txt"></div></div>
+<div id="end"><div class="q">Mochi ko<br>maaf karoge?</div><div class="c">Comment karo! &#x2193;</div></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { makeMochi, makeKiwi, makePip, makeStage, toy, M, sph } from './characters.js';
+
+const TJ = await (await fetch('timing.json')).json();
+const LN = TJ.lines, TOTAL = TJ.TOTAL;
+const LS = i => LN[i].start, LE = i => LN[i].start + LN[i].dur;
+const { renderer: R, scene: S, camera: cam, sun } = await makeStage(document.getElementById('c'));
+sun.shadow.mapSize.set(1024, 1024);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const ramp = (t, a, b) => sm((t - a) / (b - a));
+const eob = x => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }; // ease out back
+const lerp = (a, b, k) => a + (b - a) * k;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function hash(n) { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
+
+// ---------------- SET: midnight kitchen ----------------
+S.background = new THREE.Color('#1d2150');
+S.fog = new THREE.Fog('#1d2150', 30, 70);
+const box = (w, h, d, r = .12) => new RoundedBoxGeometry(w, h, d, 4, r);
+// checker floor
+const fc = document.createElement('canvas'); fc.width = fc.height = 512; const fx = fc.getContext('2d');
+for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { fx.fillStyle = (i + j) % 2 ? '#bfe9dc' : '#fff6e6'; fx.fillRect(i * 64, j * 64, 64, 64); }
+const ftex = new THREE.CanvasTexture(fc); ftex.wrapS = ftex.wrapT = THREE.RepeatWrapping; ftex.repeat.set(5, 5); ftex.colorSpace = THREE.SRGBColorSpace;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: ftex, roughness: .55 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; S.add(floor);
+// walls
+const wallM = toy('#ffd6b0', { clearcoat: 0, sheen: 0, roughness: .9 });
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), wallM); wall.position.set(0, 10, -6); wall.receiveShadow = true; S.add(wall);
+const wallL = new THREE.Mesh(new THREE.PlaneGeometry(30, 20), wallM); wallL.position.set(-9, 10, 6); wallL.rotation.y = Math.PI / 2; S.add(wallL);
+// wainscot stripe
+S.add(M(box(40, .25, .2, .05), toy('#ff9fb6'), [0, 2.0, -5.9]));
+// window with moon
+const win = new THREE.Group(); win.position.set(-.6, 6.6, -5.95); S.add(win);
+const sky = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.0), new THREE.MeshBasicMaterial({ color: '#2a3a8f' })); sky.position.z = .02; win.add(sky);
+const moon = new THREE.Mesh(sph, new THREE.MeshBasicMaterial({ color: '#fff4c2' })); moon.position.set(.8, .6, .05); moon.scale.set(.5, .5, .05); win.add(moon);
+const starsW = []; for (let i = 0; i < 14; i++) { const s = new THREE.Mesh(sph, new THREE.MeshBasicMaterial({ color: '#ffffff' })); s.position.set((hash(i) - .5) * 3.2, (hash(i + 30) - .5) * 2.6, .04); const k = .03 + hash(i + 7) * .035; s.scale.set(k, k, .01); win.add(s); starsW.push(s); }
+const frameM = toy('#ffffff'); for (const [w, h, x, y] of [[3.9, .22, 0, 1.6], [3.9, .22, 0, -1.6], [.22, 3.4, -1.9, 0], [.22, 3.4, 1.9, 0], [3.8, .1, 0, 0], [.1, 3.2, 0, 0]]) win.add(M(box(w, h, .25, .05), frameM, [x, y, .1]));
+win.add(M(box(4.4, .3, .7, .1), toy('#ffffff'), [0, -1.85, .3]));
+for (const sd of [-1, 1]) win.add(M(box(1.0, 3.9, .15, .07), toy('#ff7fa8'), [sd * 2.35, -.1, .25], [1, 1, 1], [0, 0, sd * .04]));
+// little plant on sill
+win.add(M(new THREE.CylinderGeometry(.28, .2, .45, 24), toy('#ff8a5c'), [-1.3, -1.45, .35]));
+for (let i = 0; i < 5; i++) win.add(M(sph, toy('#46c35b'), [-1.3 + (i - 2) * .12, -1.05 + hash(i) * .15, .35], [.12, .3, .08], [0, 0, (i - 2) * .35]));
+// fridge (left)
+const fridge = new THREE.Group(); fridge.position.set(-4.6, 0, -4.4); S.add(fridge);
+fridge.add(M(box(2.8, 6.6, 2.2, .35), toy('#f4fbff'), [0, 3.3, 0]));
+fridge.add(M(box(2.7, .06, .1, .02), toy('#c9d6e2'), [0, 4.3, 1.11]));
+fridge.add(M(box(.16, 1.2, .2, .07), toy('#b6c3d0', { metalness: .6 }), [1.0, 5.2, 1.18]));
+fridge.add(M(box(.16, 1.6, .2, .07), toy('#b6c3d0', { metalness: .6 }), [1.0, 3.2, 1.18]));
+const magC = ['#ff4f8a', '#ffd23a', '#3dbb36', '#1f78e0']; magC.forEach((c, i) => fridge.add(M(sph, toy(c), [-.7 + i * .38, 5.4 - (i % 2) * .4, 1.12], [.14, .14, .06])));
+fridge.add(M(box(.8, .95, .04, .02), toy('#ffffff'), [-.4, 3.0, 1.12], [1, 1, 1], [0, 0, .06])); // drawing paper
+fridge.add(M(sph, toy('#ff8a2a'), [-.4, 3.05, 1.15], [.22, .22, .03]));
+// cookie jar on fridge
+const jar = new THREE.Group(); jar.position.set(0, 6.6, .2); fridge.add(jar);
+jar.add(M(new THREE.CylinderGeometry(.6, .6, 1.1, 40, 1, true), new THREE.MeshPhysicalMaterial({ color: '#dff6ff', transparent: true, opacity: .35, roughness: .05, clearcoat: 1, side: THREE.DoubleSide }), [0, .55, 0]));
+jar.add(M(new THREE.CylinderGeometry(.62, .62, .08, 40), toy('#dff6ff'), [0, .02, 0]));
+jar.add(M(new THREE.CylinderGeometry(.66, .66, .18, 40), toy('#ff4f6a'), [0, 1.15, 0]));
+jar.add(M(sph, toy('#ff4f6a'), [0, 1.32, 0], [.16, .12, .16]));
+for (let i = 0; i < 5; i++) jar.add(M(sph, toy('#a5672c'), [(hash(i) - .5) * .7, .09, (hash(i + 3) - .5) * .7], [.06, .04, .06])); // only crumbs left!
+// counter (right) + cabinets
+const counter = new THREE.Group(); counter.position.set(3.2, 0, -4.2); S.add(counter);
+counter.add(M(box(6.4, 2.5, 2.6, .12), toy('#7fc7ff'), [0, 1.25, 0]));
+counter.add(M(box(6.6, .22, 2.8, .08), toy('#ffffff'), [0, 2.6, 0]));
+for (let i = 0; i < 3; i++) { counter.add(M(box(1.9, 2.0, .1, .08), toy('#a8daff'), [-2.1 + i * 2.1, 1.25, 1.31])); counter.add(M(sph, toy('#ffd23a'), [-1.4 + i * 2.1, 1.6, 1.4], [.1, .1, .1])); }
+for (let i = 0; i < 2; i++) { counter.add(M(box(2.6, 1.9, 1.2, .12), toy('#ffb3c9'), [-1.5 + i * 3.0, 7.0, -.6])); counter.add(M(sph, toy('#ffd23a'), [-.5 + i * 3.0 - (i ? 2 : 0) * .0, 6.6, .05], [.1, .1, .1])); }
+// mug + jar props on counter
+counter.add(M(new THREE.CylinderGeometry(.3, .28, .6, 24), toy('#ffd23a'), [-2.4, 3.0, .2]));
+counter.add(M(new THREE.TorusGeometry(.17, .06, 12, 24), toy('#ffd23a'), [-2.1, 3.0, .2], [1, 1, 1], [0, 0, 0]));
+counter.add(M(new THREE.CylinderGeometry(.35, .35, 1.0, 24), toy('#ff8a5c'), [2.5, 3.2, -.3]));
+counter.add(M(new THREE.CylinderGeometry(.38, .38, .14, 24), toy('#ffffff'), [2.5, 3.75, -.3]));
+// hanging lamp
+const lamp = new THREE.Group(); lamp.position.set(1.4, 10.5, -1.6); S.add(lamp);
+lamp.add(M(new THREE.CylinderGeometry(.03, .03, 2.5, 8), toy('#333344'), [0, 1.2, 0]));
+lamp.add(M(new THREE.ConeGeometry(1.0, .8, 40, 1, true), toy('#ffd23a', { side: THREE.DoubleSide }), [0, -.3, 0]));
+const bulbM = new THREE.MeshBasicMaterial({ color: '#555566' }); lamp.add(M(sph, bulbM, [0, -.6, 0], [.28, .28, .28]));
+const lampL = new THREE.PointLight('#ffd59a', 0, 40, 1.4); lampL.position.set(1.4, 9.4, -1.6); S.add(lampL);
+// fridge glow + moonlight
+const moonL = new THREE.SpotLight('#9fb8ff', 90, 40, .6, .6, 1.2); moonL.castShadow = false; moonL.position.set(-.6, 7, -4.5); moonL.target.position.set(-.5, 0, 2); S.add(moonL, moonL.target);
+// fruit basket (Kiwi pops from behind)
+const basket = new THREE.Group(); basket.position.set(1.65, 0, 1.35); S.add(basket);
+basket.add(M(new THREE.CylinderGeometry(1.1, .8, .9, 32), toy('#c98a4b', { roughness: .8 }), [0, .45, 0]));
+basket.add(M(new THREE.TorusGeometry(1.1, .1, 12, 40), toy('#a8703a'), [0, .9, 0], [1, 1, 1], [Math.PI / 2, 0, 0]));
+[['#ff4f4f', -.45, .2], ['#ff9a2a', .35, .3], ['#ff4f4f', .1, -.35], ['#b4e04a', -.2, .55]].forEach(([c, x, z], i) => basket.add(M(sph, toy(c), [x, 1.05 + hash(i) * .1, z], [.36, .34, .36])));
+const ban = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-.6, 1.2, -.1), V(0, 1.0, .1), V(.6, 1.25, 0)]), 20, .13, 10), toy('#ffe14a')); ban.castShadow = true; basket.add(ban);
+// rug
+const rug = M(new THREE.CylinderGeometry(3.4, 3.4, .04, 64), toy('#ff9fc0', { roughness: 1, clearcoat: 0 }), [-.6, .02, .4], [1, 1, .6]); S.add(rug);
+
+// ---------------- CAST ----------------
+const mochi = makeMochi(), kiwi = makeKiwi(), pip = makePip();
+S.add(mochi.root, kiwi.root, pip.root);
+// chocolate smear on Mochi's mouth (story prop)
+const chocM = toy('#5b2f12', { roughness: .5 });
+const choc = new THREE.Group(); mochi.head.add(choc);
+choc.add(M(sph, chocM, [.34, -.44, .98], [.24, .1, .06], [0, 0, .3])); choc.add(M(sph, chocM, [.52, -.34, .93], [.1, .1, .05])); choc.add(M(sph, chocM, [.2, -.56, .98], [.08, .06, .04]));
+choc.add(M(sph, chocM, [-.28, -.48, .99], [.08, .05, .04]));
+// soot patches (after boom)
+const sootM = new THREE.MeshStandardMaterial({ color: '#222', transparent: true, opacity: 0, roughness: 1 });
+const soot = [];
+for (const [rig, pts] of [[pip, [[.55, .55, .95], [-.6, -.1, .98], [.1, .75, .9]]], [mochi, [[.7, .4, .75], [-.5, .55, .8]]]])
+  for (const p of pts) { const s = M(sph, sootM, p, [.25, .18, .06]); rig.head.add(s); soot.push(s); }
+// Pip's puffed-up head feathers (after boom)
+const fluff = new THREE.Group(); pip.head.add(fluff); fluff.position.set(0, .95, 0);
+for (let i = 0; i < 7; i++) fluff.add(M(new THREE.ConeGeometry(.16, .7, 12), toy('#1f78e0'), [(i - 3) * .17, .15, (i % 2) * .1], [1, 1, 1], [0, 0, (i - 3) * -.28]));
+// Pip's gadget
+const gadget = new THREE.Group(); pip.body.add(gadget); gadget.position.set(0, 1.95, 1.25);
+gadget.add(M(box(1.1, .75, .55, .12), toy('#ffd23a'), [0, 0, 0]));
+const scrM = new THREE.MeshBasicMaterial({ color: '#45ff8a' }); gadget.add(M(box(.65, .38, .05, .05), scrM, [0, .05, .28]));
+gadget.add(M(new THREE.CylinderGeometry(.03, .03, .6, 8), toy('#333'), [.35, .65, 0]));
+const gBulbM = new THREE.MeshBasicMaterial({ color: '#ff3030' }); gadget.add(M(sph, gBulbM, [.35, .98, 0], [.12, .12, .12]));
+gadget.add(M(new THREE.SphereGeometry(.35, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), toy('#d0d8e0', { metalness: .5, side: THREE.DoubleSide }), [-.3, .55, 0], [1, .5, 1], [-.5, 0, 0]));
+for (const sd of [-1, 1]) gadget.add(M(sph, toy('#ff4f6a'), [sd * .3, -.25, .28], [.07, .07, .04]));
+// beam
+const beamM = new THREE.MeshBasicMaterial({ color: '#ff3a3a', transparent: true, opacity: 0, depthWrite: false });
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(.06, .4, 1, 16, 1, true), beamM); S.add(beam);
+const dot = new THREE.Mesh(sph, new THREE.MeshBasicMaterial({ color: '#ff2020', transparent: true, opacity: 0 })); dot.scale.setScalar(.16); S.add(dot);
+
+// Guest: TOASTY the toaster night guard (original)
+function makeToasty() {
+  const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
+  const mint = toy('#5fd3bd'), chrome = toy('#e8eef4', { metalness: .85, roughness: .22 }), dark = toy('#2b2b33');
+  body.add(M(box(2.5, 1.8, 1.5, .42), mint, [0, 1.25, 0]));
+  body.add(M(box(2.6, .32, 1.6, .14), chrome, [0, .45, 0]));
+  for (const sd of [-1, 1]) { body.add(M(new THREE.CylinderGeometry(.09, .09, .3, 10), chrome, [sd * .8, .15, 0])); body.add(M(sph, dark, [sd * .8, .02, .1], [.22, .08, .3])); }
+  for (const sd of [-1, 1]) body.add(M(box(.9, .12, .3, .05), dark, [sd * .55, 2.13, 0]));
+  const toasts = [];
+  for (const sd of [-1, 1]) { const tg = new THREE.Group(); tg.position.set(sd * .55, 1.75, 0); body.add(tg); tg.add(M(box(.82, .95, .2, .12), toy('#d99a4e'), [0, 0, 0])); tg.add(M(box(.66, .78, .21, .1), toy('#f7d79a'), [0, -.02, 0])); toasts.push(tg); }
+  const lever = new THREE.Group(); lever.position.set(1.3, 1.5, 0); body.add(lever); lever.add(M(box(.25, .14, .2, .05), chrome, [.1, 0, 0])); lever.add(M(sph, toy('#ff4f4f'), [.28, 0, 0], [.13, .1, .13]));
+  const face = new THREE.Group(); face.position.set(0, 1.2, .76); body.add(face);
+  const lids = [];
+  for (const sd of [-1, 1]) {
+    const e = new THREE.Group(); e.position.set(sd * .45, .18, 0); face.add(e);
+    e.add(M(sph, toy('#ffffff', { roughness: .2, clearcoat: 1 }), [0, 0, 0], [.24, .28, .1]));
+    e.add(M(sph, new THREE.MeshPhysicalMaterial({ color: '#1b120e', roughness: .05, clearcoat: 1 }), [0, -.03, .07], [.16, .19, .05]));
+    e.add(M(sph, new THREE.MeshBasicMaterial({ color: '#fff' }), [-.05, .06, .12], [.05, .06, .02]));
+    lids.push(e);
+  }
+  const brows = []; for (const sd of [-1, 1]) { const b = M(box(.42, .1, .08, .04), dark, [sd * .45, .55, .05]); face.add(b); brows.push(b); }
+  for (const sd of [-1, 1]) face.add(M(sph, new THREE.MeshStandardMaterial({ color: '#ff7f9a', transparent: true, opacity: .6 }), [sd * .85, -.15, 0], [.16, .08, .03]));
+  const mo = M(sph, toy('#5a1f1f'), [0, -.36, .02], [.3, .03, .05]); face.add(mo);
+  const knobs = []; for (const sd of [-1, 1]) { const k = M(new THREE.CylinderGeometry(.11, .11, .08, 16), toy('#ffd23a'), [sd * .35, -.62, .02], [1, 1, 1], [Math.PI / 2, 0, 0]); face.add(k); knobs.push(k); }
+  return { name: 'Toasty', root, body, head: face, parts: { toasts, lever, brows },
+    setEyes: o => lids.forEach(e => e.scale.y = Math.max(.08, o)), setMouth: o => { mo.scale.y = .03 + .12 * o; } };
+}
+const toasty = makeToasty(); S.add(toasty.root); toasty.root.position.set(3.0, 2.71, -4.0); toasty.root.rotation.y = -.25; toasty.root.scale.setScalar(1.05);
+// flying toast props
+const flyToast = []; for (let i = 0; i < 2; i++) { const g = new THREE.Group(); g.add(M(box(.82, .95, .2, .12), toy('#d99a4e'))); g.add(M(box(.66, .78, .21, .1), toy('#f7d79a'), [0, -.02, 0])); g.visible = false; S.add(g); flyToast.push(g); }
+
+// ---------------- particles ----------------
+const smokeM = []; const smoke = [];
+for (let i = 0; i < 26; i++) { const m = new THREE.MeshStandardMaterial({ color: '#efeaf7', transparent: true, opacity: 0, roughness: 1 }); const s = new THREE.Mesh(sph, m); S.add(s); smoke.push({ s, m, dir: V(hash(i) - .5, hash(i + 9) * .8 + .2, hash(i + 17) - .5).normalize(), sp: 2 + hash(i + 4) * 3, sz: .5 + hash(i + 2) * .8 }); }
+const starG = (() => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .1 : .24, a = i / 10 * Math.PI * 2 + Math.PI / 2; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ExtrudeGeometry(sh, { depth: .06, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2 }); })();
+const stars = []; for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(starG, new THREE.MeshBasicMaterial({ color: '#ffe14a' })); s.visible = false; S.add(s); stars.push(s); }
+const sparkG = new THREE.OctahedronGeometry(.12, 0); const sparks = [];
+for (let i = 0; i < 18; i++) { const s = new THREE.Mesh(sparkG, new THREE.MeshBasicMaterial({ color: i % 3 ? '#fff6a8' : '#ffffff', transparent: true })); s.visible = false; S.add(s); sparks.push(s); }
+const crumbs = []; for (let i = 0; i < 12; i++) { const c = M(sph, toy('#b5763a'), [0, 0, 0], [.07, .05, .07]); c.visible = false; S.add(c); crumbs.push(c); }
+
+// ---------------- events / sfx ----------------
+const SFX = [];
+const ev = (t, k) => SFX.push([+t.toFixed(3), k]);
+const T = {
+  squeak: .15, kiwiPop: LS(1) - .2, toastPop: LS(3) - .85, lampOn: LS(3) - .55,
+  choc: LS(6) + 2.0, pipIn: LS(7) - .6, beamOn: LS(8) - .15, lock: LS(8) + 1.7, shakeG: LE(8) + .15, boom: LE(8) + .85,
+  toastFly: LE(10) - .3, grab: LS(11) + .35, end: LE(11) + .45 };
+ev(.05, 'tiptoe'); ev(T.squeak, 'squeak'); ev(2.55, 'sparkle'); ev(T.kiwiPop, 'pop'); ev(T.kiwiPop + .1, 'boing');
+ev(LS(2) - .1, 'whoosh'); ev(T.toastPop, 'ding'); ev(T.toastPop + .05, 'pop'); ev(T.lampOn, 'click'); ev(T.toastPop + .2, 'jump'); ev(T.toastPop + .6, 'thud');
+ev(LS(3) + .3, 'whoosh'); ev(LS(4) - .2, 'whoosh'); ev(LS(5) - .1, 'flap'); ev(LS(5) + .8, 'flap'); ev(LS(6) - .2, 'whoosh'); ev(T.choc - .05, 'sting');
+ev(T.pipIn, 'slide'); ev(T.pipIn + .7, 'boing'); ev(LS(7) + 2.2, 'whirr');
+for (let k = 0; k < 9; k++) ev(T.beamOn + k * (.36 - k * .022), 'beep'); ev(T.lock, 'lock');
+ev(T.shakeG, 'rattle'); ev(T.boom, 'boom'); ev(T.boom + .6, 'twinkle');
+ev(LS(9) + .2, 'giggle'); ev(LS(9) + 2.4, 'crumbs'); ev(LS(10) - .2, 'whoosh'); ev(T.toastFly, 'ding'); ev(T.toastFly + .03, 'pop'); ev(T.toastFly + .12, 'whoosh'); ev(T.toastFly + .75, 'catch'); ev(T.toastFly + .8, 'catch');
+ev(T.grab, 'whoosh'); ev(T.grab + .25, 'catch'); ev(LE(11) - .3, 'giggle'); ev(T.end, 'sparkle'); ev(T.end + .1, 'whoosh'); ev(TOTAL - .9, 'pop');
+window.getSFX = () => SFX.sort((a, b) => a[0] - b[0]);
+
+// ---------------- camera shots ----------------
+// [t0, camPos, target, fov, push(0..1 toward target over shot), transition: 'cut'|'whip']
+const MO = V(-1.2, 0, 0), KI = V(1.3, 0, .5), PI0 = V(-4.0, 0, -.9);
+const shots = [
+  [0, V(-2.0, 2.8, 11.0), V(-2.0, 2.2, 0), 40, .22, 'cut'],
+  [2.45, V(-3.3, 6.2, 3.2), V(-4.6, 7.0, -4.2), 38, .3, 'whip'],
+  [T.kiwiPop - .05, V(.2, 3.0, 8.4), V(1.3, 2.6, .5), 38, .2, 'whip'],
+  [LS(2) - .1, V(0, 3.0, 11.8), V(.05, 2.4, 0), 40, .15, 'whip'],
+  [T.toastPop - .2, V(0.3, 4.2, 16.5), V(.6, 3.0, -1.5), 44, 0, 'cut'],
+  [LS(3) + .3, V(3.6, 5.2, 2.8), V(3.0, 4.1, -4.0), 38, .35, 'whip'],
+  [LS(4) - .2, V(-1.0, 3.0, 6.8), V(-1.2, 2.9, 0), 36, .3, 'whip'],
+  [LS(5) - .1, V(.5, 3.3, 7.6), V(1.3, 2.9, .5), 36, .3, 'whip'],
+  [LS(6) - .2, V(3.6, 5.2, 2.8), V(3.0, 4.1, -4.0), 38, .25, 'whip'],
+  [T.choc - .05, V(-1.0, 2.8, 7.6), V(-1.2, 2.6, 0), 34, .35, 'cut'],
+  [T.pipIn - .05, V(-2.5, 3.4, 13.5), V(-2.6, 2.4, -.5), 42, .1, 'cut'],
+  [LS(8) - .1, V(-1.2, 3.0, 12.2), V(-2.6, 2.3, -.5), 40, .2, 'whip'],
+  [T.boom - .4, V(-2.0, 3.4, 14.0), V(-2.5, 2.7, -.5), 42, 0, 'cut'],
+  [LS(9) - .2, V(-1.0, 3.0, 6.8), V(-1.2, 2.9, 0), 36, .35, 'whip'],
+  [LS(10) - .25, V(3.6, 5.2, 2.8), V(3.0, 4.1, -4.0), 38, .2, 'whip'],
+  [T.toastFly - .05, V(0, 3.8, 15.5), V(0, 2.8, -1.0), 44, .1, 'cut'],
+  [T.grab - .1, V(.1, 3.0, 10.2), V(.1, 2.5, .3), 40, .2, 'whip'],
+  [T.end, V(-.95, 3.3, 16.2), V(-.95, 2.6, 0), 45, .08, 'whip'],
+];
+const WHIP = .28;
+function shotCam(i, t) {
+  const s = shots[i], e = (shots[i + 1] ? shots[i + 1][0] : TOTAL), k = sm((t - s[0]) / (e - s[0]));
+  const p = s[1].clone().lerp(s[2], s[4] * k); return { p, q: s[2].clone(), f: s[3] };
+}
+let blurPx = 0;
+function camera(t) {
+  let i = 0; while (i + 1 < shots.length && shots[i + 1][0] <= t) i++;
+  let c = shotCam(i, t); blurPx = 0;
+  if (shots[i][5] === 'whip' && i > 0 && t - shots[i][0] < WHIP) {
+    const k = (t - shots[i][0]) / WHIP, kk = sm(k), pv = shotCam(i - 1, shots[i][0]);
+    c = { p: pv.p.lerp(c.p, kk), q: pv.q.lerp(c.q, kk), f: lerp(pv.f, c.f, kk) }; blurPx = Math.sin(Math.PI * k) * 14;
+  }
+  // shakes
+  let sh = 0; sh += Math.max(0, 1 - (t - T.boom) / .9) * (t > T.boom ? .55 : 0); sh += (t > T.toastPop && t < T.toastPop + .35) ? .12 : 0;
+  sh += (t > T.shakeG && t < T.boom) ? .05 : 0;
+  if (sh) { c.p.x += Math.sin(t * 91) * sh; c.p.y += Math.sin(t * 73 + 1) * sh; c.q.x += Math.sin(t * 57) * sh * .5; }
+  // gentle handheld float
+  c.p.x += Math.sin(t * .7) * .06; c.p.y += Math.sin(t * .9 + 1) * .05;
+  cam.position.copy(c.p); cam.fov = c.f; cam.updateProjectionMatrix(); cam.lookAt(c.q);
+}
+
+// ---------------- animation helpers ----------------
+function speaking(who, t) { for (const l of LN) if (l.who === who && t >= l.start && t < l.start + l.dur) { const f = Math.floor((t - l.start) * 30); return l.env[Math.min(f, l.env.length - 1)] || 0; } return -1; }
+function blink(t, seed) { const per = 2.4 + hash(seed) * 1.4; const ph = (t + hash(seed + 5) * per) % per; return ph < .14 ? Math.abs(ph - .07) / .07 : 1; }
+function hop(t, t0, d, h) { // anticipation squash -> jump -> land overshoot. returns {y, sy}
+  const u = (t - t0) / d; if (u < -.25 || u > 1.35) return { y: 0, sy: 1 };
+  if (u < 0) { const a = (u + .25) / .25; return { y: 0, sy: 1 - .18 * Math.sin(a * Math.PI / 2) }; }
+  if (u <= 1) return { y: 4 * h * u * (1 - u), sy: 1.12 - .12 * Math.abs(1 - 2 * u) };
+  const b = (u - 1) / .35; return { y: 0, sy: 1 - .2 * Math.sin(b * Math.PI) * (1 - b) };
+}
+function base(rig, t, seed, talkAmp) {
+  const v = speaking(rig.name.toLowerCase(), t), talk = v >= 0;
+  rig.setMouth(talk ? v : 0);
+  rig.setEyes(blink(t, seed));
+  const br = Math.sin(t * 2.4 + seed) * .025 + (talk ? v * .05 : 0);
+  rig.root.scale.set(1 - br * .5, 1 + br, 1 - br * .5);
+  rig.head.rotation.set(talk ? Math.sin(t * 7) * .05 * talkAmp : 0, Math.sin(t * .8 + seed) * .08, Math.sin(t * 1.1 + seed) * .07 + (talk ? Math.sin(t * 3.3) * .06 : 0));
+  return talk ? v : 0;
+}
+const face = (rig, x, z, tx, tz) => { rig.root.rotation.y = Math.atan2(tx - x, tz - z); };
+
+// ---------------- main frame ----------------
+let capKey = '';
+const COL = { mochi: '#ff8a2a', kiwi: '#2fae2a', pip: '#1f78e0', toasty: '#14a892' };
+const NAME = { mochi: 'Mochi', kiwi: 'Kiwi', pip: 'Pip', toasty: 'Toasty' };
+window.frame = function (t) {
+  const boomed = t > T.boom, lampK = ramp(t, T.lampOn, T.lampOn + .12);
+  // lights: night -> warm lamp
+  lampL.intensity = 70 * lampK; bulbM.color.set(lampK > .5 ? '#fff3c4' : '#555566');
+  sun.color.set('#7f98ff').lerp(new THREE.Color('#fff0d8'), lampK * .7); sun.intensity = 1.0 + lampK * 1.2; moonL.intensity = 90 - lampK * 50;
+  S.background.set('#1d2150').lerp(new THREE.Color('#3a3d7a'), lampK); R.toneMappingExposure = .62 + lampK * .2; S.environmentIntensity = .28 + lampK * .5;
+  wallM.color.set('#a9a6d8').lerp(new THREE.Color('#ffd6b0'), lampK);
+  starsW.forEach((s, i) => s.material.color.setScalar(.5 + .5 * Math.sin(t * 3 + i)));
+
+  // ---- MOCHI ----
+  let mx = MO.x, mz = MO.z, my = 0; const mv = base(mochi, t, 1, 1);
+  const tip = clamp(t / 2.2); mx = lerp(-3.4, MO.x, sm(tip));
+  if (t < 2.4) { // tiptoe walk, freeze at squeak
+    const frz = t > T.squeak && t < T.squeak + .7; const ph = t * 6;
+    my = frz ? .15 : Math.abs(Math.sin(ph)) * .35; mochi.body.rotation.z = frz ? 0 : Math.sin(ph) * .08;
+    if (frz) mochi.setEyes(1.25);
+    mochi.parts.armL.rotation.x = -1.2; mochi.parts.armR.rotation.x = -1.2; mochi.parts.armL.rotation.z = -.3; mochi.parts.armR.rotation.z = .3;
+  } else { mochi.body.rotation.z = 0; mochi.parts.armL.rotation.set(0, 0, 0); mochi.parts.armR.rotation.set(0, 0, 0); }
+  // shush (line 2): paw to mouth
+  if (t > LS(2) - .1 && t < LE(2)) { mochi.parts.armR.rotation.x = -2.3; mochi.parts.armR.rotation.z = .9; }
+  // fright jump on toast pop
+  const j1 = hop(t, T.toastPop + .15, .5, 1.4); my += j1.y;
+  // innocent line 4: arms behind, sway, big eyes
+  if (t > LS(4) - .2 && t < LE(5)) { mochi.parts.armL.rotation.x = .9; mochi.parts.armR.rotation.x = .9; mochi.body.rotation.z = Math.sin(t * 3) * .1; mochi.head.rotation.z += .18; if (blink(t, 1) > .9) mochi.setEyes(1.15); }
+  // caught! (choc reveal)
+  if (t > T.choc && t < LS(7)) { mochi.setEyes(1.3); mochi.setMouth(.5 + .1 * Math.sin(t * 20)); mochi.parts.earL.rotation.z = .9; mochi.parts.earR.rotation.z = -.9; }
+  else { mochi.parts.earL.rotation.z = .38 + Math.sin(t * 5) * .05; mochi.parts.earR.rotation.z = -.38 - Math.sin(t * 5 + 1) * .05; }
+  // sheepish line 9: paw on tummy, head tilt, giggle bounce
+  if (t > LS(9) - .2 && t < LE(9)) { mochi.parts.armL.rotation.x = -.6; mochi.parts.armL.rotation.z = .7; mochi.parts.armR.rotation.x = -2.2; mochi.parts.armR.rotation.z = .5; mochi.head.rotation.z += .22; my += Math.abs(Math.sin(t * 9)) * .08 * (t < LS(9) + 1.2 ? 1 : 0); }
+  // receive toast / lose toast
+  const hasToast = t > T.toastFly + .78 && t < T.grab + .2;
+  if (hasToast) { mochi.parts.armL.rotation.x = -1.3; mochi.parts.armR.rotation.x = -1.3; }
+  if (t > T.grab + .2 && t < T.end) { mochi.setMouth(.9); mochi.setEyes(1.25); mochi.parts.armL.rotation.x = -1.6; mochi.parts.armR.rotation.x = -1.6; }
+  // end wave
+  if (t > T.end) { mochi.parts.armR.rotation.z = 2.4 + Math.sin(t * 9) * .4; mx = MO.x; }
+  mochi.root.position.set(mx, my, mz); mochi.root.scale.y *= j1.sy;
+  mochi.parts.tail.rotation.y = Math.sin(t * 3) * .3;
+  // facing
+  let mTarget = [0, 10];
+  if (t > LS(1) - .2 && t < LE(2)) mTarget = [KI.x, 7]; if (t > T.toastPop && t < LS(4) - .2) mTarget = [3, -4]; if (t > LS(6) - .2 && t < T.choc) mTarget = [3, -4];
+  if (t > T.pipIn + .5 && t < T.boom) mTarget = [PI0.x, PI0.z + 3];
+  if (t > T.toastFly - .3 && t < T.toastFly + .6) mTarget = [3, -4]; if (t > T.grab && t < T.end) mTarget = [KI.x, KI.z];
+  face(mochi, mx, mz, mTarget[0], mTarget[1]);
+  if (t < 2.2) mochi.root.rotation.y = .9;
+  mochi.head.rotation.y += 0;
+  choc.visible = true;
+
+  // ---- KIWI ----
+  const kv = base(kiwi, t, 2, 1.4);
+  let ky = 0; const popU = (t - T.kiwiPop) / .35;
+  if (popU < 0) ky = -4.6; else if (popU < 1) ky = -4.6 + 4.6 * eob(popU) + Math.sin(popU * Math.PI) * 1.2;
+  const j2 = hop(t, T.toastPop + .2, .5, 1.2); ky += popU >= 1 ? j2.y : 0;
+  if (kv > 0) ky += Math.abs(Math.sin(t * 10)) * .25 * kv;
+  const flap = (kv > 0 || (t > T.grab - .1 && t < T.grab + .6) || t > T.end) ? Math.sin(t * 22) * .7 : Math.sin(t * 2) * .08;
+  kiwi.parts.wingL.rotation.z = -.2 + flap; kiwi.parts.wingR.rotation.z = .2 - flap;
+  kiwi.head.rotation.x += kv > 0 ? Math.sin(t * 12) * .12 : 0;
+  let kx = KI.x; if (t > T.grab && t < T.grab + .4) { ky += Math.sin((t - T.grab) / .4 * Math.PI) * 1.2; }
+  kiwi.root.position.set(kx, ky, KI.z); kiwi.root.scale.y *= (popU >= 1 ? j2.sy : 1);
+  let kT = [MO.x, 7]; if (t < LE(1)) kT = [0, 12]; if (t > T.toastPop && t < LS(5) - .1) kT = [3, -4]; if (t > LS(5) - .1 && t < LE(5)) kT = [MO.x, 6]; if (t > LS(6) && t < T.pipIn) kT = [MO.x, MO.z]; if (t > T.pipIn && t < T.boom) kT = [PI0.x, PI0.z];
+  if (t > LS(11) - .2 && t < T.end) kT = [0, 10]; if (t > T.end) kT = [-.5, 12];
+  face(kiwi, kx, KI.z, kT[0], kT[1]);
+
+  // ---- PIP ----
+  const pv = base(pip, t, 3, 1.2);
+  let px = PI0.x, py = 0; const inU = (t - T.pipIn) / .7;
+  if (t > T.end - .4) px = lerp(PI0.x, -3.35, ramp(t, T.end - .4, T.end + .2)); if (inU < 0) px = -12; else if (inU < 1) { px = lerp(-12, PI0.x, eob(inU)); pip.body.rotation.z = -.35 * (1 - inU); } else pip.body.rotation.z = 0;
+  pip.parts.footL.rotation.x = inU > 0 && inU < 1 ? Math.sin(t * 30) * .5 : 0; pip.parts.footR.rotation.x = -pip.parts.footL.rotation.x;
+  const scanning = t > T.beamOn && t < T.boom;
+  const wingFlap = pv > 0 ? Math.sin(t * 14) * .3 : 0;
+  pip.parts.wingL.rotation.set(scanning || (t > LS(7) && t < T.boom) ? -1.1 : 0, 0, -.25 - wingFlap);
+  pip.parts.wingR.rotation.set(scanning || (t > LS(7) && t < T.boom) ? -1.1 : 0, 0, .25 + wingFlap);
+  if (t > T.shakeG && t < T.boom) { pip.root.position.x = px + Math.sin(t * 80) * .05; pip.setEyes(1.3); }
+  // after boom: dazed
+  if (boomed) { pip.setEyes(lerp(1, .55, ramp(t, T.boom, T.boom + .4))); pip.body.rotation.z = Math.sin(t * 2.5) * .08; pip.setMouth(Math.max(pv, .25)); }
+  const j3 = hop(t, T.boom + .02, .55, 1.2); py += j3.y;
+  if (t > T.end) { pip.parts.wingL.rotation.z = -1.9 + Math.sin(t * 9) * .3; }
+  pip.root.position.set(t > T.shakeG && t < T.boom ? pip.root.position.x : px, py, PI0.z); pip.root.scale.y *= j3.sy;
+  let pT = [MO.x, MO.z + 2]; if (t > T.toastFly - .3 && t < T.grab) pT = [3, -4]; if (t > T.end) pT = [0, 12];
+  face(pip, px, PI0.z, pT[0], pT[1]);
+  gadget.visible = !boomed; gBulbM.color.set(Math.floor(t * (scanning ? 8 : 2)) % 2 ? '#ff3030' : '#661010');
+  scrM.color.set(t > T.lock && !boomed ? (Math.floor(t * 10) % 2 ? '#ff4040' : '#ffdd40') : '#45ff8a');
+  fluff.visible = boomed; fluff.scale.setScalar(boomed ? eob(ramp(t, T.boom, T.boom + .3)) : 0.01);
+  sootM.opacity = boomed ? .75 : 0;
+
+  // beam from gadget sweeping then locking on Mochi tummy
+  const bOn = t > T.beamOn && t < T.boom - .3; beamM.opacity = bOn ? .55 + .12 * Math.sin(t * 30) : 0; dot.material.opacity = bOn ? .9 : 0;
+  if (bOn) {
+    pip.root.updateMatrixWorld(true); const g0 = new THREE.Vector3(); gadget.getWorldPosition(g0); g0.y += .05;
+    const sweep = t < T.lock ? Math.sin((t - T.beamOn) * 4.5) : 0;
+    const tgt = V(MO.x + sweep * 2.2, 1.35 + Math.abs(sweep) * 1.2, MO.z + .9);
+    const d = tgt.clone().sub(g0); beam.position.copy(g0).addScaledVector(d, .5); beam.scale.set(1, d.length(), 1);
+    beam.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize()); dot.position.copy(tgt); dot.scale.setScalar(.14 + (t > T.lock ? .06 * Math.sin(t * 25) : 0));
+  }
+
+  // ---- TOASTY ----
+  const tv = base(toasty, t, 4, .6);
+  toasty.head.rotation.set(0, 0, 0);
+  const awake = t > T.toastPop; if (!awake) toasty.setEyes(.08 + .02 * Math.sin(t * 2));
+  toasty.root.position.y = 2.71 + (awake ? 0 : Math.sin(t * 1.4) * .03); // snoring bob
+  const tp = hop(t, T.toastPop, .45, .9); toasty.root.position.y += tp.y * .5;
+  const sq = 1 + (tv > 0 ? Math.sin(t * 14) * .03 * tv : 0); toasty.body.scale.set(1 / sq, sq * tp.sy, 1 / sq);
+  // toast slices in slots pop
+  const tsl = (tt0) => { const u = (t - tt0); return u < 0 ? 0 : u < .3 ? Math.sin(u / .3 * Math.PI / 2) * 1.4 : u < 1.4 ? 1.4 - (u - .3) / 1.1 * .9 : .5; };
+  toasty.parts.toasts.forEach((g, i) => { g.position.y = 1.75 + tsl(T.toastPop + i * .04); g.visible = t < T.toastFly; });
+  // brows: grumpy, suspicious, soft
+  let bAng = .25, bY = .55; if (t > LS(6) - .2 && t < LE(6)) { bAng = .45; bY = .5; } if (t > LS(10) - .2) { bAng = -.25; bY = .62; }
+  toasty.parts.brows[0].rotation.z = -bAng; toasty.parts.brows[1].rotation.z = bAng; toasty.parts.brows.forEach(b => b.position.y = bY);
+  let lean = 0; if (t > LS(6) - .2 && t < LE(6)) lean = .18 * ramp(t, LS(6) - .2, LS(6) + .4); toasty.body.rotation.x = lean;
+  toasty.body.rotation.z = tv > 0 ? Math.sin(t * 5) * .04 : 0;
+  toasty.parts.lever.position.y = 1.5 - (t > T.toastFly - .4 && t < T.toastFly ? .35 : 0);
+  if (t > LS(10) - .2) toasty.head.rotation.z = Math.sin(t * 2) * .06;
+  // flying toasts
+  flyToast.forEach((g, i) => {
+    const s0 = toasty.root.position.clone().add(V((i ? .55 : -.55), 2.3, 0)), d0 = i ? V(KI.x - .1, 1.75, KI.z + .95) : V(MO.x + .1, 1.55, MO.z + 1.05);
+    const u = (t - T.toastFly - i * .05) / .8; g.visible = t > T.toastFly;
+    if (u < 1) { const k = clamp(u); g.position.copy(s0.clone().lerp(d0, k)); g.position.y += Math.sin(k * Math.PI) * 3.5; g.rotation.set(k * 6.3, 0, k * 3); }
+    else { g.position.copy(d0); g.rotation.set(0, 0, 0); }
+    if (i === 0 && t > T.grab) { const k = clamp((t - T.grab) / .35); g.position.copy(d0.clone().lerp(V(KI.x + .45, 1.95, KI.z + .95), k)); g.position.y += Math.sin(k * Math.PI) * 1.2; }
+    if (i === 1 && t > T.grab) g.position.x = KI.x - .5;
+    if (t > T.end) { g.position.y = (i ? 1.75 : 1.95) + Math.sin(t * 4 + i) * .05; }
+  });
+
+  // ---- particles ----
+  // smoke
+  smoke.forEach((p, i) => {
+    const u = (t - T.boom) / 2.2; if (u < 0 || u > 1) { p.m.opacity = 0; return; }
+    const c0 = V(PI0.x + .6, 2.8, PI0.z + 1.2); const r = p.sp * (1 - Math.pow(1 - u, 3)) * 1.1; p.s.position.copy(c0).addScaledVector(p.dir, r); p.s.position.y += u * 1.2;
+    p.s.scale.setScalar(p.sz * (.8 + u * 2.0)); p.m.opacity = .95 * (1 - u) ** 1.3; p.m.color.set(u < .08 ? '#fff2b0' : '#efeaf7');
+  });
+  // dizzy stars around Pip
+  stars.forEach((s, i) => { s.visible = t > T.boom + .3 && t < T.end; if (!s.visible) return; const a = t * 3.5 + i / 5 * Math.PI * 2; s.position.set(PI0.x + Math.cos(a) * 1.1, 5.0 + Math.sin(a * 2) * .08 + py, PI0.z + Math.sin(a) * .7); s.rotation.set(0, a, t * 4); });
+  // sparkles: cookie jar glint + end card
+  sparks.forEach((s, i) => {
+    let on = false; const ph = (t * 1.6 + hash(i) * 3) % 1;
+    if (t > 2.4 && t < 4.0 && i < 8) { on = true; s.position.set(-4.6 + (hash(i + 1) - .5) * 1.8, 7.3 + (hash(i + 2) - .5) * 1.6, -4.0 + hash(i) * .5); }
+    if (t > T.end) { on = true; s.position.set((hash(i + 3) - .5) * 9 - .6, 1 + hash(i + 4) * 6, 1 + hash(i) * 2); }
+    s.visible = on; if (on) { s.scale.setScalar(Math.sin(ph * Math.PI) * 1.4 + .01); s.rotation.y = t * 3 + i; }
+  });
+  // crumbs fall from Mochi's mouth during confession
+  crumbs.forEach((c, i) => { const t0 = LS(9) + 2.4 + i * .08, u = (t - t0) / .8; c.visible = u > 0 && u < 1; if (c.visible) { c.position.set(MO.x + (hash(i) - .5) * .7 + .1, 2.3 - u * u * 2.2, MO.z + 1.0 + hash(i + 2) * .3); c.rotation.x = u * 8; } });
+
+  // flash + whip blur
+  document.getElementById('flash').style.opacity = t > T.boom && t < T.boom + .35 ? (1 - (t - T.boom) / .35) * .9 : 0;
+  camera(t);
+  document.getElementById('c').style.filter = blurPx > .5 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+
+  // captions
+  let cur = null; for (const l of LN) if (t >= l.start - .05 && t < l.start + l.dur + .35) cur = l;
+  const cap = document.getElementById('cap'); const endOn = t > T.end + .2;
+  if (cur && !(cur.i === 12)) {
+    cap.style.opacity = 1; const n = document.getElementById('name'), tx = document.getElementById('txt');
+    if (capKey !== cur.i) { capKey = cur.i; n.textContent = NAME[cur.who]; n.style.background = COL[cur.who]; tx.style.webkitTextStroke = `16px ${COL[cur.who]}`;
+      const disp = cur.text.replace(/!(?=\S)/g, '! ');
+      tx.innerHTML = disp.split(' ').map(w => `<b>${w}</b>`).join(' '); }
+    const ws = tx.querySelectorAll('b'), prog = clamp((t - cur.start) / (cur.dur * .92));
+    ws.forEach((w, k) => { const wt = (prog * ws.length) - k; const vis = wt > 0; w.style.opacity = vis ? 1 : .0; const pop = vis ? eob(clamp(wt * 2.2)) : 0; w.style.transform = `scale(${(.6 + .4 * pop).toFixed(3)}) translateY(${((1 - pop) * 14).toFixed(1)}px)`; });
+    const ap = eob(clamp((t - cur.start + .05) / .25)); cap.style.transform = `scale(${(.85 + .15 * ap).toFixed(3)})`;
+  } else { cap.style.opacity = 0; }
+  const E = document.getElementById('end'); const ek = eob(clamp((t - T.end - .15) / .4)); E.style.opacity = t > T.end ? 1 : 0; E.style.transform = `scale(${(.5 + .5 * ek).toFixed(3)}) rotate(${(Math.sin(t * 3) * 1.5).toFixed(2)}deg)`;
+  R.render(S, cam);
+};
+window.go = true;
+</script></body></html>
