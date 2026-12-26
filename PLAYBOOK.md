@@ -219,3 +219,9 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - #141 bank-of-england-sewer-man-1836 (world) scheduled on Metricool at 12:51 for 13:46 IST (uuid -1843162612522267219, id 486439883); FB done (1969493827099359). Story is a Victorian-press legend: script/description frame it as "Victorian newspapers told this story" and say no Bank record confirms it. Next Short should be India (#141 world).
 - Wikimedia originals 429 again; orig.py got `Effra vauxhall 2.jpg` after ~5 min (licence via lic.py on first retry). Reused gold91/boe.jpg + bernhard/brit.jpg. Whole build ~12 min.
 - Verified 13:49 IST: #140 ice-ship published 13:36 (fArzGesbjOg), #141 sewer-man published 13:46 (82NPthhepUg). 2 uploads used so far in this Pacific day (from 13:30 IST 26 Dec): 16:41 and 20:41 runs try Zapier first.
+
+## 34. Notes (26 Dec, 16:41 run)
+- #142 everest-flight-1933 (India: Purnea/Bihar) published via Zapier `upload_video` at 16:53 IST (VpqIv_MzJ0E), first comment + FB (1160966489897783) done. Zapier worked first try (3rd upload of this Pacific day). Whole run ~15 min.
+- `render.py` full render takes ~4 min: run it with nohup in the background and poll in <2 min chunks (Bash calls time out at 2 min).
+- orig.py got Westland_Wapiti_2_ExCC.jpg (PD, Canadian Forces c.1936; tools/everfly/media/wap.jpg) after ~1 min. Reusable biplane wireframe + Himalaya ridge in tools/everfly/everfly.html.
+- Next Short can be world or India (#142 India, #141 world).
