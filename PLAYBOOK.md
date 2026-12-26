@@ -209,3 +209,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - #139 delhi-telegraph-1857 published via Zapier `upload_video` at 20:52 IST (4K3u0xtA1FI), first comment + FB (1493212552785023) done. Zapier worked first try (4th upload of this Pacific day, same as 23/24 Dec). 4 Shorts on 25 Dec IST.
 - Wikimedia upload originals all 429 for this run (orig.py got nothing in ~10 min); licences still came through commons rest.php. Reused tools/chapati/media/gate.jpg (Kashmere Gate, Bourne, PD) and tools/monkeyman/media/wires.jpg. Only credit photos that actually appear in the render.
 - Next Short (08:41 run, 26 Dec): Zapier will likely 429; schedule Metricool for 13:36 IST straight away.
+
+## 32. Notes (26 Dec, 08:41 run)
+- #140 ice-ship-calcutta-1833: no Zapier attempt (4 uploads already in the Pacific day from 13:36 IST 25 Dec). Scheduled on Metricool for 13:36 IST (uuid -5607238907956080893, id 486304710); FB done (1190265230155102). The 12:41 run must check it after 13:36 (getScheduledPosts / YouTube search), fill youtube_id + published time in the log, and schedule its own Short for ~13:45 IST or later.
+- Wikimedia 429s again, but orig.py got 3 originals within ~3 min (Vivekanandar Illam, Hooghly c.1885, Hastings Bridge 1860s, all in tools/ice/media); licences via commons rest.php (lic.py) worked.
+- Next Short can be world or India (#140 India; last 3 all India, so a big world story is fine).
