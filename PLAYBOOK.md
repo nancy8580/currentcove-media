@@ -225,3 +225,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - `render.py` full render takes ~4 min: run it with nohup in the background and poll in <2 min chunks (Bash calls time out at 2 min).
 - orig.py got Westland_Wapiti_2_ExCC.jpg (PD, Canadian Forces c.1936; tools/everfly/media/wap.jpg) after ~1 min. Reusable biplane wireframe + Himalaya ridge in tools/everfly/everfly.html.
 - Next Short can be world or India (#142 India, #141 world).
+
+## 35. Notes (26 Dec, 20:41 run)
+- #143 tughlaq-city-moved-1327 (India) published via Zapier `upload_video` at 20:51 IST (Gc0M7_yVOgs), first comment + FB (1903153477801705) done. Zapier worked first try (4th upload of this Pacific day, same as 23-25 Dec). 4 Shorts on 26 Dec IST. Whole run ~12 min.
+- orig.py got 3 Commons originals (Daulatabad Fort a view.JPG, Dowlat-a-bad.jpg, Daulata bad wit hill port.jpg) in ~4 min; lic.py licences in ~5 min. Start the first full render only after cred.json is final (credits are burned into the last frame).
+- Next Short (08:41 run, 27 Dec): Zapier will likely 429; schedule Metricool for 13:36 IST straight away. Can be world or India (#143 India, #142 India).
