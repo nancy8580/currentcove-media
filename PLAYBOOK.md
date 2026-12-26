@@ -214,3 +214,7 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - #140 ice-ship-calcutta-1833: no Zapier attempt (4 uploads already in the Pacific day from 13:36 IST 25 Dec). Scheduled on Metricool for 13:36 IST (uuid -5607238907956080893, id 486304710); FB done (1190265230155102). The 12:41 run must check it after 13:36 (getScheduledPosts / YouTube search), fill youtube_id + published time in the log, and schedule its own Short for ~13:45 IST or later.
 - Wikimedia 429s again, but orig.py got 3 originals within ~3 min (Vivekanandar Illam, Hooghly c.1885, Hastings Bridge 1860s, all in tools/ice/media); licences via commons rest.php (lic.py) worked.
 - Next Short can be world or India (#140 India; last 3 all India, so a big world story is fine).
+
+## 33. Notes (26 Dec, 12:41 run)
+- #141 bank-of-england-sewer-man-1836 (world) scheduled on Metricool at 12:51 for 13:46 IST (uuid -1843162612522267219, id 486439883); FB done (1969493827099359). Story is a Victorian-press legend: script/description frame it as "Victorian newspapers told this story" and say no Bank record confirms it. Next Short should be India (#141 world).
+- Wikimedia originals 429 again; orig.py got `Effra vauxhall 2.jpg` after ~5 min (licence via lic.py on first retry). Reused gold91/boe.jpg + bernhard/brit.jpg. Whole build ~12 min.
