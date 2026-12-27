@@ -235,3 +235,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - #144 india-bangladesh-enclaves (F2 curious maps, Priya, question title) published via Zapier `upload_video` at 13:31 IST (2ulI-W3EYos), first comment + FB (2647430282349782) done. Upload right after the 13:30 IST Pacific reset worked first try.
 - New log fields: format_id, voice, title_style, hook_type, accent, duration. Next Short must not be F2 (and not F1 if the one before counts as F1).
 - tools/enclave/enclave.html: reusable tilted-3D plane camera (P3), world-atlas 50m country drawing through it, nested-blob scenes. No Wikimedia needed for F2.
+
+## 37. Notes (27 Dec, 19:17 run)
+- #145 operation-ashwamedh-1993 (F4 kinetic thriller, Priya, cyan accent, Anton+Inter) published via Zapier `upload_video` at 19:30 IST (EhRnnJfIKK0), first comment + FB (937186159422463) done. 2 of 2 Shorts on 27 Dec IST. Next Short must not be F4 or F2.
+- tools/ashwa/ashwa.html: reusable kinetic-thriller engine (offscreen canvas composite with glitch slices, flash cuts, zoom punches, word-by-word 3-word captions, side-view 737 + top-down cabin seat grid, radar scope from lat/long). No photos needed.
+- Sunday review written to log/weekly.md. YouTube Analytics lags ~2 days, so the last 2–3 days of Shorts have no rows yet.

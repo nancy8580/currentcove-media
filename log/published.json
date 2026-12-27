@@ -2526,5 +2526,25 @@
   "facebook_id": "2647430282349782",
   "first_comment": "UgyT4yh8mUOvcAZ3het4AaABAg",
   "via": "zapier"
+ },
+ {
+  "date": "2026-12-27",
+  "slug": "operation-ashwamedh-1993",
+  "title": "They ended a 10-hour hijack in 5 minutes #shorts",
+  "style": "F4 kinetic thriller: near-black #07080c, single accent cyan #18e0ff, Anton headlines + Inter 900 word-by-word captions; frame 1 running 5:00 countdown over top-down cabin seat grid, slams 141 HOSTAGES / 0 HURT; side-view 737 with speed streaks + 24 APRIL 1993; cabin zoom to one glowing seat + 2 PISTOLS + 1 GRENADE; radar scope with schematic route Delhi->Lahore loop->Amritsar, dashed border, AIRSPACE DENIED; tarmac floodlights + clock 15:20->01:00 + SHOT FIRED crack with shake; doors blast open, commando silhouettes run in, NSG slam (twist ~60%); 5:00->0:00 + OVER. + 140 dots lighting; YES/NO buttons. Glitch slices, flash cuts, zoom punches at every cut; gen_dread score + synth SFX",
+  "format": "kinetic thriller (Operation Ashwamedh, 24-25 Apr 1993: Indian Airlines IC427 Delhi->Srinagar, 135 passengers incl. hijacker + 6 crew; hijacker claimed pistols + grenade, demanded Kabul; Lahore refused entry, plane circled and landed Amritsar 15:20; ~10 h negotiations, warning shot through the fuselage; NSG 52 SAG stormed ~01:00, over in 5 min (01:05), hijacker killed, no hostage hurt. Sources: Wikipedia 'Indian Airlines Flight 427'; ASN wikibase 325281; Asianet News 'India Untold' 2025)",
+  "format_id": "F4",
+  "voice": "en-IN-Priya:MAI-Voice-2.1",
+  "title_style": "They did X sentence",
+  "hook_type": "shocking number",
+  "accent": "cyan #18e0ff (single)",
+  "fonts": "Anton + Inter",
+  "opening_shot": "running countdown timer over cabin seat grid",
+  "duration": 39.37,
+  "published": "2026-12-27T19:30:15+05:30",
+  "youtube_id": "EhRnnJfIKK0",
+  "facebook_id": "937186159422463",
+  "first_comment": "UgxTqWRmADB5lUljqJN4AaABAg",
+  "via": "zapier"
  }
 ]
