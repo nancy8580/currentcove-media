@@ -19,10 +19,11 @@
    "toasty": "Algenib"
   },
   "duration": 54.37,
-  "youtube_id": null,
+  "youtube_id": "VGcCy0bn8jA",
   "facebook_id": "1220313260326238",
   "published": true,
-  "youtube_status": "upload failed: Zapier 429 Too Many Requests (3 attempts, last 2026-12-27 04:31 UTC); channel still has 0 videos; needs manual upload or later retry",
-  "approved_by": "Nancy (chat, 2026-12-27)"
+  "youtube_status": "uploaded manually by Nancy in YouTube Studio (automatic upload hit YouTube 429 on a new unverified channel)",
+  "approved_by": "Nancy (chat, 2026-12-27)",
+  "instagram": "posted manually by Nancy"
  }
 ]
