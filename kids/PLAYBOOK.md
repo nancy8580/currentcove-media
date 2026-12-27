@@ -5,6 +5,7 @@ Separate channel from Current Cove. Owner: Nancy (call her "Nancy" only). One 50
 ## Accounts (never mix with Current Cove)
 - YouTube channel "Mochi & Crew" (UCQakVovgk13iI4JqCu1eR8w) → Zapier YouTube connection_id `027bebf5-1fcb-8f94-96ff-185b6e3cda1f`. ALWAYS pass this connection_id. The default YouTube connection is Current Cove — never use it here.
 - Facebook Page "Mochi & Crew" → page id `1452564577951232` (Zapier FacebookV2CLIAPI, action page_video). Never post to Currentcove (1361950673678182).
+- Instagram account "Mochi & Crew" → instagramPageId `17841477641881794`, Zapier InstagramBusinessCLIAPI connection_id `02bd6f50-8958-8570-8e23-def1af2e69e4`. Never post to the Current Cove Instagram (17841461290755919).
 - Audience: channel is "not made for kids"; upload each video with selfDeclaredMadeForKids=false. Stories must be fun for all ages (teens/adults share it too), never baby-ish, never scary or violent.
 
 ## Pilot / live switch
@@ -40,5 +41,8 @@ Structure for 50–60 s: hook in first 2 s (something already going wrong or fun
 - YouTube: Zapier execute_zapier_write_action, selected_api YouTubeV4CLIAPI, action upload_video (inspect its params first), connection_id `027bebf5-1fcb-8f94-96ff-185b6e3cda1f`, video = raw.githubusercontent.com URL of the mp4 pushed to the repo (kids/episodes/<slug>/). Title ≤ 60 chars, fun Hinglish/English hook + emoji + " #shorts #cartoon". Description: 2 lines of story teaser, the cast line, "New episode every day!", 5 hashtags (#cartoon #funnycartoon #3danimation #hindicartoon #mochiandcrew). Not made for kids. Category Film & Animation (categoryId 1). Then pin/post the comment question if possible.
 - Facebook: execute_zapier_write_action, selected_api FacebookV2CLIAPI, action page_video, tool_name facebook_pages_create_page_video, params {page: "1452564577951232", source: <raw URL>, title, description}. Retry once on failure.
 
+- Instagram: execute_zapier_write_action, selected_api InstagramBusinessCLIAPI, action publish_video, tool_name instagram_for_business_publish_video, connection_id `02bd6f50-8958-8570-8e23-def1af2e69e4`, params {instagramPageId: "17841477641881794", video: <raw URL>, caption: <hook line + 2–3 short story lines + comment question + "New episode every day 💛 Follow @<handle> for more!" + 10–15 hashtags e.g. #cartoon #funnycartoon #3danimation #cartoonreels #hindicartoon #cutecartoon #animation #reelsindia #mochiandcrew>}. Retry once on failure.
+- Post order: YouTube, then Facebook, then Instagram. A failure on one platform never stops the others; report each result.
+
 ## Log
-Append to `kids/log.json`: {date, slug, title, story_type, cast, guest, set, voices, duration, youtube_id, facebook_id, published:true/false}. Commit + push (`kids/episodes/<slug>/` holds the final mp4 and a couple of stills).
+Append to `kids/log.json`: {date, slug, title, story_type, cast, guest, set, voices, duration, youtube_id, facebook_id, instagram_id, published:true/false}. Commit + push (`kids/episodes/<slug>/` holds the final mp4 and a couple of stills).
