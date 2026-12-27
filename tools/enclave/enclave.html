@@ -1,0 +1,140 @@
+<!doctype html><html><head><meta charset=utf-8><style>
+@font-face{font-family:IN;src:url('file:///root/fonts/Inter.ttf');font-weight:100 900}
+@font-face{font-family:JB;src:url('file:///root/fonts/jetbrains-mono-latin-500-normal.woff2');font-weight:500}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0a1120}canvas{position:absolute;inset:0}
+</style>
+<script type="importmap">{"imports":{"d3-geo":"../geo/node_modules/d3-geo/src/index.js","d3-array":"../geo/node_modules/d3-array/dist/d3-array.mjs","internmap":"../geo/node_modules/internmap/src/index.js","topojson-client":"../geo/node_modules/topojson-client/src/index.js"}}</script>
+</head><body><canvas id=c width=1080 height=1920></canvas><script type="module">
+import {geoMercator,geoContains} from 'd3-geo';
+import * as topo from 'topojson-client'; import W from '../geo/world50.js';
+const C=document.getElementById('c'),X=C.getContext('2d');
+const IN_='#ffb23e',BD='#36d399',WH='#f4f7fb',DIM='#7d8aa6',BG='#0a1120';
+const cl=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},lerp=(a,b,k)=>a+(b-a)*k;
+const cs=topo.feature(W,W.objects.countries).features;
+const INDIA=cs.find(f=>f.properties.name==='India'),BANG=cs.find(f=>f.properties.name==='Bangladesh');
+const NEIGH=cs.filter(f=>['Nepal','Bhutan','Myanmar','China'].includes(f.properties.name));
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+// illustrative enclave dots near the Cooch Behar border
+const DOTS=[];
+function scatter(n,box,inside,col,owner){let k=0,g=0;while(k<n&&g<50000){g++;const p=[lerp(box[0],box[2],rnd()),lerp(box[1],box[3],rnd())];if(geoContains(inside,p)){DOTS.push({p,col,owner,ph:rnd()});k++}}}
+scatter(111,[88.45,25.85,89.95,26.38],BANG,IN_,'IN');
+scatter(51,[88.75,26.2,89.85,26.62],INDIA,BD,'BD');
+// 3D camera: plane coords (x,y) centred at 0, tilt pitch
+let CAM={pitch:.9,dist:1500,cx:540,cy:980,s:1,rz:0};
+function P3(x,y,z=0){const c=Math.cos(CAM.rz),s=Math.sin(CAM.rz);let X1=(x*c-y*s)*CAM.s,Y1=(x*s+y*c)*CAM.s,Z=z*CAM.s;
+  const cp=Math.cos(CAM.pitch),sp=Math.sin(CAM.pitch);const yy=Y1*cp-Z*sp,zz=Y1*sp+Z*cp;const f=CAM.dist/(CAM.dist+zz);return[CAM.cx+X1*f,CAM.cy+yy*f,f]}
+function poly(pts,fill,stroke,lw=2,glow=0){X.beginPath();pts.forEach((p,i)=>{const q=P3(p[0],p[1],p[2]||0);i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1])});X.closePath();if(fill){X.fillStyle=fill;X.fill()}if(stroke){X.save();X.strokeStyle=stroke;X.lineWidth=lw;if(glow){X.shadowColor=stroke;X.shadowBlur=glow}X.stroke();X.restore()}}
+function blob(r,sd,n=72,cx=0,cy=0){const a1=sd*1.7,a2=sd*2.3;return Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2,rr=r*(1+.13*Math.sin(3*a+a1)+.08*Math.sin(5*a+a2)+.05*Math.sin(8*a+sd));return[cx+Math.cos(a)*rr,cy+Math.sin(a)*rr]})}
+const B0=blob(900,1),B1=blob(420,2,72,40,-20),B2=blob(190,3,72,60,-30),B3=blob(70,4,48,70,-36);
+// map in plane coords
+const merc=geoMercator();function mapAt(center,scale){merc.center(center).scale(scale).translate([0,0])}
+function ringsOf(f){const g=f.geometry;return g.type==='Polygon'?[g.coordinates]:g.coordinates}
+function drawCountry(f,fill,stroke){X.beginPath();ringsOf(f).forEach(poly2=>poly2.forEach(r=>{r.forEach((c,i)=>{const m=merc(c),q=P3(m[0],m[1]);i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1])});X.closePath()}));if(fill){X.fillStyle=fill;X.fill('evenodd')}if(stroke){X.strokeStyle=stroke;X.lineWidth=2;X.stroke()}}
+function label(s,x,y,col,size=34,a=1,align='center',font='800',fam='IN'){X.save();X.globalAlpha=a;X.font=`${font} ${size}px ${fam}`;X.textAlign=align;X.fillStyle=col;X.shadowColor='rgba(0,0,0,.6)';X.shadowBlur=10;X.fillText(s,x,y);X.restore()}
+function pill(s,x,y,col,a=1,size=30){X.save();X.globalAlpha=a;X.font=`800 ${size}px IN`;const w=X.measureText(s).width+40;X.fillStyle=col;X.beginPath();X.roundRect(x-w/2,y-size*1.05,w,size*1.55,size*.8);X.fill();X.fillStyle=BG;X.textAlign='center';X.fillText(s,x,y);X.restore()}
+function head(str,y,t0,t,size=78){X.save();X.font=`900 ${size}px IN`;const lines=[];let cur='';str.split(' ').forEach(w=>{const tst=(cur?cur+' ':'')+w.replace(/[*_]/g,'');if(X.measureText(tst).width>960&&cur){lines.push(cur);cur=w}else cur=cur?cur+' '+w:w});lines.push(cur);
+  let wi=0;lines.forEach((ln,li)=>{const ws=ln.split(' ');const tw=X.measureText(ln.replace(/[*_]/g,'')).width;let x=540-tw/2;ws.forEach(w=>{const acc=w.includes('*')?IN_:w.includes('_')?BD:WH,ww=w.replace(/[*_]/g,'');const k=cl((t-t0-wi*.05)/.25);X.globalAlpha=k;X.fillStyle=acc;X.shadowColor='rgba(0,0,0,.7)';X.shadowBlur=16;X.fillText(ww,x,y+li*size*1.1+(1-ease(k))*30);x+=X.measureText(ww+' ').width;wi++})});X.restore()}
+function sub(text,t0,dur,t){const ws=text.replace(/\*/g,'').split(' ');const per=5,ch=[];for(let i=0;i<ws.length;i+=per)ch.push(ws.slice(i,i+per).join(' '));const k=cl((t-t0)/dur),ci=Math.min(ch.length-1,Math.floor(k*ch.length));
+  X.save();X.font='700 50px IN';X.textAlign='center';X.lineWidth=10;X.strokeStyle='rgba(5,9,18,.85)';X.lineJoin='round';X.strokeText(ch[ci],540,1650);X.fillStyle=WH;X.fillText(ch[ci],540,1650);X.restore()}
+function big(s,x,y,col,size,a=1){X.save();X.globalAlpha=a;X.font=`900 ${size}px IN`;X.fillStyle=col;X.textAlign='center';X.shadowColor=col;X.shadowBlur=30;X.fillText(s,x,y);X.restore()}
+function bgGrid(t,a=1){X.save();X.globalAlpha=.5*a;X.strokeStyle='rgba(120,150,200,.12)';X.lineWidth=1;for(let i=-12;i<=12;i++){const p=P3(i*150,-1800),q=P3(i*150,1800);X.beginPath();X.moveTo(p[0],p[1]);X.lineTo(q[0],q[1]);X.stroke();const r=P3(-1800,i*150),s2=P3(1800,i*150);X.beginPath();X.moveTo(r[0],r[1]);X.lineTo(s2[0],s2[1]);X.stroke()}X.restore()}
+// icons
+function icon(kind,x,y,s,a,strike){X.save();X.globalAlpha=a;X.translate(x,y);X.strokeStyle=WH;X.fillStyle=WH;X.lineWidth=7;X.lineCap='round';X.lineJoin='round';
+ if(kind==='police'){X.beginPath();X.moveTo(0,-s);X.lineTo(s*.85,-s*.6);X.lineTo(s*.7,s*.4);X.lineTo(0,s);X.lineTo(-s*.7,s*.4);X.lineTo(-s*.85,-s*.6);X.closePath();X.stroke();X.beginPath();X.arc(0,-s*.05,s*.28,0,7);X.stroke()}
+ if(kind==='school'){X.beginPath();X.moveTo(-s,-s*.1);X.lineTo(0,-s*.8);X.lineTo(s,-s*.1);X.stroke();X.strokeRect(-s*.75,-s*.1,s*1.5,s*.95);X.strokeRect(-s*.18,s*.3,s*.36,s*.55)}
+ if(kind==='papers'){X.strokeRect(-s*.62,-s*.85,s*1.24,s*1.7);X.beginPath();X.arc(0,-s*.25,s*.3,0,7);X.stroke();X.beginPath();X.moveTo(-s*.35,s*.35);X.lineTo(s*.35,s*.35);X.moveTo(-s*.35,s*.58);X.lineTo(s*.35,s*.58);X.stroke()}
+ if(strike>0){X.strokeStyle='#ff5468';X.lineWidth=10;X.beginPath();X.moveTo(-s*1.05,-s*1.05);X.lineTo(lerp(-s*1.05,s*1.05,strike),lerp(-s*1.05,s*1.05,strike));X.stroke()}X.restore()}
+function house(x,y,col,h=1){const s=26;const pts=[[x-s,y-s],[x+s,y-s],[x+s,y+s],[x-s,y+s]];X.save();const base=pts.map(p=>P3(p[0],p[1],0)),top=pts.map(p=>P3(p[0],p[1],-40*h));X.fillStyle='rgba(0,0,0,.35)';X.beginPath();base.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.fill();
+ [[0,1],[1,2],[2,3],[3,0]].forEach(([i,j])=>{X.beginPath();X.moveTo(base[i][0],base[i][1]);X.lineTo(base[j][0],base[j][1]);X.lineTo(top[j][0],top[j][1]);X.lineTo(top[i][0],top[i][1]);X.closePath();X.fillStyle=col;X.globalAlpha=.75;X.fill()});X.globalAlpha=1;
+ const ap=P3(x,y,-75*h);X.fillStyle=col;top.forEach((q,i)=>{const r=top[(i+1)%4];X.beginPath();X.moveTo(q[0],q[1]);X.lineTo(r[0],r[1]);X.lineTo(ap[0],ap[1]);X.closePath();X.globalAlpha=.6+.1*i;X.fill()});X.restore()}
+let SC=[],TOTAL=47;window.setT=(s,T)=>{SC=s;TOTAL=T};
+let CRED='';window.setCred=c=>{CRED=c};
+const S=id=>SC.find(s=>s[0]===id);
+window.getSFX=()=>{const e=[];const a=(t,k)=>e.push([+t.toFixed(3),k]);
+ a(0,'rise');[.15,1.4,2.6,3.8].forEach(t=>a(t,'pop'));a(4.6,'whoosh');
+ const j=S('jute')[1];a(j,'whoosh');for(let i=0;i<10;i++)a(j+1+i*.12,'tick');a(j+3.2,'pop');
+ const is=S('islands')[1];a(is,'whoosh');for(let i=0;i<16;i++)a(is+1.6+i*.15,'tick');a(is+4.2,'pop');
+ const p=S('people')[1];a(p,'whoosh');for(let i=0;i<10;i++)a(p+.4+i*.11,'tick');[2.0,2.9,3.8].forEach(t=>a(p+t,'thud'));
+ const c=S('chess')[1];a(c,'whoosh');a(c+1.2,'thud');a(c+2.2,'pop');a(c+4.1,'glitch');a(c+4.3,'paper');
+ const w=S('swap')[1];a(w,'whoosh');for(let i=0;i<6;i++)a(w+.3+i*.3,'tick');a(w+2.2,'boom');a(w+2.3,'rise');a(w+6.1,'whoosh');a(w+6.6,'pop');
+ const en=S('end')[1];a(en,'whoosh');a(en+1.4,'pop');a(en+1.7,'pop');return e};
+const H={hook:'One farm. *4 borders* deep.',jute:'The only _3rd-order_ enclave on Earth',islands:'*162* islands of the wrong country',people:'Living in a country that wasn\'t there',chess:'Lost in a game of _chess?_',swap:'Midnight. *Everything* swaps.',end:'Would you *move?*'};
+window.frame=(t)=>{X.setTransform(1,0,0,1,0,0);const g=X.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#0d1628');g.addColorStop(1,'#070c17');X.fillStyle=g;X.fillRect(0,0,1080,1920);
+ const sc=SC.find(s=>t>=s[1]&&t<s[2])||SC[SC.length-1],id=sc[0],lt=t-sc[1],D=sc[2]-sc[1];
+ // punch-in shake at scene starts
+ const pk=Math.max(0,1-lt/.25);X.translate(540,960);X.scale(1+.05*pk,1+.05*pk);X.translate(-540,-960);
+ if(id==='hook'||id==='end'){
+   // nested rings, zooming deeper on each beat
+   const beats=[0,1.25,2.5,3.7];let lvl=0;beats.forEach((b,i)=>{if(lt>=b)lvl=i});
+   const ls=id==='end'?1.5:Math.min(3,lvl-1+ease((lt-beats[lvl])/.45))+(lvl===0?1:0);
+   const dive=id==='hook'&&lt>4.9?ease((lt-4.9)/1.2):0;
+   const z=Math.pow(1.6,Math.max(0,ls))*(1+lt*.03)*(1+dive*9);
+   const fc=cl(ls/3);
+   CAM={pitch:.82,dist:1600,cx:540-70*fc*.42*z*0,cy:1060,s:.36*z,rz:-.25+t*.03};
+   const ox=70*fc,oy=-36*fc;   bgGrid(t,1);
+   const lay=[[B0,BD,'BANGLADESH'],[B1,IN_,'INDIA'],[B2,BD,'BANGLADESH'],[B3,IN_,'INDIA']];
+   lay.forEach(([b,col,nm],i)=>{const zz=-i*26;const k=(id==='end'||lt<.01)?1:Math.max(.9,back((lt-beats[i]+.0)/.45))*(1+.06*Math.max(0,1-Math.abs(lt-beats[i]-.2)/.3));if(k<=0)return;const sh=b.map(p=>[p[0]*k-ox,p[1]*k-oy,zz+30]);
+     poly(sh,'rgba(0,0,0,.35)');const pts=b.map(p=>[p[0]*k-ox,p[1]*k-oy,zz]);poly(pts,col+(i===3?'ff':'d8'),i===3?'#fff':col,i===3?4:3,i===3?30:12)});
+   if(id==='hook'){X.save();X.globalAlpha=1-cl((lt-4.9)/.4);X.fillStyle='rgba(7,12,23,.82)';X.beginPath();X.roundRect(90,1270,640,290,26);X.fill();X.restore();lay.forEach(([b,col,nm],i)=>{const a=i===0?1:cl((lt-beats[i]-.15)/.25);if(a<=0)return;const yy=1335+i*62;X.save();X.globalAlpha=a*(1-cl((lt-4.9)/.4));X.font='800 40px IN';X.textAlign='left';X.fillStyle=col;X.fillText((i?'› ':'')+nm,130+i*70,yy);X.restore()});
+     const q=P3(0,0,-80);X.save();X.globalAlpha=cl((lt-3.8)/.3)*(1-cl((lt-4.8)/.3));X.strokeStyle='#fff';X.lineWidth=3;X.beginPath();X.moveTo(q[0],q[1]);X.lineTo(q[0]+150,q[1]-180);X.stroke();X.restore();label('THIS FARM',q[0]+160,q[1]-196,WH,40,cl((lt-3.8)/.3)*(1-cl((lt-4.8)/.3)))}
+   if(id==='end'){X.save();X.fillStyle='rgba(7,12,23,.55)';X.fillRect(0,0,1080,1920);X.restore();
+     const k1=back((lt-1.4)/.4),k2=back((lt-1.7)/.4),pul=1+.04*Math.sin(t*7);
+     [[k1,'YES',BD,330],[k2,'NO',IN_,750]].forEach(([k,s,col,x])=>{if(k<=0)return;X.save();X.translate(x,1060);X.scale(k*pul,k*pul);X.fillStyle=col;X.beginPath();X.roundRect(-170,-90,340,180,40);X.fill();X.font='900 96px IN';X.textAlign='center';X.fillStyle=BG;X.fillText(s,0,34);X.restore()});
+     label('Tell me in the comments',540,1290,DIM,40,cl((lt-2)/.4),'center','600');
+     label('@currentcove_',540,1440,WH,44,cl((lt-2.4)/.4))}
+ }
+ if(id==='jute'){CAM={pitch:.95,dist:1400,cx:540,cy:1080,s:1+lt*.03,rz:.15+lt*.02};
+   poly([[-460,-300],[460,-300],[460,300],[-460,300]],'#5a4a2c','#2e2516',3);
+   for(let r=0;r<14;r++)for(let c=0;c<22;c++){const x=-440+c*40+(r%2)*20,y=-280+r*42;const sw=Math.sin(t*2.2+c*.4+r*.7)*8;const k=cl((lt-.2-r*.04)/.4);if(k<=0)continue;const b=P3(x,y,0),tp=P3(x+sw,y,-70*k);X.strokeStyle=r%3?'#4fbf63':'#62d36f';X.lineWidth=4;X.beginPath();X.moveTo(b[0],b[1]);X.lineTo(tp[0],tp[1]);X.stroke();X.fillStyle='#7fe08a';X.beginPath();X.arc(tp[0],tp[1],Math.max(.01,5*b[2]),0,7);X.fill()}
+   poly([[-460,-300],[460,-300],[460,300],[-460,300]],null,IN_,6,24);
+   const n=Math.round(7000*ease((lt-.9)/1.4));big(n.toLocaleString('en-IN')+' m²',540,600,WH,130,cl((lt-.8)/.2));
+   label('≈ one football pitch',540,680,IN_,46,cl((lt-3.2)/.3),'center','700');
+   pill('A JUTE FIELD · INDIA',540,1500,IN_,cl((lt-.5)/.3),32);
+ }
+ if(id==='islands'||id==='swap'){
+   let k=id==='islands'?ease((lt-.3)/2.6):1; const sw=id==='swap'?ease((lt-2.2)/1.2):0;
+   mapAt([lerp(87.0,89.2,k),lerp(23.6,26.25,k)],3400*Math.pow(26000/3400,k));
+   CAM={pitch:lerp(.25,.75,k),dist:1700,cx:540,cy:1060,s:1,rz:0};
+   NEIGH.forEach(f=>drawCountry(f,'#121c30','#22314f'));
+   drawCountry(INDIA,'rgba(255,178,62,.13)',IN_);drawCountry(BANG,'rgba(54,211,153,.22)',BD);
+   if(k<.6){const a=1-k/.6;const ip=P3(...merc([86.3,25.0])),bp=P3(...merc([90.3,23.7]));label('INDIA',ip[0],ip[1],IN_,48,a);label('BANGLADESH',bp[0],bp[1],BD,48,a)}
+   const shown=id==='islands'?Math.round(162*ease((lt-1.6)/2.4)):162;
+   DOTS.forEach((d,i)=>{if(i%162>=shown&&id==='islands')return;const order=id==='islands'?(i<111?i*162/111:(i-111)*162/51):0;const q=P3(...merc(d.p));const pop=id==='islands'?back((lt-1.6-order/162*2.4)/.3):1;
+     const flip=cl((sw*1.3-d.ph*.3)/1);const col=flip>.5?(d.col===IN_?BD:IN_):d.col;const r=Math.max(.01,9*pop*(1+.6*Math.sin(Math.PI*flip)));X.save();X.fillStyle=col;X.shadowColor=col;X.shadowBlur=14;X.beginPath();X.arc(q[0],q[1],r,0,7);X.fill();X.restore()});
+   if(id==='islands'){big(String(shown),540,560,WH,170,cl((lt-1.7)/.2));
+     const a=cl((lt-4.2)/.3);if(a>0){X.save();X.globalAlpha=a;X.font='800 40px IN';X.textAlign='center';X.fillStyle=IN_;X.fillText('111 Indian',360,1430);X.fillStyle=BD;X.fillText('51 Bangladeshi',740,1430);X.restore()}
+     label('dot positions illustrative',540,1500,DIM,26,cl((lt-4.2)/.3),'center','500','JB')}
+   if(id==='swap'){const ck=ease((lt-.2)/2);// clock
+     X.save();X.translate(540,560);X.globalAlpha=1-cl((lt-5.6)/.4);X.strokeStyle=WH;X.lineWidth=8;X.beginPath();X.arc(0,0,120,0,7);X.stroke();
+     const mAng=lerp(-Math.PI/2-Math.PI*.9,-Math.PI/2,ck),hAng=-Math.PI/2-.06*(1-ck);X.lineCap='round';X.beginPath();X.moveTo(0,0);X.lineTo(Math.cos(hAng)*70,Math.sin(hAng)*70);X.stroke();X.strokeStyle=IN_;X.lineWidth=6;X.beginPath();X.moveTo(0,0);X.lineTo(Math.cos(mAng)*104,Math.sin(mAng)*104);X.stroke();X.restore();
+     label('00:00 · 1 AUG 2015',540,760,WH,44,cl((lt-.3)/.3)*(1-cl((lt-5.6)/.4)),'center','800','IN');
+     if(lt>2.2&&lt<2.6){X.save();X.globalAlpha=(1-(lt-2.2)/.4)*.5;X.fillStyle='#fff';X.fillRect(0,0,1080,1920);X.restore()}
+     big('162 swapped',540,1430,WH,90,cl((lt-3)/.3)*(1-cl((lt-5.8)/.3)));
+     if(lt>6){const a=cl((lt-6.1)/.3);X.save();X.fillStyle=`rgba(7,12,23,${.6*a})`;X.fillRect(0,1240,1080,330);X.restore();
+       big(String(Math.round(989*ease((lt-6.2)/1.2))),540,1420,IN_,150,a);label('chose India and moved',540,1505,WH,44,a,'center','700')}}
+ }
+ if(id==='people'){CAM={pitch:.7,dist:1600,cx:540,cy:1000,s:1,rz:0};bgGrid(t,.6);
+   for(let r=0;r<12;r++)for(let c=0;c<14;c++){const i=r*14+c;const k=cl((lt-.2-i*.006)/.3);if(k<=0)continue;const x=-455+c*70,y=-220+r*48;const q=P3(x,y,0),h=P3(x,y,-34);X.save();X.globalAlpha=k;X.fillStyle=(r+c)%5?'#c7d2e6':IN_;X.beginPath();X.arc(h[0],h[1],Math.max(.01,10*q[2]),0,7);X.fill();X.beginPath();X.ellipse(q[0],q[1]-6*q[2],13*q[2],16*q[2],0,0,7);X.fill();X.restore()}
+   const n=Math.round(51549*ease((lt-.3)/1.3));big(n.toLocaleString('en-IN'),540,560,WH,150,cl((lt-.2)/.2));label('people (2010 joint census)',540,640,DIM,38,cl((lt-.6)/.3),'center','600');
+   [['police',2.0,'NO POLICE'],['school',2.9,'NO SCHOOLS'],['papers',3.8,'NO PAPERS']].forEach(([k,t0,s],i)=>{const a=back((lt-t0+.4)/.35);if(a<=0)return;const x=230+i*310;X.save();X.fillStyle='rgba(7,12,23,.85)';X.beginPath();X.roundRect(x-130,1180,260,300,30);X.fill();X.restore();icon(k,x,1290,62*a,1,ease((lt-t0)/.3));label(s,x,1440,WH,32,cl((lt-t0)/.3))});
+ }
+ if(id==='chess'){const tw=ease((lt-4.1)/.5);CAM={pitch:.92,dist:1500,cx:540,cy:1050,s:.95+lt*.02,rz:.35+lt*.05};
+   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const x=-400+c*100,y=-400+r*100;poly([[x,y],[x+100,y],[x+100,y+100],[x,y+100]],(r+c)%2?'#1b2740':'#2b3a5a',null)}
+   poly([[-400,-400],[400,-400],[400,400],[-400,400]],null,'#4b5f88',4);
+   const mv=ease((lt-1.2)/.8);const HS=[[-250,-250,IN_],[50,-150,BD],[150,150,IN_],[-150,250,BD],[250,-350,BD],[-350,50,IN_]];
+   HS.forEach(([x,y,col],i)=>{let xx=x,yy=y,cc=col;if(i===0){xx=lerp(-250,50,mv);yy=lerp(-250,-150,mv)}if(i===1&&mv>.85)return;house(xx,yy,cc,1)});
+   pill('LEGEND',540,560,BD,cl((lt-.3)/.3)*(1-tw),38);
+   if(tw>0){X.save();X.globalAlpha=.85*tw;X.fillStyle='#0a1120';X.fillRect(0,0,1080,1920);X.restore();
+     X.save();X.globalAlpha=tw;X.translate(540,1000);X.rotate(-.03);X.fillStyle='#ece4d0';X.fillRect(-380,-260,760,520);X.fillStyle='#3a3226';X.font='500 30px JB';X.textAlign='left';
+     ['TREATIES · 1711–1713','Koch Bihar kingdom ⇄ Mughal Empire','','Land-revenue villages kept by','one side, deep inside the other.','Nobody redrew the map.'].forEach((s,i)=>X.fillText(s,-340,-180+i*58));X.fillStyle='rgba(255,178,62,.45)';X.fillRect(-345,-213,420,46);X.restore();
+     pill('WHAT HISTORIANS SAY',540,620,IN_,tw,36)}
+ }
+ // headline + captions
+ if(id!=='end'||true){head(H[id],id==='end'?820:300,id==='hook'?-1:sc[1]+.05,t,id==='end'?110:80)}
+ X.save();X.font='500 24px JB';X.fillStyle=DIM;X.textAlign='center';X.fillText('CURIOUS MAPS',540,150);X.restore();
+ if(id!=='end') sub(sc[5],sc[3],sc[4],t);
+ if(id==='end'&&CRED){label(CRED,540,1820,DIM,22,cl((lt-2)/.4),'center','500','JB')}
+ if(id!=='end'){X.save();X.font='600 26px IN';X.fillStyle='rgba(244,247,251,.55)';X.textAlign='center';X.fillText('@currentcove_',540,1820);X.restore()}
+};
+document.fonts.load('900 80px IN').then(()=>document.fonts.load('500 24px JB')).then(()=>{window.go=true});
+</script></body></html>
