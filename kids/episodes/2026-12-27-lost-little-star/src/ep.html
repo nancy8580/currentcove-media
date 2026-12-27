@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Fredoka;src:url(fredoka.woff2) format('woff2');font-weight:300 700}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Fredoka,sans-serif}
+#c{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 58%,rgba(40,10,60,.38) 100%)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#bug{position:absolute;left:34px;top:60px;display:flex;align-items:center;gap:14px;opacity:.93}
+#bug img{width:92px;height:92px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#bug span{color:#fff;font-weight:700;font-size:40px;-webkit-text-stroke:9px #ff8a2a;paint-order:stroke fill;letter-spacing:.5px}
+#cap{position:absolute;left:60px;right:60px;top:1385px;text-align:center}
+#name{display:inline-block;font-weight:700;font-size:40px;color:#fff;padding:6px 26px 8px;border-radius:40px;margin-bottom:14px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#txt{font-weight:700;font-size:74px;line-height:1.12;color:#fff;paint-order:stroke fill;-webkit-text-stroke:16px #ff8a2a;text-shadow:0 8px 0 rgba(0,0,0,.28)}
+#txt b{display:inline-block;font-weight:700;transform-origin:50% 80%}
+#end{position:absolute;left:0;right:0;top:250px;text-align:center;opacity:0}
+#end .q{font-weight:700;font-size:92px;color:#fff;-webkit-text-stroke:20px #8a4bff;paint-order:stroke fill;line-height:1.05;text-shadow:0 10px 0 rgba(0,0,0,.25)}
+#end .c{display:inline-block;margin-top:26px;font-weight:700;font-size:66px;color:#fff;background:#ff4f8a;padding:12px 44px 18px;border-radius:60px;box-shadow:0 8px 0 #b02a5c}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="vig"></div><div id="flash"></div>
+<div id="bug"><img src="watermark.png"><span>Mochi &amp; Crew</span></div>
+<div id="cap"><div id="name"></div><div id="txt"></div></div>
+<div id="end"><div class="q">Tum star se<br>kya wish<br>maangte?</div><div class="c">Comment karo! &#x2193;</div></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { makeMochi, makeLulu, makePip, makeStage, toy, M, sph } from './characters.js';
+
+const TJ = await (await fetch('timing.json')).json();
+const LN = TJ.lines, TOTAL = TJ.TOTAL;
+const LS = i => LN[i].start, LE = i => LN[i].start + LN[i].dur;
+const { renderer: R, scene: S, camera: cam, sun } = await makeStage(document.getElementById('c'));
+sun.shadow.mapSize.set(1024, 1024);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const ramp = (t, a, b) => sm((t - a) / (b - a));
+const eob = x => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const C = c => new THREE.Color(c);
+function hash(n) { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
+const box = (w, h, d, r = .12) => new RoundedBoxGeometry(w, h, d, 4, r);
+
+// ---------------- SET: rooftop terrace at sunset -> night ----------------
+const skyU = { top: { value: C('#6a5fd8') }, mid: { value: C('#ff8fa8') }, bot: { value: C('#ffc76a') } };
+const sky = new THREE.Mesh(new THREE.SphereGeometry(150, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: skyU,
+  vertexShader: 'varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: 'uniform vec3 top,mid,bot; varying vec3 vP; void main(){ float h=vP.y; vec3 c= h<.08? mix(bot,mid,smoothstep(-.05,.08,h)) : mix(mid,top,smoothstep(.08,.55,h)); gl_FragColor=vec4(c,1.); }' }));
+S.add(sky);
+S.fog = new THREE.Fog('#ffb38a', 45, 140);
+// sun disc low on the horizon
+const sunDisc = new THREE.Mesh(sph, new THREE.MeshBasicMaterial({ color: '#fff0a8', fog: false })); sunDisc.scale.set(6, 6, .5); sunDisc.position.set(18, 4, -110); S.add(sunDisc);
+// sky stars (appear at night)
+const skyStars = []; for (let i = 0; i < 70; i++) { const s = new THREE.Mesh(sph, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, fog: false })); const a = (hash(i) - .5) * 2.2, e = .12 + hash(i + 50) * .9; s.position.set(Math.sin(a) * 120 * Math.cos(e), Math.sin(e) * 120, -Math.cos(a) * 120 * Math.cos(e)); s.scale.setScalar(.25 + hash(i + 9) * .35); S.add(s); skyStars.push(s); }
+// clouds
+const clouds = []; for (let i = 0; i < 5; i++) { const g = new THREE.Group(); for (let k = 0; k < 4; k++) g.add(M(sph, new THREE.MeshBasicMaterial({ color: '#ffd6e6', transparent: true, opacity: .9, fog: false }), [k * 2.2 - 3.3, Math.sin(k * 2) * .6, 0], [2.2 - Math.abs(k - 1.5) * .4, 1.4, .6])); g.position.set(-40 + i * 22, 18 + hash(i) * 14, -95); S.add(g); clouds.push(g); }
+// skyline (distant toy buildings with windows)
+const winTexC = document.createElement('canvas'); winTexC.width = 64; winTexC.height = 128; const wx = winTexC.getContext('2d');
+wx.fillStyle = '#000'; wx.fillRect(0, 0, 64, 128); for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) if (hash(i * 9 + j) > .35) { wx.fillStyle = '#ffd27a'; wx.fillRect(6 + i * 15, 6 + j * 15, 9, 10); }
+const winTex = new THREE.CanvasTexture(winTexC);
+const bldM = []; const bcol = ['#8f7fe0', '#e888b8', '#6fa8e8', '#b98ae8', '#f09aa0'];
+for (let i = 0; i < 16; i++) {
+  const w = 5 + hash(i) * 5, h = 8 + hash(i + 3) * 22; const m = new THREE.MeshStandardMaterial({ color: bcol[i % 5], roughness: .9, emissive: '#ffd27a', emissiveMap: winTex, emissiveIntensity: 0 });
+  const b = M(box(w, h, 5, .4), m, [-48 + i * 6.6 + hash(i + 1) * 2, h / 2 - 6, -55 - hash(i + 7) * 15]); b.castShadow = false; S.add(b); bldM.push(m);
+}
+// terrace floor: terracotta tiles
+const fc = document.createElement('canvas'); fc.width = fc.height = 512; const fx = fc.getContext('2d');
+for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { fx.fillStyle = (i + j) % 2 ? '#f2a27a' : '#f7b993'; fx.fillRect(i * 64, j * 64, 64, 64); fx.strokeStyle = '#e48d68'; fx.lineWidth = 3; fx.strokeRect(i * 64, j * 64, 64, 64); }
+const ftex = new THREE.CanvasTexture(fc); ftex.wrapS = ftex.wrapT = THREE.RepeatWrapping; ftex.repeat.set(5, 5); ftex.colorSpace = THREE.SRGBColorSpace;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(36, 30), new THREE.MeshStandardMaterial({ map: ftex, roughness: .7 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; S.add(floor);
+// parapet wall at back and sides
+const parM = toy('#fff1e0', { clearcoat: 0, sheen: 0, roughness: .85 }), capM = toy('#7fd3c8');
+S.add(M(box(36, 1.6, .6, .1), parM, [0, .8, -7])); S.add(M(box(36.4, .3, .9, .1), capM, [0, 1.7, -7]));
+for (const sd of [-1, 1]) { S.add(M(box(.6, 1.6, 22, .1), parM, [sd * 12, .8, 4])); S.add(M(box(.9, .3, 22, .1), capM, [sd * 12, 1.7, 4])); }
+// water tank on stand (back left)
+const tank = new THREE.Group(); tank.position.set(-8.2, 0, -5.2); S.add(tank);
+for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) tank.add(M(new THREE.CylinderGeometry(.12, .12, 2.6, 10), toy('#5a6c88'), [x * 1.1, 1.3, z * 1.1]));
+tank.add(M(new THREE.CylinderGeometry(1.8, 1.8, 3.2, 40), toy('#4aa6ff'), [0, 4.2, 0])); tank.add(M(new THREE.CylinderGeometry(1.85, 1.85, .25, 40), toy('#2f7fd6'), [0, 5.9, 0]));
+tank.add(M(sph, toy('#2f7fd6'), [0, 6.0, 0], [1.6, .5, 1.6]));
+// potted plants
+function plant(x, z, s, pc, lc) { const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); S.add(g);
+  g.add(M(new THREE.CylinderGeometry(.6, .45, .9, 28), toy(pc), [0, .45, 0])); g.add(M(new THREE.CylinderGeometry(.66, .66, .16, 28), toy(pc), [0, .92, 0]));
+  for (let i = 0; i < 7; i++) g.add(M(sph, toy(lc), [(hash(i + x) - .5) * .7, 1.35 + hash(i + 2 + x) * .7, (hash(i + 5 + x) - .5) * .5], [.22, .5, .14], [0, i, (i - 3) * .35])); return g; }
+plant(5.6, -5.4, 1.4, '#ff7f5c', '#3fbf5a'); plant(7.4, -4.8, 1.0, '#ffd23a', '#4fd06a'); plant(-5.6, -5.6, 1.2, '#b388ff', '#3fbf5a');
+// sunflower-ish tall plant
+const flw = plant(9.0, -5.6, 1.6, '#ff9fc0', '#46c35b'); flw.add(M(sph, toy('#ffd23a'), [0, 2.6, 0], [.45, .45, .15])); flw.add(M(sph, toy('#a5672c'), [0, 2.6, .08], [.2, .2, .1]));
+// string lights across the back
+const bulbs = []; const bulbCols = ['#ff5f7f', '#ffd23a', '#5fd3ff', '#7dff8a', '#ff9a2a'];
+const wire = new THREE.CatmullRomCurve3([V(-12, 6.5, -6.8), V(-6, 5.2, -6.0), V(0, 6.2, -6.4), V(6, 5.0, -6.0), V(12, 6.5, -6.8)]);
+S.add(new THREE.Mesh(new THREE.TubeGeometry(wire, 80, .025, 6), toy('#333344')));
+for (let i = 0; i < 26; i++) { const p = wire.getPoint(i / 25); const m = new THREE.MeshStandardMaterial({ color: bulbCols[i % 5], emissive: bulbCols[i % 5], emissiveIntensity: 0, roughness: .3 }); const b = M(sph, m, [p.x, p.y - .2, p.z], [.13, .18, .13]); b.castShadow = false; S.add(b); bulbs.push(m); }
+const nightL = new THREE.PointLight('#ffc98a', 0, 30, 1.5); nightL.position.set(0, 5, -3); S.add(nightL);
+// cushions + low table (cosy rooftop)
+S.add(M(box(1.6, .5, 1.6, .25), toy('#ffd23a'), [6.0, .25, -2.6])); S.add(M(box(1.6, .5, 1.6, .25), toy('#7fc7ff'), [-6.4, .25, -2.2]));
+const table = new THREE.Group(); table.position.set(5.6, 0, 1.4); S.add(table);
+table.add(M(new THREE.CylinderGeometry(1.1, 1.1, .16, 32), toy('#c98a4b'), [0, 1.05, 0])); table.add(M(new THREE.CylinderGeometry(.18, .3, 1.0, 16), toy('#a8703a'), [0, .5, 0]));
+table.add(M(new THREE.CylinderGeometry(.42, .3, .28, 24), toy('#ffffff'), [-.2, 1.27, 0])); for (let i = 0; i < 4; i++) table.add(M(sph, toy(['#ff4f6a', '#ffd23a', '#7dff8a', '#5fd3ff'][i]), [-.35 + (i % 2) * .3, 1.42, -.1 + (i >> 1) * .2], [.1, .1, .1]));
+// rug
+S.add(M(new THREE.CylinderGeometry(3.8, 3.8, .04, 64), toy('#b9a6ff', { roughness: 1, clearcoat: 0 }), [-.4, .02, .5], [1, 1, .62]));
+
+// ---------------- CAST ----------------
+const lulu = makeLulu(), mochi = makeMochi(), pip = makePip();
+S.add(lulu.root, mochi.root, pip.root);
+const LU = V(-.4, 0, 0), MO = V(2.6, 0, .7), PI0 = V(-3.9, 0, -.6), RK = V(-1.9, 0, 1.6);
+// trunk tip marker
+const tipM = new THREE.Object3D(); tipM.position.set(.85, .35, .75); lulu.parts.trunk.add(tipM);
+// soot + fluff on Pip after boom
+const sootM = new THREE.MeshStandardMaterial({ color: '#222', transparent: true, opacity: 0, roughness: 1 });
+for (const p of [[.55, .55, .95], [-.6, -.1, .98], [.1, .75, .9]]) pip.head.add(M(sph, sootM, p, [.25, .18, .06]));
+const fluff = new THREE.Group(); pip.head.add(fluff); fluff.position.set(0, .95, 0);
+for (let i = 0; i < 7; i++) fluff.add(M(new THREE.ConeGeometry(.16, .7, 12), toy('#1f78e0'), [(i - 3) * .17, .15, (i % 2) * .1], [1, 1, 1], [0, 0, (i - 3) * -.28]));
+// Pip's remote control
+const remote = new THREE.Group(); pip.parts.wingR.add(remote); remote.position.set(.2, -1.1, .3);
+remote.add(M(box(.35, .5, .2, .06), toy('#ffd23a'))); const rBtn = new THREE.MeshBasicMaterial({ color: '#ff3030' }); remote.add(M(sph, rBtn, [0, .1, .11], [.09, .09, .04]));
+
+// Rocket on launch pad
+const rocket = new THREE.Group(); S.add(rocket);
+const rk = new THREE.Group(); rocket.add(rk);
+rk.add(M(new THREE.CylinderGeometry(.42, .5, 1.9, 32), toy('#f6f8fb'), [0, 1.55, 0]));
+rk.add(M(new THREE.ConeGeometry(.42, .8, 32), toy('#ff4f6a'), [0, 2.9, 0]));
+rk.add(M(new THREE.TorusGeometry(.2, .05, 12, 32), toy('#ffd23a'), [0, 1.85, .43]));
+rk.add(M(new THREE.CircleGeometry(.19, 32), new THREE.MeshPhysicalMaterial({ color: '#7fd3ff', roughness: .05, clearcoat: 1 }), [0, 1.85, .44]));
+for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; rk.add(M(box(.08, .7, .6, .04), toy('#ff4f6a'), [Math.sin(a) * .5, .85, Math.cos(a) * .5], [1, 1, 1], [0, a, 0])); }
+rk.add(M(new THREE.CylinderGeometry(.3, .38, .25, 24), toy('#8a96a8', { metalness: .5 }), [0, .5, 0]));
+const flame = new THREE.Mesh(new THREE.ConeGeometry(.3, 1.1, 20), new THREE.MeshBasicMaterial({ color: '#ffb02a', transparent: true, opacity: .9 })); flame.rotation.x = Math.PI; flame.position.y = -.15; rk.add(flame);
+const pad = new THREE.Group(); rocket.add(pad); pad.add(M(new THREE.CylinderGeometry(.9, 1.0, .3, 32), toy('#5a6c88'), [0, .15, 0])); for (let i = 0; i < 6; i++) pad.add(M(box(.2, .08, .1, .03), toy(i % 2 ? '#ffd23a' : '#222'), [Math.cos(i) * .85, .3, Math.sin(i) * .85], [1, 1, 1], [0, -i, 0]));
+const rocketParts = []; for (let i = 0; i < 8; i++) { const p = M(box(.25, .35, .08, .04), toy(i % 2 ? '#ff4f6a' : '#f6f8fb')); p.visible = false; S.add(p); rocketParts.push(p); }
+
+// Guest: GLIMMER, a tiny lost star (original)
+function makeGlimmer() {
+  const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
+  const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .42 : 1.0, a = i / 10 * Math.PI * 2 + Math.PI / 2; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  const starMat = toy('#ffd23a', { emissive: '#ffb800', emissiveIntensity: .6, roughness: .3 });
+  const g = new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: true, bevelSize: .18, bevelThickness: .2, bevelSegments: 6, curveSegments: 4 }); g.center();
+  const st = new THREE.Mesh(g, starMat); st.castShadow = true; body.add(st);
+  const face = new THREE.Group(); face.position.set(0, -.02, .36); body.add(face);
+  const lids = [];
+  for (const sd of [-1, 1]) {
+    const e = new THREE.Group(); e.position.set(sd * .2, .08, 0); face.add(e);
+    e.add(M(sph, toy('#ffffff', { roughness: .2, clearcoat: 1 }), [0, 0, 0], [.13, .16, .06]));
+    e.add(M(sph, new THREE.MeshPhysicalMaterial({ color: '#1b120e', roughness: .05, clearcoat: 1 }), [0, -.02, .04], [.09, .11, .03]));
+    e.add(M(sph, new THREE.MeshBasicMaterial({ color: '#fff' }), [-.03, .04, .07], [.03, .035, .01]));
+    lids.push(e);
+  }
+  for (const sd of [-1, 1]) face.add(M(sph, new THREE.MeshStandardMaterial({ color: '#ff7f9a', transparent: true, opacity: .7 }), [sd * .37, -.12, 0], [.09, .05, .02]));
+  const mo = M(sph, toy('#7a2f1f'), [0, -.17, .02], [.1, .02, .03]); face.add(mo);
+  // tear drops (sad phase)
+  const tears = []; for (const sd of [-1, 1]) { const t = M(sph, new THREE.MeshPhysicalMaterial({ color: '#9fdcff', roughness: .05, transmission: .3, transparent: true, opacity: .9 }), [sd * .22, -.1, .05], [.04, .06, .03]); face.add(t); tears.push(t); }
+  // glow halo sprite
+  const hc = document.createElement('canvas'); hc.width = hc.height = 128; const hx = hc.getContext('2d'); const gr = hx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,240,150,1)'); gr.addColorStop(.35, 'rgba(255,210,80,.55)'); gr.addColorStop(1, 'rgba(255,200,60,0)'); hx.fillStyle = gr; hx.fillRect(0, 0, 128, 128);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(hc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(4); root.add(halo);
+  const light = new THREE.PointLight('#ffd76a', 12, 9, 1.6); root.add(light);
+  return { name: 'Glimmer', root, body, head: face, starMat, halo, light, tears,
+    setEyes: o => lids.forEach(e => e.scale.y = Math.max(.08, o)), setMouth: o => { mo.scale.y = .02 + .09 * o; } };
+}
+const glim = makeGlimmer(); S.add(glim.root); glim.root.scale.setScalar(.75);
+// candy (payoff)
+const candy = new THREE.Group(); S.add(candy); candy.visible = false;
+candy.add(M(sph, toy('#ffd23a', { emissive: '#ffb800', emissiveIntensity: .4 }), [0, 0, 0], [.3, .24, .24]));
+for (const sd of [-1, 1]) candy.add(M(new THREE.ConeGeometry(.2, .3, 16), toy('#ff4f8a'), [sd * .38, 0, 0], [1, 1, 1], [0, 0, sd * Math.PI / 2]));
+
+// ---------------- particles ----------------
+const smoke = [];
+for (let i = 0; i < 26; i++) { const m = new THREE.MeshStandardMaterial({ color: '#efeaf7', transparent: true, opacity: 0, roughness: 1 }); const s = new THREE.Mesh(sph, m); S.add(s); smoke.push({ s, m, dir: V(hash(i) - .5, hash(i + 9) * .8 + .2, hash(i + 17) - .5).normalize(), sp: 2 + hash(i + 4) * 3, sz: .5 + hash(i + 2) * .8 }); }
+const wisps = []; for (let i = 0; i < 5; i++) { const m = new THREE.MeshStandardMaterial({ color: '#d8d2e6', transparent: true, opacity: 0, roughness: 1 }); const s = new THREE.Mesh(sph, m); S.add(s); wisps.push({ s, m }); }
+const sneeze = []; for (let i = 0; i < 16; i++) { const m = new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0, roughness: 1 }); const s = new THREE.Mesh(sph, m); S.add(s); sneeze.push({ s, m, d: V(hash(i + 3) - .5, hash(i + 8) * .6 + .5, hash(i + 1) * .6 + .3).normalize() }); }
+const starG = (() => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .1 : .24, a = i / 10 * Math.PI * 2 + Math.PI / 2; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ExtrudeGeometry(sh, { depth: .06, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2 }); })();
+const dz = []; for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(starG, new THREE.MeshBasicMaterial({ color: '#ffe14a' })); s.visible = false; S.add(s); dz.push(s); }
+const sparkG = new THREE.OctahedronGeometry(.12, 0); const sparks = [];
+for (let i = 0; i < 40; i++) { const s = new THREE.Mesh(sparkG, new THREE.MeshBasicMaterial({ color: i % 3 ? '#fff6a8' : '#ffffff', transparent: true, fog: false })); s.visible = false; S.add(s); sparks.push(s); }
+const heart = []; for (let i = 0; i < 24; i++) { const s = new THREE.Mesh(starG, new THREE.MeshBasicMaterial({ color: i % 2 ? '#ffe14a' : '#ff9ac0', fog: false })); s.visible = false; S.add(s); heart.push(s); }
+
+// ---------------- events / sfx ----------------
+const SFX = []; const ev = (t, k) => SFX.push([+t.toFixed(3), k]);
+// find the CHHOO peak in line 9
+const e9 = LN[9].env; let pk = Math.floor(e9.length * .6); for (let k = pk; k < e9.length; k++) if (e9[k] > e9[pk]) pk = k;
+let ch0 = pk; while (ch0 > Math.floor(e9.length * .5) && e9[ch0 - 1] > .25) ch0--;
+const T = {
+  bonk: .62, grab: LS(3) + 1.6, escape: LE(4) - .1, pipIn: LS(6) - .7, rkPop: LS(6) - .4, glimToRk: LS(6) + 2.2,
+  launch: LE(6) + .15, boom: LE(6) + .95, land: LE(6) + 2.1, sneeze: LS(9) + ch0 / 30, candy: LE(11) - .45, end: LE(11) + .85 };
+T.sky = T.sneeze + 1.3;
+ev(0, 'whistle'); ev(T.bonk, 'bonk'); ev(T.bonk + .05, 'boing'); ev(T.bonk + .3, 'twinkle');
+ev(LS(1) - .15, 'sparkle'); ev(LS(2) - .1, 'whoosh');
+ev(LS(3) - .7, 'slide'); ev(LS(3) - .2, 'boing'); ev(T.grab - .15, 'whoosh'); ev(T.grab, 'catch'); ev(LS(4) - .1, 'squeak');
+ev(T.escape, 'zip'); ev(T.escape + .5, 'pop'); ev(LS(5) + .1, 'whoosh');
+ev(T.pipIn, 'slide'); ev(T.rkPop, 'pop'); ev(T.rkPop + .05, 'ding'); ev(T.glimToRk - .2, 'zip'); ev(T.glimToRk + .3, 'click');
+const cd = LE(6) - 1.9; for (let k = 0; k < 3; k++) ev(cd + k * .65, 'beep');
+ev(T.launch - .3, 'click'); ev(T.launch, 'launch'); ev(T.boom, 'boom'); ev(T.boom + .5, 'twinkle'); ev(T.land - .2, 'whoosh'); ev(T.land, 'catch');
+ev(LS(7) - .2, 'whoosh'); ev(LS(8) - .2, 'whoosh'); ev(LS(8) + .4, 'sad');
+ev(LS(9) - .2, 'whoosh'); ev(T.sneeze, 'sneeze'); ev(T.sneeze + .05, 'launch'); ev(T.sneeze + .4, 'thud'); ev(T.sky - .1, 'chime'); ev(T.sky + .1, 'sparkle');
+ev(LS(10) + .8, 'twinkle'); ev(LS(10) + 1.0, 'sparkle'); ev(LS(11) - .2, 'whoosh'); ev(T.candy - .4, 'twinkle'); ev(T.candy + .5, 'catch'); ev(T.candy + .6, 'giggle');
+ev(T.end, 'sparkle'); ev(T.end + .1, 'whoosh'); ev(TOTAL - .9, 'pop');
+window.getSFX = () => SFX.sort((a, b) => a[0] - b[0]);
+
+// ---------------- camera shots ----------------
+const H1 = V(.9, 3.6, 1.4);  // Glimmer hover spot by Lulu
+const SKY = V(1.2, 15, -16);
+const shots = [
+  [0, V(-.4, 2.2, 10.5), V(-.4, 4.6, 0), 46, .15, 'cut'],
+  [T.bonk + .7, V(-.2, 3.6, 8.4), V(-.2, 3.4, 0), 38, .3, 'whip'],
+  [LS(1) - .1, V(.6, 3.7, 8.6), V(.6, 3.3, 1.2), 36, .3, 'whip'],
+  [LS(2) - .1, V(.3, 3.4, 10.8), V(.3, 2.9, .4), 40, .2, 'whip'],
+  [LS(3) - .8, V(3.0, 3.1, 9.2), V(2.8, 2.7, .7), 38, .2, 'whip'],
+  [T.grab - .3, V(1.2, 3.4, 12.4), V(1.2, 2.7, .4), 42, .1, 'cut'],
+  [LS(4) - .1, V(2.4, 3.4, 9.6), V(2.4, 3.0, 1.0), 36, .3, 'whip'],
+  [LS(5) - .1, V(1.0, 3.3, 12.0), V(1.0, 2.7, .4), 42, .15, 'whip'],
+  [T.pipIn - .05, V(-2.4, 3.6, 13.4), V(-2.4, 2.9, 0), 44, .1, 'cut'],
+  [T.glimToRk + .1, V(-2.3, 3.6, 10.6), V(-2.3, 3.0, 1.0), 38, .3, 'whip'],
+  [T.launch - .4, V(-1.2, 1.6, 14.5), V(-1.6, 4.6, 0), 48, 0, 'cut'],
+  [LS(7) - .2, V(-3.4, 3.5, 9.4), V(-3.6, 3.1, -.6), 36, .25, 'whip'],
+  [LS(8) - .2, V(.3, 3.5, 9.8), V(.2, 3.2, 1.0), 38, .3, 'whip'],
+  [LS(9) - .2, V(-.1, 3.6, 12.5), V(-.1, 3.6, 0), 42, .35, 'cut'],
+  [T.sneeze - .05, V(0, 1.8, 14.5), V(.2, 6.5, -3), 52, .05, 'cut'],
+  [LS(10) - .35, V(0, 2.6, 8.5), V(1.0, 12.5, -16), 50, .1, 'cut'],
+  [LS(11) - .2, V(2.2, 3.3, 9.8), V(2.2, 2.9, .7), 38, .25, 'whip'],
+  [T.end, V(-.6, 3.4, 16.4), V(-.6, 2.7, 0), 45, .08, 'whip'],
+];
+const WHIP = .28;
+function shotCam(i, t) { const s = shots[i], e = (shots[i + 1] ? shots[i + 1][0] : TOTAL), k = sm((t - s[0]) / (e - s[0])); const p = s[1].clone().lerp(s[2], s[4] * k); return { p, q: s[2].clone(), f: s[3] }; }
+let blurPx = 0;
+function camera(t) {
+  let i = 0; while (i + 1 < shots.length && shots[i + 1][0] <= t) i++;
+  let c = shotCam(i, t); blurPx = 0;
+  if (shots[i][5] === 'whip' && i > 0 && t - shots[i][0] < WHIP) { const k = (t - shots[i][0]) / WHIP, kk = sm(k), pv = shotCam(i - 1, shots[i][0]); c = { p: pv.p.lerp(c.p, kk), q: pv.q.lerp(c.q, kk), f: lerp(pv.f, c.f, kk) }; blurPx = Math.sin(Math.PI * k) * 14; }
+  // sneeze shot: tilt up following Glimmer into the sky
+  if (i === 14) { const k = ramp(t, T.sneeze + .1, T.sky); c.q.lerp(V(.8, 11, -12), k); c.f = lerp(52, 56, k); }
+  let sh = 0; sh += t > T.boom ? Math.max(0, 1 - (t - T.boom) / .9) * .55 : 0; sh += (t > T.bonk && t < T.bonk + .3) ? .12 : 0; sh += (t > T.launch - .5 && t < T.boom) ? .05 : 0; sh += (t > T.sneeze && t < T.sneeze + .5) ? .25 * (1 - (t - T.sneeze) / .5) : 0;
+  if (sh) { c.p.x += Math.sin(t * 91) * sh; c.p.y += Math.sin(t * 73 + 1) * sh; c.q.x += Math.sin(t * 57) * sh * .5; }
+  c.p.x += Math.sin(t * .7) * .06; c.p.y += Math.sin(t * .9 + 1) * .05;
+  cam.position.copy(c.p); cam.fov = c.f; cam.updateProjectionMatrix(); cam.lookAt(c.q);
+}
+
+// ---------------- animation helpers ----------------
+function speaking(who, t) { for (const l of LN) if (l.who === who && t >= l.start && t < l.start + l.dur) { const f = Math.floor((t - l.start) * 30); return l.env[Math.min(f, l.env.length - 1)] || 0; } return -1; }
+function blink(t, seed) { const per = 2.4 + hash(seed) * 1.4; const ph = (t + hash(seed + 5) * per) % per; return ph < .14 ? Math.abs(ph - .07) / .07 : 1; }
+function hop(t, t0, d, h) { const u = (t - t0) / d; if (u < -.25 || u > 1.35) return { y: 0, sy: 1 };
+  if (u < 0) { const a = (u + .25) / .25; return { y: 0, sy: 1 - .18 * Math.sin(a * Math.PI / 2) }; }
+  if (u <= 1) return { y: 4 * h * u * (1 - u), sy: 1.12 - .12 * Math.abs(1 - 2 * u) };
+  const b = (u - 1) / .35; return { y: 0, sy: 1 - .2 * Math.sin(b * Math.PI) * (1 - b) }; }
+function base(rig, t, seed, talkAmp) {
+  const v = speaking(rig.name.toLowerCase(), t), talk = v >= 0;
+  rig.setMouth(talk ? v : 0); rig.setEyes(blink(t, seed));
+  const br = Math.sin(t * 2.4 + seed) * .025 + (talk ? v * .05 : 0);
+  rig.root.scale.set(1 - br * .5, 1 + br, 1 - br * .5);
+  rig.head.rotation.set(talk ? Math.sin(t * 7) * .05 * talkAmp : 0, Math.sin(t * .8 + seed) * .08, Math.sin(t * 1.1 + seed) * .07 + (talk ? Math.sin(t * 3.3) * .06 : 0));
+  return talk ? v : 0;
+}
+const face = (rig, x, z, tx, tz) => { rig.root.rotation.y = Math.atan2(tx - x, tz - z); };
+const bez = (a, b, k, h) => { const p = a.clone().lerp(b, k); p.y += Math.sin(k * Math.PI) * h; return p; };
+
+// ---------------- main frame ----------------
+let capKey = '';
+const COL = { lulu: '#ff4f8a', glimmer: '#f2a400', mochi: '#ff8a2a', pip: '#1f78e0' };
+const NAME = { lulu: 'Lulu', glimmer: 'Glimmer', mochi: 'Mochi', pip: 'Pip' };
+const tipW = new THREE.Vector3();
+window.frame = function (t) {
+  const boomed = t > T.boom;
+  // ---- sky: sunset -> dusk -> night ----
+  const N = ramp(t, LS(7) - 1, LE(8)) * .85 + ramp(t, T.sneeze, T.sky + 1) * .15;
+  skyU.top.value.set('#6a5fd8').lerp(C('#1a1850'), N); skyU.mid.value.set('#ff8fa8').lerp(C('#4a3a8f'), N); skyU.bot.value.set('#ffc76a').lerp(C('#8a5aa8'), N);
+  S.fog.color.set('#ffb38a').lerp(C('#3a2f70'), N);
+  sunDisc.position.y = 4 - N * 14; sunDisc.material.color.set('#fff0a8').lerp(C('#ff8a5a'), N);
+  sun.color.set('#ffd2a0').lerp(C('#8fa0ff'), N); sun.intensity = 2.4 - N * 1.3; sun.position.set(-6 + N * 2, 12, 8);
+  R.toneMappingExposure = .82 - N * .14; S.environmentIntensity = .9 - N * .45;
+  skyStars.forEach((s, i) => s.material.opacity = N * (.6 + .4 * Math.sin(t * 3 + i * 1.7)));
+  clouds.forEach((g, i) => { g.position.x = -40 + i * 22 + t * .25; g.children.forEach(m => m.material.color.set('#ffd6e6').lerp(C('#6a5aa8'), N)); });
+  bldM.forEach(m => m.emissiveIntensity = .2 + N * 1.0); bulbs.forEach((m, i) => m.emissiveIntensity = .4 + N * 2.2 * (.75 + .25 * Math.sin(t * 4 + i))); nightL.intensity = N * 40;
+
+  // ---- LULU ----
+  const lv = base(lulu, t, 1, 1);
+  let ly = 0; const lb = hop(t, T.bonk + .05, .35, .35); ly += lb.y;
+  lulu.parts.earL.rotation.y = Math.sin(t * 3) * .12; lulu.parts.earR.rotation.y = -Math.sin(t * 3 + .5) * .12;
+  let trX = Math.sin(t * 2) * .06, trZ = 0;
+  if (t > T.bonk && t < T.bonk + 1.6) { lulu.setEyes(1.25); lulu.head.rotation.z += Math.sin((t - T.bonk) * 9) * .12 * (1 - (t - T.bonk) / 1.6); }
+  if (lv > 0) { lulu.parts.earL.rotation.y += Math.sin(t * 9) * .15; lulu.parts.earR.rotation.y -= Math.sin(t * 9) * .15; }
+  // line 5: scold mochi then sorry bow
+  if (t > LS(5) && t < LE(5)) { const k = (t - LS(5)) / LN[5].dur; if (k > .45) { lulu.head.rotation.x += .25; lulu.root.rotation.x = .08; } }
+  // carrying Glimmer on trunk (line 8 -> sneeze)
+  if (t > T.land - .3 && t < T.sneeze) trX = -.35;
+  // sneeze build up
+  let lrx = 0;
+  if (t > LS(9) - .1 && t < T.sneeze) { const k = ramp(t, LS(9), T.sneeze); lulu.head.rotation.x -= .45 * k; trX = -.35 - .5 * k; lulu.setEyes(.25 + .2 * Math.sin(t * 6)); lulu.root.scale.y *= 1 + .06 * k; lrx = -.12 * k; }
+  if (t >= T.sneeze && t < T.sneeze + 1.5) { const k = (t - T.sneeze); lulu.head.rotation.x += .45 * Math.exp(-k * 4); trX = -1.4 * Math.exp(-k * 2.5); lulu.setEyes(.1); lrx = -.3 * Math.sin(Math.min(1, k / .4) * Math.PI / 2) * Math.exp(-k * 1.2); ly -= .25 * Math.exp(-k * 3); }
+  lulu.parts.trunk.rotation.x = trX + (lv > 0 ? Math.sin(t * 6) * .08 : 0); lulu.parts.trunk.rotation.z = trZ;
+  if (t > T.sky && t < T.end) { lulu.head.rotation.x -= .25 * ramp(t, T.sky, T.sky + .6) * (t < LS(11) ? 1 : 0); }
+  if (t > T.end) { lulu.parts.trunk.rotation.x = -1.0 + Math.sin(t * 8) * .3; ly += Math.abs(Math.sin(t * 6)) * .15; }
+  lulu.root.position.set(LU.x, ly, LU.z); lulu.root.scale.y *= lb.sy; lulu.root.rotation.x = lrx + (t > LS(5) + LN[5].dur * .45 && t < LE(5) ? .08 : 0);
+  let luT = [0, 10];
+  if (t > T.bonk + .5 && t < LS(3) - .6) luT = [H1.x + 1.2, H1.z + 3]; if (t > LS(3) - .6 && t < LS(5) + LN[5].dur * .45) luT = [MO.x, MO.z]; if (t > LS(5) + LN[5].dur * .45 && t < LE(5)) luT = [H1.x, H1.z + 2];
+  if (t > T.pipIn + .4 && t < T.boom) luT = [RK.x, RK.z + 2]; if (t > T.sky && t < LS(11)) luT = [1, 5];
+  face(lulu, LU.x, LU.z, luT[0], luT[1]);
+
+  // ---- MOCHI ----
+  const mv = base(mochi, t, 2, 1);
+  let mx = MO.x, my = 0; const inK = (t - (LS(3) - .9)) / .75;
+  if (inK < 0) mx = 9; else if (inK < 1) { mx = lerp(9, MO.x, eob(inK)); my = Math.abs(Math.sin(inK * Math.PI * 3)) * .5; }
+  mochi.parts.armL.rotation.set(0, 0, 0); mochi.parts.armR.rotation.set(0, 0, 0);
+  if (t > LS(3) - .2 && t < T.grab) { mochi.setEyes(1.3); mochi.parts.armL.rotation.x = -1.5 + Math.sin(t * 12) * .15; mochi.parts.armR.rotation.x = -1.5 - Math.sin(t * 12) * .15; }
+  const holding = t > T.grab && t < T.escape;
+  if (holding) { mochi.parts.armL.rotation.x = -1.35; mochi.parts.armR.rotation.x = -1.35; mochi.parts.armL.rotation.z = -.35; mochi.parts.armR.rotation.z = .35; if (t > LE(3) && t < LS(4) + .2) mochi.setMouth(1); mochi.head.rotation.x += .15; }
+  if (t > T.escape && t < LE(5)) { mochi.setEyes(1.2); mochi.head.rotation.z += .15; mochi.parts.armL.rotation.x = .8; mochi.parts.armR.rotation.x = .8; }
+  const mj = hop(t, T.boom + .05, .5, 1.1); my += mj.y;
+  // line 11: sweet look up, then "par mera candy?" pout
+  if (t > LS(11) && t < T.candy) { const k = (t - LS(11)) / LN[11].dur; mochi.head.rotation.x -= k < .5 ? .2 : 0; if (k > .55) { mochi.parts.armL.rotation.x = -.9; mochi.parts.armR.rotation.x = -.9; mochi.parts.armL.rotation.z = -.6; mochi.parts.armR.rotation.z = .6; mochi.head.rotation.z += .2; } }
+  if (t > T.candy) { mochi.parts.armL.rotation.x = -1.35; mochi.parts.armR.rotation.x = -1.35; mochi.parts.armL.rotation.z = -.35; mochi.parts.armR.rotation.z = .35; if (t > T.candy + .5) { mochi.setEyes(1.3); my += hop(t, T.candy + .6, .45, .6).y; } }
+  if (t > T.end) { mochi.parts.armR.rotation.set(0, 0, 2.4 + Math.sin(t * 9) * .4); }
+  mochi.parts.earL.rotation.z = .38 + Math.sin(t * 5) * .05; mochi.parts.earR.rotation.z = -.38 - Math.sin(t * 5 + 1) * .05; mochi.parts.tail.rotation.y = Math.sin(t * 3) * .3;
+  mochi.root.position.set(mx, my, MO.z); mochi.root.scale.y *= mj.sy;
+  let mT = [0, 10]; if (t < LS(3) + .2) mT = [LU.x, 3]; if (t > T.escape && t < LE(5)) mT = [LU.x, LU.z]; if (t > T.pipIn + .4 && t < T.boom + .8) mT = [RK.x, RK.z]; if (t > T.sky && t < LS(11)) mT = [1, -4];
+  face(mochi, mx, MO.z, mT[0], mT[1]); if (inK < 1 && inK > 0) mochi.root.rotation.y = -1.0;
+
+  // ---- PIP ----
+  const pv = base(pip, t, 3, 1.2);
+  let px = PI0.x, py = 0; const pinU = (t - T.pipIn) / .7;
+  if (pinU < 0) px = -13; else if (pinU < 1) { px = lerp(-13, PI0.x, eob(pinU)); pip.body.rotation.z = -.35 * (1 - pinU); } else pip.body.rotation.z = 0;
+  pip.parts.footL.rotation.x = pinU > 0 && pinU < 1 ? Math.sin(t * 30) * .5 : 0; pip.parts.footR.rotation.x = -pip.parts.footL.rotation.x;
+  const wf = pv > 0 ? Math.sin(t * 14) * .3 : 0;
+  pip.parts.wingL.rotation.set(0, 0, -.25 - wf); pip.parts.wingR.rotation.set(t > cd - .3 && t < T.boom ? -1.2 : 0, 0, .25 + wf);
+  remote.visible = t > LS(6) && !boomed; rBtn.color.set(Math.floor(t * 6) % 2 ? '#ff3030' : '#661010');
+  if (boomed) { pip.setEyes(lerp(1, .55, ramp(t, T.boom, T.boom + .4))); pip.body.rotation.z = Math.sin(t * 2.5) * .08; }
+  const j3 = hop(t, T.boom + .02, .55, 1.0); py += j3.y;
+  if (t > T.end) pip.parts.wingL.rotation.z = -1.9 + Math.sin(t * 9) * .3;
+  pip.root.position.set(px, py, PI0.z); pip.root.scale.y *= j3.sy;
+  let pT = [LU.x, LU.z + 3]; if (t > LS(6) + 1 && t < T.boom + 1) pT = [RK.x, RK.z]; if (t > T.sky && t < LS(11)) pT = [1, -4]; if (t > T.end) pT = [0, 12];
+  face(pip, px, PI0.z, pT[0], pT[1]);
+  fluff.visible = boomed; fluff.scale.setScalar(boomed ? eob(ramp(t, T.boom, T.boom + .3)) : .01); sootM.opacity = boomed ? .75 : 0;
+
+  // ---- ROCKET ----
+  const rs = eob(ramp(t, T.rkPop, T.rkPop + .35)); rocket.visible = t > T.rkPop; rocket.position.copy(RK); rocket.scale.setScalar(Math.max(.01, rs));
+  let ry = 0, rwob = 0; if (t > T.launch - .5 && t < T.launch) rwob = Math.sin(t * 60) * .04;
+  if (t > T.launch) { const u = t - T.launch; ry = 3.2 * u * u + .6 * u; rwob = Math.sin(u * 18) * .25 * u; }
+  rk.position.set(rwob, ry, 0); rk.rotation.z = rwob * 1.5; rk.rotation.y = t > T.launch ? (t - T.launch) * 9 : 0; rk.visible = !boomed;
+  flame.visible = t > T.launch - .05 && !boomed; flame.scale.set(1, .8 + Math.sin(t * 50) * .3, 1);
+  rocketParts.forEach((p, i) => { const u = t - T.boom; p.visible = u > 0 && u < 1.6; if (!p.visible) return; const a = i / 8 * Math.PI * 2; p.position.set(RK.x + Math.cos(a) * u * 2.6, RK.y + 3.4 + u * 3 - 6 * u * u, RK.z + Math.sin(a) * u * 1.5); p.rotation.set(u * 9 + i, u * 7, u * 5); });
+
+  // ---- GLIMMER ----
+  const gv = base(glim, t, 4, 1); glim.root.rotation.set(0, 0, 0);
+  let gp, gScale = .75, spin = 0;
+  const bob = Math.sin(t * 2.6) * .12;
+  lulu.root.updateMatrixWorld(true); tipM.getWorldPosition(tipW);
+  const onTip = tipW.clone().add(V(0, .55, .1));
+  const HM = V(MO.x, 2.35, MO.z + 1.15); // in Mochi's paws
+  const ON_RK = V(RK.x, 3.75, RK.z + .05);
+  if (t < T.bonk) { const k = t / T.bonk; gp = V(lerp(1.5, LU.x, k), lerp(10.5, 4.9, k * k), lerp(-3, .3, k)); spin = t * 14; }
+  else if (t < T.bonk + .7) { const k = (t - T.bonk) / .7; gp = bez(V(LU.x, 4.9, .3), H1, eob(k), 1.4); spin = (1 - k) * 6; }
+  else if (t < T.grab) gp = H1.clone().add(V(0, bob, 0));
+  else if (t < T.escape) { const k = clamp((t - T.grab) / .25); gp = H1.clone().lerp(HM, sm(k)); gp.x += Math.sin(t * 30) * .04 * (t > LS(4) ? 1 : 0); }
+  else if (t < T.glimToRk) { const k = clamp((t - T.escape) / .5); const HL = V(LU.x - 1.0, 4.4, .6); gp = bez(HM, HL, sm(k), 1.6).add(V(0, bob * k, 0)); spin = (1 - k) * 8;
+    if (t > LS(5) + .2) gp = HL.clone().add(V(0, bob, 0)); if (t > T.glimToRk - .5) gp = bez(HL, ON_RK, sm((t - (T.glimToRk - .5)) / .5), 1.2); }
+  else if (t < T.boom) gp = ON_RK.clone().add(rk.position);
+  else if (t < T.land) { const k = (t - T.boom) / (T.land - T.boom); const top = ON_RK.clone().add(V(0, 3.2 * Math.pow(T.boom - T.launch, 2) + .6 * (T.boom - T.launch), 0)); gp = bez(top, onTip, sm(k), 3); spin = (1 - k) * 15; }
+  else if (t < T.sneeze) gp = onTip.clone().add(V(0, bob * .4, 0));
+  else if (t < T.sky) { const k = clamp((t - T.sneeze) / (T.sky - T.sneeze)); gp = onTip.clone().lerp(SKY, 1 - Math.pow(1 - k, 2.2)); spin = (1 - k) * 20; gScale = lerp(.75, 1.6, k); }
+  else { gp = SKY.clone().add(V(0, bob * 2, 0)); gScale = 1.6 + .1 * Math.sin(t * 4); if (t > T.end) { gp = V(-2.3, 5.6, .2).lerp(SKY, 1 - eob(ramp(t, T.end, T.end + .5))); gScale = .8; } }
+  glim.root.position.copy(gp); glim.root.scale.setScalar(gScale * (1 + (gv > 0 ? Math.sin(t * 14) * .04 * gv : 0)));
+  glim.body.rotation.set(0, 0, spin + Math.sin(t * 2) * .12);
+  // face the camera
+  glim.root.lookAt(cam.position.x, glim.root.position.y, cam.position.z);
+  // glow: dims in line 8, bright after reaching sky
+  const dim = ramp(t, LS(8), LE(8)) * (1 - ramp(t, T.sneeze, T.sky));
+  const glow = (1 - .7 * dim) * (t > T.sky ? 1.6 : 1);
+  glim.starMat.emissiveIntensity = .7 * glow; glim.starMat.color.set('#ffd23a').lerp(C('#bfae8a'), dim * .7);
+  glim.halo.material.opacity = .42 * glow; glim.halo.scale.setScalar(2.8 + glow * 1.2 + Math.sin(t * 5) * .2); glim.light.intensity = 5 * glow;
+  glim.tears.forEach(x => x.visible = (t > LS(1) && t < LE(1)) || (t > LS(8) && t < T.sneeze));
+  glim.tears.forEach((x, i) => x.position.y = -.1 - ((t * .8 + i * .5) % 1) * .2);
+  if (t > T.sky && t < T.end) glim.setEyes(t % 3 < .15 ? .1 : 1.1);
+  // candy falls from the sky into Mochi's paws
+  candy.visible = t > T.candy - .6;
+  if (candy.visible) { const k = clamp((t - (T.candy - .6)) / 1.1); candy.position.copy(V(MO.x + .3, 9, MO.z + 1.2).lerp(V(MO.x, 2.45, MO.z + 1.2), sm(k))); candy.rotation.set(0, (1 - k) * 12, Math.sin(t * 3) * .2); if (t > T.end) candy.position.y = 2.45 + hop(t, T.candy + .6, .45, .6).y; }
+
+  // ---- particles ----
+  smoke.forEach((p, i) => { const u = (t - T.boom) / 2.4; if (u < 0 || u > 1) { p.m.opacity = 0; return; }
+    const c0 = V(RK.x, 4.2, RK.z); const r = p.sp * (1 - Math.pow(1 - u, 3)) * 1.1; p.s.position.copy(c0).addScaledVector(p.dir, r); p.s.position.y += u * 1.2;
+    p.s.scale.setScalar(p.sz * (.8 + u * 2.0)); p.m.opacity = .95 * (1 - u) ** 1.3; p.m.color.set(u < .08 ? '#fff2b0' : '#efeaf7'); });
+  // leftover smoke wisps drifting to Lulu's trunk (the tickle!)
+  wisps.forEach((w, i) => { const t0 = LS(9) - .6 + i * .45, u = (t - t0) / 1.6; if (u < 0 || u > 1 || t > T.sneeze) { w.m.opacity = 0; return; }
+    w.s.position.copy(V(RK.x + 1, 3.0 + i * .2, RK.z).lerp(tipW, u)); w.s.position.y += Math.sin(u * 9 + i) * .2; w.s.scale.setScalar(.25 + .1 * Math.sin(u * 6)); w.m.opacity = .7 * Math.sin(u * Math.PI); });
+  sneeze.forEach((p, i) => { const u = (t - T.sneeze) / 1.0; if (u < 0 || u > 1) { p.m.opacity = 0; return; } p.s.position.copy(tipW).addScaledVector(p.d, (1 - Math.pow(1 - u, 3)) * (2.5 + hash(i) * 2)); p.s.scale.setScalar(.3 + u * 1.1); p.m.opacity = .9 * (1 - u); });
+  dz.forEach((s, i) => { const on = (t > T.bonk && t < T.bonk + 1.6); s.visible = on; if (!on) return; const a = t * 4 + i / 5 * Math.PI * 2; s.position.set(LU.x + Math.cos(a) * 1.1, 4.7, Math.sin(a) * .7 + .3); s.rotation.set(0, a, t * 4); });
+  // Pip dizzy stars after boom
+  if (boomed && t < LE(7) + .5) dz.forEach((s, i) => { s.visible = true; const a = t * 3.5 + i / 5 * Math.PI * 2; s.position.set(PI0.x + Math.cos(a) * 1.1, 5.0 + py, PI0.z + Math.sin(a) * .7); s.rotation.set(0, a, t * 4); });
+  sparks.forEach((s, i) => {
+    let on = false; const ph = (t * 1.6 + hash(i) * 3) % 1;
+    if (t < T.bonk + .1 && i < 14) { on = true; const back = (i / 14) * 1.2; const k = clamp((t - back * .3) / T.bonk); s.position.set(lerp(1.5, LU.x, k) + (hash(i) - .5) * .5, lerp(10.5, 4.9, k * k) + back * 2, lerp(-3, .3, k)); }
+    if (t > LS(1) - .2 && t < LS(1) + 1.2 && i < 10) { on = true; s.position.copy(H1).add(V((hash(i + 1) - .5) * 2, (hash(i + 2) - .5) * 2, .4)); }
+    if (t > T.sneeze && t < T.sky + .3 && i < 24) { on = true; const k = clamp((t - T.sneeze - i * .03) / (T.sky - T.sneeze)); s.position.copy(onTip.clone().lerp(SKY, 1 - Math.pow(1 - k, 2.2))).add(V((hash(i) - .5) * .8, (hash(i + 5) - .5) * .8, 0)); }
+    if (t > T.candy - .6 && t < T.candy + .6 && i >= 24 && i < 34) { on = true; s.position.copy(candy.position).add(V((hash(i) - .5) * 1.2, (hash(i + 3)) * 1.5, .3)); }
+    if (t > T.end) { on = true; s.position.set((hash(i + 3) - .5) * 10 - .6, 1 + hash(i + 4) * 7, 1 + hash(i) * 2); }
+    s.visible = on; if (on) { s.scale.setScalar(Math.sin(ph * Math.PI) * 1.4 + .01); s.rotation.y = t * 3 + i; }
+  });
+  // heart of little stars in the sky around Glimmer
+  heart.forEach((s, i) => { const k = ramp(t, LS(10) + .7 + i * .03, LS(10) + 1.3 + i * .03); s.visible = k > 0 && t < T.end; if (!s.visible) return;
+    const a = i / 24 * Math.PI * 2; const hx = 16 * Math.pow(Math.sin(a), 3), hy = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
+    s.position.copy(SKY).add(V(hx * .2 * k, hy * .2 * k + .4, -.5)); s.scale.setScalar(3.2 * eob(k) * (1 + .15 * Math.sin(t * 6 + i))); s.lookAt(cam.position); });
+
+  document.getElementById('flash').style.opacity = t > T.boom && t < T.boom + .35 ? (1 - (t - T.boom) / .35) * .9 : 0;
+  camera(t);
+  document.getElementById('c').style.filter = blurPx > .5 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+
+  // captions
+  let cur = null; for (const l of LN) if (t >= l.start - .05 && t < l.start + l.dur + .35) cur = l;
+  const cap = document.getElementById('cap');
+  if (cur && t < T.end) {
+    cap.style.opacity = 1; const n = document.getElementById('name'), tx = document.getElementById('txt');
+    if (capKey !== cur.i) { capKey = cur.i; n.textContent = NAME[cur.who]; n.style.background = COL[cur.who]; tx.style.webkitTextStroke = `16px ${COL[cur.who]}`;
+      tx.innerHTML = cur.text.replace(/!(?=\S)/g, '! ').split(' ').map(w => `<b>${w}</b>`).join(' '); }
+    const ws = tx.querySelectorAll('b'), prog = clamp((t - cur.start) / (cur.dur * .92));
+    ws.forEach((w, k) => { const wt = (prog * ws.length) - k; const vis = wt > 0; w.style.opacity = vis ? 1 : 0; const pop = vis ? eob(clamp(wt * 2.2)) : 0; w.style.transform = `scale(${(.6 + .4 * pop).toFixed(3)}) translateY(${((1 - pop) * 14).toFixed(1)}px)`; });
+    const ap = eob(clamp((t - cur.start + .05) / .25)); cap.style.transform = `scale(${(.85 + .15 * ap).toFixed(3)})`;
+  } else cap.style.opacity = 0;
+  const E = document.getElementById('end'); const ek = eob(clamp((t - T.end - .15) / .4)); E.style.opacity = t > T.end ? 1 : 0; E.style.transform = `scale(${(.5 + .5 * ek).toFixed(3)}) rotate(${(Math.sin(t * 3) * 1.5).toFixed(2)}deg)`;
+  R.render(S, cam);
+};
+window.go = true;
+</script></body></html>
