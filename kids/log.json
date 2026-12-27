@@ -22,7 +22,7 @@
   "youtube_id": null,
   "facebook_id": "1220313260326238",
   "published": true,
-  "youtube_status": "upload failed: Zapier 429 Too Many Requests (2 attempts); needs re-upload",
+  "youtube_status": "upload failed: Zapier 429 Too Many Requests (3 attempts, last 2026-12-27 04:31 UTC); channel still has 0 videos; needs manual upload or later retry",
   "approved_by": "Nancy (chat, 2026-12-27)"
  }
 ]
