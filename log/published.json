@@ -2508,5 +2508,23 @@
   "youtube_id": "Gc0M7_yVOgs",
   "facebook_id": "1903153477801705",
   "via": "zapier"
+ },
+ {
+  "date": "2026-12-27",
+  "slug": "india-bangladesh-enclaves",
+  "title": "Why was one Indian farm 4 borders deep? #shorts",
+  "style": "F2 curious maps: clean dark slate, tilted 3D nested-border blobs (mint Bangladesh / amber India) zooming 4 levels with BANGLADESH>INDIA>BANGLADESH>INDIA panel; swaying 3D jute field + 7,000 m2 counter; world-atlas 50m India/Bangladesh map zooming to Cooch Behar with 162 illustrative enclave dots + counter; 51,549 people grid + no police/schools/papers icons; 3D chessboard with village houses + LEGEND pill -> typed 1711-1713 treaty card (twist); midnight clock 1 AUG 2015, all dots flip colours + 989 counter; YES/NO buttons ending. Inter 900 + JetBrains Mono, white outline captions; gen_synth dorian 96bpm",
+  "format": "curious map (India/Bangladesh enclaves: Dahala Khagrabari, world's only third-order enclave, ~7,000 m2 jute field, India in Bangladesh in India in Bangladesh, ceded 1 Aug 2015; 162 enclaves (111 Indian, 51 Bangladeshi) swapped at midnight 31 Jul 2015; 51,549 people (2010 census); no police/schools/IDs; chess-game legend vs 1711-1713 treaties; 989 chose India and relocated. Sources: Wikipedia 'Dahala Khagrabari', 'India-Bangladesh enclaves'; Migration Policy Institute)",
+  "format_id": "F2",
+  "voice": "en-IN-Priya:MAI-Voice-2.1",
+  "title_style": "question",
+  "hook_type": "impossible-sounding claim",
+  "accent": "amber #ffb23e + mint #36d399 (country pair)",
+  "duration": 47.3,
+  "published": "2026-12-27T13:31:14+05:30",
+  "youtube_id": "2ulI-W3EYos",
+  "facebook_id": "2647430282349782",
+  "first_comment": "UgyT4yh8mUOvcAZ3het4AaABAg",
+  "via": "zapier"
  }
 ]

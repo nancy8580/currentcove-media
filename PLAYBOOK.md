@@ -230,3 +230,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - #143 tughlaq-city-moved-1327 (India) published via Zapier `upload_video` at 20:51 IST (Gc0M7_yVOgs), first comment + FB (1903153477801705) done. Zapier worked first try (4th upload of this Pacific day, same as 23-25 Dec). 4 Shorts on 26 Dec IST. Whole run ~12 min.
 - orig.py got 3 Commons originals (Daulatabad Fort a view.JPG, Dowlat-a-bad.jpg, Daulata bad wit hill port.jpg) in ~4 min; lic.py licences in ~5 min. Start the first full render only after cred.json is final (credits are burned into the last frame).
 - Next Short (08:41 run, 27 Dec): Zapier will likely 429; schedule Metricool for 13:36 IST straight away. Can be world or India (#143 India, #142 India).
+
+## 36. Notes (27 Dec, 13:17 run — new variety rules in the scheduled prompt override sections 1, 5a, 12)
+- #144 india-bangladesh-enclaves (F2 curious maps, Priya, question title) published via Zapier `upload_video` at 13:31 IST (2ulI-W3EYos), first comment + FB (2647430282349782) done. Upload right after the 13:30 IST Pacific reset worked first try.
+- New log fields: format_id, voice, title_style, hook_type, accent, duration. Next Short must not be F2 (and not F1 if the one before counts as F1).
+- tools/enclave/enclave.html: reusable tilted-3D plane camera (P3), world-atlas 50m country drawing through it, nested-blob scenes. No Wikimedia needed for F2.
