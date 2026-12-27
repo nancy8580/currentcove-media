@@ -1,5 +1,5 @@
 {
- "live": false,
+ "live": true,
  "voices": {
   "mochi": {
    "provider": "google-tts:gemini-3.8-flash-lite-tts",
