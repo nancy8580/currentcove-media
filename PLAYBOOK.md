@@ -246,3 +246,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - tools/nathula/nathula.html: reusable F1 engine — procedural 3D terrain mesh (painter-sorted quads, slope shading, true contour lines via per-quad marching), camera keyframes, NATO-style unit markers, 3D artillery arcs + blasts, sightlines, HUD brackets. Guard path3 when a path has <2 points (fixed).
 - Andrew (en-US-Andrew:DragonHDLatestNeural, speed 1.08 + atempo ~1.14) works through Speko azure; ~125 words -> 50 s.
 - render.py now logs per-frame JS errors instead of dying; full render ~8 min (terrain is heavy), run nohup and poll.
+
+## 39. Notes (28 Dec, 19:17 run)
+- #147 berlin-airlift-1948 (first F5 archive documentary, Andrew, poppy red #ff5a4e, DM Serif Display + Courier Prime + Inter) published via Zapier `upload_video` at 19:39 IST (X4Ju98HcTIA), first comment + FB (937412909397504) done. 2 of 2 Shorts on 28 Dec IST. Next Short must not be F5 or F1.
+- archive.org works from the container (advancedsearch + /download, ~100 MB/s). FedFlix `111-adc-*` (US Army Signal Corps / NARA) films are federal = public domain. Make 1 fps contact sheets with ffmpeg drawtext to pick shots, and check every chosen shot's stills: source films cut mid-shot, so a "crowd" clip can turn into an identifiable close-up (happened at vittles 297-298 s: woman at a microphone; replaced).
+- tools/berlin/comp.py: reusable F5 compositor in pure Python/PIL (no browser): shot list per scene (src, in-point, weight, crop-x), 4:5 film panel with grade/grain/flicker/punch-ins, headline/lower-third/counter overlays, captions timed by chars; render ~2 min, then enc.sh (mix + 2-pass).

@@ -2566,5 +2566,25 @@
   "facebook_id": "1643013553783540",
   "first_comment": "Ugwbikwwjlrc8Tk-6u54AaABAg",
   "via": "zapier"
+ },
+ {
+  "date": "2026-12-28",
+  "slug": "berlin-airlift-1948",
+  "title": "The day a city was fed from the sky #shorts",
+  "style": "F5 archive documentary: real 1948 US Air Force / Signal Corps film (Operation Vittles, 111-ADC-10314; 111-ADC-7199) in a 4:5 film panel with sepia grade, grain, flicker, slow push + punch on cuts; blurred-film background; DM Serif Display headlines with one poppy-red word, Courier Prime labels (ARCHIVE FILM · US NATIONAL ARCHIVES, year counter 1948->1949, lower thirds), Inter captions below film; big serif counters (2,500,000 / 4,500 / 3 MIN / 1,398 / 12,941 / 250,000+ / 2,300,000); YES/NO pills; gen_story wonder score + synth SFX (prop drone, whooshes, ticks, low hits)",
+  "format": "archive documentary (Berlin blockade from 24 June 1948; 2.5 million West Berliners; 4,500 tons/day needed; one plane every 3 minutes; Easter Parade 16 Apr 1949: 1,398 flights, 12,941 tons in 24 h; twist: candy on handkerchief parachutes, 250,000+ by Jan 1949; blockade lifted 12 May 1949; ~2.3 million tons. Sources: Smithsonian NASM 'Supplying a City by Air'; NMUSAF 'Candy Bomber'; AF Historical Foundation 'April 16, 1949')",
+  "format_id": "F5",
+  "voice": "en-US-Andrew:DragonHDLatestNeural",
+  "title_style": "The day... statement",
+  "hook_type": "impossible-sounding claim",
+  "accent": "poppy red #ff5a4e (single)",
+  "fonts": "DM Serif Display + Courier Prime + Inter captions",
+  "opening_shot": "real 1948 film of a C-54 flying past, 2,500,000 counter on screen",
+  "duration": 47.55,
+  "published": "2026-12-28T19:39:17+05:30",
+  "youtube_id": "X4Ju98HcTIA",
+  "facebook_id": "937412909397504",
+  "first_comment": "Ugy25ksmLH_rk9-9GlB4AaABAg",
+  "via": "zapier"
  }
 ]
