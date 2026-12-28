@@ -240,3 +240,9 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - #145 operation-ashwamedh-1993 (F4 kinetic thriller, Priya, cyan accent, Anton+Inter) published via Zapier `upload_video` at 19:30 IST (EhRnnJfIKK0), first comment + FB (937186159422463) done. 2 of 2 Shorts on 27 Dec IST. Next Short must not be F4 or F2.
 - tools/ashwa/ashwa.html: reusable kinetic-thriller engine (offscreen canvas composite with glitch slices, flash cuts, zoom punches, word-by-word 3-word captions, side-view 737 + top-down cabin seat grid, radar scope from lat/long). No photos needed.
 - Sunday review written to log/weekly.md. YouTube Analytics lags ~2 days, so the last 2–3 days of Shorts have no rows yet.
+
+## 38. Notes (28 Dec, 13:17 run)
+- #146 nathu-la-1967 (F1 war room, Andrew voice, orange #ff6a13, Inter 900 + JetBrains Mono, direct-question hook) published via Zapier `upload_video` at 13:40 IST (pHWNc0iQSi8), first comment + FB (1643013553783540) done. Zapier worked first try right after the 13:30 IST reset. Next Short must not be F1 or F4 (last two: F4, F1).
+- tools/nathula/nathula.html: reusable F1 engine — procedural 3D terrain mesh (painter-sorted quads, slope shading, true contour lines via per-quad marching), camera keyframes, NATO-style unit markers, 3D artillery arcs + blasts, sightlines, HUD brackets. Guard path3 when a path has <2 points (fixed).
+- Andrew (en-US-Andrew:DragonHDLatestNeural, speed 1.08 + atempo ~1.14) works through Speko azure; ~125 words -> 50 s.
+- render.py now logs per-frame JS errors instead of dying; full render ~8 min (terrain is heavy), run nohup and poll.

@@ -2546,5 +2546,25 @@
   "facebook_id": "937186159422463",
   "first_comment": "UgxTqWRmADB5lUljqJN4AaABAg",
   "via": "zapier"
+ },
+ {
+  "date": "2026-12-28",
+  "slug": "nathu-la-1967",
+  "title": "At 14,200 ft, India out-gunned China in 1967 #shorts",
+  "style": "F1 war room: near-black #04080b, single accent signal orange #ff6a13 (India markers) vs pale steel #a9c4d6 (PLA markers), Inter 900 headlines + JetBrains Mono tactical labels; frame 1 full-bleed real photo of the Nathu La border post with INDIA vs CHINA / 1967 already on screen; procedural 3D terrain of the pass with contour lines (orange majors), dashed border along the crest, altitude counter 0->14,200 FT, Indian wire fence drawing along the crest; NATO-style unit boxes (2 GRENADIERS IN THE OPEN vs PLA MG), whistle ring + MG tracers + OPEN FIRE with shake; red-tinted casualty pings + ghost 1962 / AGAIN?; twist at ~55%: camera swings to Sebu La + Camel's Back OPs with dashed sightlines to every bunker (HIGH GROUND); artillery arcs + blasts, DAY 1->3 OF 3, PLA blind shots missing; 15 SEPT CEASEFIRE slam, Cho La marker with PLA pushed back ~3 KM; 88 vs ~340 counters with source line; end photo + YES/NO pills. HUD corner brackets + REC, flash/chroma/slice cuts + zoom punch at every cut, 3D ILLUSTRATION label; gen_dread (no bell) score + synth SFX",
+  "format": "war room (Nathu La, Sikkim, 14,200 ft, Sept 1967: Indian wire fence along the crest; 11 Sep scuffle with PLA commissar, whistle then MG fire on troops in the open; Indian OPs on Sebu La and Camel's Back gave observation, PLA guns lower and lacked observation; ~3 days of artillery, ceasefire 15 Sep; Cho La 1 Oct 1967, PLA pushed back nearly 3 km; Indian MoD (Lok Sabha) figures for both: 88 Indian killed, ~340 Chinese; Chinese figures lower. Sources: Wikipedia 'Nathu La and Cho La clashes'; ThePrint 1 Oct 2018; The Week 7 Sep 2026)",
+  "format_id": "F1",
+  "voice": "en-US-Andrew:DragonHDLatestNeural",
+  "title_style": "plain statement with a number",
+  "hook_type": "direct question",
+  "accent": "signal orange #ff6a13 (single, + steel #a9c4d6 for PLA markers)",
+  "fonts": "Inter 900 + JetBrains Mono",
+  "opening_shot": "real photo of Nathu La border post with INDIA vs CHINA 1967 headline",
+  "duration": 49.93,
+  "published": "2026-12-28T13:40:10+05:30",
+  "youtube_id": "pHWNc0iQSi8",
+  "facebook_id": "1643013553783540",
+  "first_comment": "Ugwbikwwjlrc8Tk-6u54AaABAg",
+  "via": "zapier"
  }
 ]
