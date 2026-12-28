@@ -31,6 +31,11 @@
    "provider": "google-tts:gemini-3.8-flash-lite-tts",
    "voice": "Leda",
    "fx": "asetrate=24000*1.38,aresample=24000,atempo=0.88,aecho=0.8:0.5:28:0.18"
+  },
+  "_guest_sprout": {
+   "provider": "google-tts:gemini-3.8-flash-lite-tts",
+   "voice": "Sadachbia",
+   "fx": "asetrate=24000*1.32,aresample=24000,atempo=0.9"
   }
  },
  "youtube_connection_id": "027bebf5-1fcb-8f94-96ff-185b6e3cda1f",
