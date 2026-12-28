@@ -1,0 +1,26 @@
+# Cinematic 3D engine (Current Cove standard since 28 Dec 2026)
+
+Nancy loved the Golden Gate / Tacoma Narrows reel and wants **this 3D quality in every reel**.
+`bridge_example.html` is that reel's full source. Copy it into a new tools/<slug>/ folder and
+swap the hero model and scenes; keep the whole rendering stack.
+
+Setup: `cd tools/<slug> && cp ../cine3d/package.json . && npm i` (three r170), copy fonts/, render.py, sfx.py, tighten.py.
+Voice: Speko TTS -> vo/raw.wav -> faster-whisper small.en word timestamps -> vo/words_raw.txt -> `python3 tighten.py 0.24 1.05` -> vo/timing.json.
+Stills first: `python3 render.py st/s "t1,t2,..."` (sets window.STILL so motion trails are off), LOOK at them, fix, then
+`python3 render.py out/video.mp4`. Mix IG (voice+SFX+ambience, no music) and YT (+ tools/music/gen_story.py score, sidechain-ducked), loudnorm -14.
+Final encode around 4.5 Mbps (`-b:v 4500k -maxrate 6000k -bufsize 9000k`, light hqdn3d) so files stay ~30 MB:
+Nancy could not download the 158 MB version.
+
+## The look (every 3D shot must have all of these)
+- Procedural, detailed hero model (art-deco tower setbacks, panel seams, rivets, grilles, railings, lamps) - never plain boxes. No car "boxes": at night show cars as headlight/taillight pairs only.
+- PBR materials with canvas-generated grime/rust/streak maps, roughness maps, normal-map grooves; wet road roughness ~0.16 + PMREM env map.
+- Shadows (PCFSoft), instancing for repeated parts (truss, suspenders, lamps, crowd of 26k), emissive lamps + UnrealBloom (0.8 / 0.6 / 0.8).
+- Wet reflective ground/water (three Water.js with generated normals), fake lamp reflection streaks on the road.
+- Atmosphere: FogExp2, sky shader with city glow and clouds, rain LineSegments around the camera, light cones under lamps, halos.
+- AfterimagePass for motion blur on moving shots; grade pass: chromatic aberration ~0.0007, vignette, film grain, teal shadows / warm highlights, ACES tone mapping.
+- Mode switch per scene (night storm / grey overcast recreation / golden hour) so each reel has 2-3 distinct lighting moods.
+- Camera: low, cinematic, slow push-ins; ride ON moving objects (camera rolled with the twisting deck); never a flat side-on wide shot of a thin object.
+- Mix in real public-domain archive footage where it exists (film band with blurred background, archive label), and label 3D recreations and exaggerations honestly (e.g. "SHOWN x3").
+- UI: top-left Inter 800 word-by-word captions with orange keywords, bottom-left big stat + unit, top chip "n/5 ----- LABEL".
+Reference frames: ref_opening.jpg, ref_tacoma.jpg, ref_gold.jpg.
+Performance: ~1.3 s per 1080x1920 frame on the 2-core CPU (swiftshader), so a 50 s reel renders in ~30 min. Run it in the background.
