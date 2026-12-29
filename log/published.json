@@ -2586,5 +2586,33 @@
   "facebook_id": "937412909397504",
   "first_comment": "Ugy25ksmLH_rk9-9GlB4AaABAg",
   "via": "zapier"
+ },
+ {
+  "num": 148,
+  "date": "2026-12-29",
+  "slug": "iron-pillar-no-rust",
+  "title": "This iron pillar hasn't RUSTED in 1,600 years #shorts",
+  "format": "F3 strange object: Delhi Iron Pillar (c.400 CE, Gupta era) still rust-free; originally at Udayagiri near Bhopal, moved ~700 years ago; 2002 IIT Kanpur (Balasubramaniam) explained a thin protective film (misawite, ~1/20 mm) helped by high phosphorus (~0.25%); fence 1997",
+  "style": "F3: cinematic 3D (cine3d engine) procedural Iron Pillar with lathe-modelled capital (rope ring, 28-rib bulb, beaded ring, two scalloped lotus tiers, square slabs), canvas iron maps with hug-polished waist band + inscription glyph bump, fence, cloister columns, ruined arch screen, Qutub Minar in haze, reflective puddle, rain/ripples, floodlights; moods night monsoon / golden dawn / grey smog; sledge-on-rollers recreation (golden hour, dust); macro + teal protective-film shell (shown x1000); 2 grey-paper collage cards (1905 PD photo + capital photo with typed slips; India map Udayagiri->Delhi ~560 km). Montserrat 900 + JetBrains Mono + Inter captions centred low, accent teal #3fe0c5. Opening: low rain push-in with 1,600 YEARS / NO RUST.",
+  "sources": [
+   "https://old.iupac.org/publications/ci/2005/2706/3_veazey.html",
+   "https://www.tribuneindia.com/2009/20090419/spectrum/main3.htm"
+  ],
+  "credits": [
+   "The Iron Pillar, Kutab Minar, Delhi - India Illustrated 1905, Univ. of Houston, PD",
+   "Details of the top of iron pillar, Qutub Minar, Delhi - Dennis G. Jarvis, CC BY-SA 2.0"
+  ],
+  "published": "2026-12-29 13:54 IST",
+  "youtube_id": "uOdabnHXOnk",
+  "via": "zapier",
+  "first_comment": "UgxQjkfP8QSyCEIBfG94AaABAg",
+  "facebook_id": "1570375959493737",
+  "format_id": "F3",
+  "voice": "en-US-Andrew:DragonHDLatestNeural",
+  "title_style": "short punchy hook, one CAPS word",
+  "hook_type": "impossible-sounding claim",
+  "accent": "#3fe0c5 teal",
+  "duration": 38.5,
+  "hero_3d": "Procedural Delhi Iron Pillar with detailed bell capital in the Quwwat-ul-Islam courtyard (arch screen, cloisters, Qutub Minar), plus pillar on a wooden sledge"
  }
 ]
