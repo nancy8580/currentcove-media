@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Fredoka;src:url(fredoka.woff2) format('woff2');font-weight:300 700}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Fredoka,sans-serif}
+#c{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 60%,rgba(40,30,80,.32) 100%)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#bug{position:absolute;left:34px;top:60px;display:flex;align-items:center;gap:14px;opacity:.93}
+#bug img{width:92px;height:92px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#bug span{color:#fff;font-weight:700;font-size:40px;-webkit-text-stroke:9px #ff8a2a;paint-order:stroke fill;letter-spacing:.5px}
+#cap{position:absolute;left:60px;right:60px;top:1385px;text-align:center}
+#name{display:inline-block;font-weight:700;font-size:40px;color:#fff;padding:6px 26px 8px;border-radius:40px;margin-bottom:14px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#txt{font-weight:700;font-size:74px;line-height:1.12;color:#fff;paint-order:stroke fill;-webkit-text-stroke:16px #ff8a2a;text-shadow:0 8px 0 rgba(0,0,0,.28)}
+#txt b{display:inline-block;font-weight:700;transform-origin:50% 80%}
+#count{position:absolute;left:0;right:0;top:330px;text-align:center;font-weight:700;font-size:260px;color:#fff;-webkit-text-stroke:30px #e8364f;paint-order:stroke fill;text-shadow:0 12px 0 rgba(0,0,0,.25);opacity:0}
+#end{position:absolute;left:0;right:0;top:230px;text-align:center;opacity:0}
+#end .q{font-weight:700;font-size:88px;color:#fff;-webkit-text-stroke:20px #2a7be0;paint-order:stroke fill;line-height:1.05;text-shadow:0 10px 0 rgba(0,0,0,.25)}
+#end .c{display:inline-block;margin-top:26px;font-weight:700;font-size:66px;color:#fff;background:#e8364f;padding:12px 44px 18px;border-radius:60px;box-shadow:0 8px 0 #a3203a}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="vig"></div><div id="flash"></div>
+<div id="bug"><img src="watermark.png"><span>Mochi &amp; Crew</span></div>
+<div id="count"></div>
+<div id="cap"><div id="name"></div><div id="txt"></div></div>
+<div id="end"><div class="q">Tumhara snowman<br>zinda ho jaye toh<br>kya karoge?</div><div class="c">Comment karo! &#x2193;</div></div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { makeLulu, makePip, makeKiwi, makeStage, toy, M, sph } from './characters.js';
+
+const TJ = await (await fetch('timing.json')).json();
+const LN = TJ.lines, TOTAL = TJ.TOTAL;
+const LS = i => LN[i].start, LE = i => LN[i].start + LN[i].dur;
+const { renderer: R, scene: S, camera: cam, sun } = await makeStage(document.getElementById('c'));
+sun.shadow.mapSize.set(1024, 1024); R.toneMappingExposure = .72;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const ramp = (t, a, b) => sm((t - a) / (b - a));
+const eob = x => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const C = c => new THREE.Color(c);
+function hash(n) { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
+const box = (w, h, d, r = .12) => new RoundedBoxGeometry(w, h, d, 4, r);
+
+// ---------------- KEY TIMES ----------------
+const T = {};
+T.shake = LE(0) + .05; T.stop = LS(1) + .35; T.wig = LS(1) + 1.7; T.pop = LE(1) + 1.35;
+T.sledIn = LS(5) - .3; T.hopOn = LS(5) + 1.35; T.launch = LE(5) + .1; T.boom = T.launch + 1.0; T.apex = T.boom + .6;
+T.blow = LE(7) + .25; T.catch = T.blow + 1.0;
+T.kFly = LE(9) + .1; T.kOut = T.kFly + 1.7; T.kDrift = T.kOut + .55; T.kPop = LS(10) + .5;
+T.end = LE(11) + .4;
+
+// ---------------- SET: snowy hilltop at sunset ----------------
+const skyU = { top: { value: C('#4f6fd8') }, mid: { value: C('#ff9fbf') }, bot: { value: C('#ffd59a') } };
+S.add(new THREE.Mesh(new THREE.SphereGeometry(150, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: skyU,
+  vertexShader: 'varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: 'uniform vec3 top,mid,bot; varying vec3 vP; void main(){ float h=vP.y; vec3 c= h<.12? mix(bot,mid,smoothstep(-.05,.12,h)) : mix(mid,top,smoothstep(.12,.6,h)); gl_FragColor=vec4(c,1.); }' })));
+S.fog = new THREE.Fog('#ffc8d8', 45, 140);
+const sunDisc = new THREE.Mesh(sph, new THREE.MeshBasicMaterial({ color: '#fff0b0', fog: false })); sunDisc.scale.set(7, 7, .5); sunDisc.position.set(30, 9, -110); S.add(sunDisc);
+const skyStars = []; for (let i = 0; i < 40; i++) { const s = new THREE.Mesh(sph, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8, fog: false })); const a = (hash(i) - .5) * 2.2, e = .45 + hash(i + 50) * .8; s.position.set(Math.sin(a) * 120 * Math.cos(e), Math.sin(e) * 120, -Math.cos(a) * 120 * Math.cos(e)); s.scale.setScalar(.25 + hash(i + 9) * .35); S.add(s); skyStars.push(s); }
+const clouds = []; for (let i = 0; i < 6; i++) { const g = new THREE.Group(); for (let k = 0; k < 4; k++) g.add(M(sph, new THREE.MeshBasicMaterial({ color: '#ffe2ee', fog: false }), [k * 2.2 - 3.3, Math.sin(k * 2) * .7, 0], [2.3 - Math.abs(k - 1.5) * .4, 1.3, .6])); g.position.set(-45 + i * 18, 22 + hash(i) * 18, -100); S.add(g); clouds.push(g); }
+// distant snowy mountains
+for (let i = 0; i < 8; i++) { const x = -70 + i * 20 + hash(i) * 8, h = 22 + hash(i + 3) * 16, z = -85 - hash(i + 5) * 10;
+  S.add(M(new THREE.ConeGeometry(16 + hash(i + 1) * 6, h, 6), toy('#8f9fe0', { clearcoat: 0, roughness: 1 }), [x, h / 2 - 4, z]));
+  S.add(M(new THREE.ConeGeometry((16 + hash(i + 1) * 6) * .42, h * .42, 6), toy('#ffffff', { clearcoat: 0, roughness: 1 }), [x, h - 4 - h * .21 + .01, z])); }
+// rolling snow hills
+const snowM = toy('#e8eeff', { clearcoat: .1, roughness: .7, sheenColor: C('#bcd2ff') });
+for (let i = 0; i < 7; i++) S.add(M(sph, snowM, [-60 + i * 20, -7, -48 - hash(i) * 15], [16 + hash(i + 2) * 8, 10 + hash(i + 4) * 5, 10]));
+// ground
+const gc = document.createElement('canvas'); gc.width = gc.height = 512; const gx = gc.getContext('2d');
+gx.fillStyle = '#f2f6ff'; gx.fillRect(0, 0, 512, 512);
+for (let i = 0; i < 1400; i++) { gx.fillStyle = hash(i) > .5 ? 'rgba(170,190,240,.18)' : 'rgba(255,255,255,.7)'; const r = 2 + hash(i + 7) * 6; gx.beginPath(); gx.arc(hash(i + 1) * 512, hash(i + 2) * 512, r, 0, 7); gx.fill(); }
+const gtex = new THREE.CanvasTexture(gc); gtex.wrapS = gtex.wrapT = THREE.RepeatWrapping; gtex.repeat.set(6, 6); gtex.colorSpace = THREE.SRGBColorSpace;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 70), new THREE.MeshStandardMaterial({ map: gtex, roughness: .85 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; S.add(ground);
+// pine trees with snow caps
+function pine(x, z, s) { const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); S.add(g);
+  g.add(M(new THREE.CylinderGeometry(.25, .32, 1.2, 12), toy('#8a5a2a'), [0, .6, 0]));
+  for (let k = 0; k < 3; k++) { const r = 1.6 - k * .42, y = 1.5 + k * 1.05; g.add(M(new THREE.ConeGeometry(r, 1.7, 20), toy(k % 2 ? '#2e9a5a' : '#3aae66'), [0, y, 0]));
+    g.add(M(new THREE.ConeGeometry(r * .62, .75, 20), snowM, [0, y + .5, 0])); }
+  return g; }
+pine(-7.5, -5.5, 1.35); pine(-11, -9, 1.7); pine(8.5, -6, 1.5); pine(12, -10, 1.9); pine(-15, -14, 2.0); pine(4.5, -13, 1.4); pine(-3.5, -15, 1.6);
+// snowy lumps + lanterns
+for (let i = 0; i < 14; i++) { const x = (hash(i + 40) - .5) * 26, z = -4 + hash(i + 41) * 3.5; if (Math.abs(x) < 6) continue; S.add(M(sph, snowM, [x, 0, z], [.8 + hash(i) * .9, .45 + hash(i + 2) * .3, .7])); }
+const lamps = [];
+for (const [x, z] of [[-5.6, -2.6], [6.6, -2.4]]) { const g = new THREE.Group(); g.position.set(x, 0, z); S.add(g);
+  g.add(M(new THREE.CylinderGeometry(.07, .09, 2.6, 10), toy('#5a4a6a'), [0, 1.3, 0]));
+  const b = M(sph, new THREE.MeshStandardMaterial({ color: '#ffd67a', emissive: '#ffb33a', emissiveIntensity: 2 }), [0, 2.75, 0], [.28, .32, .28]); g.add(b); lamps.push(b);
+  g.add(M(new THREE.ConeGeometry(.36, .25, 16), toy('#5a4a6a'), [0, 3.1, 0])); g.add(M(sph, snowM, [0, 3.2, 0], [.3, .1, .3])); }
+const warm = new THREE.PointLight('#ffb35a', 8, 10, 1.6); warm.position.set(-5.6, 2.8, -2.2); S.add(warm);
+// wooden sign "SNOW HILL"
+{ const g = new THREE.Group(); g.position.set(-6.4, 0, 1.2); g.rotation.y = .5; S.add(g);
+  g.add(M(new THREE.CylinderGeometry(.09, .09, 2, 10), toy('#a8703a'), [0, 1, 0]));
+  const c = document.createElement('canvas'); c.width = 512; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#c98a4b'; x.fillRect(0, 0, 512, 200); x.font = 'bold 96px Fredoka, sans-serif'; x.fillStyle = '#fff'; x.strokeStyle = '#7a4a1f'; x.lineWidth = 12; x.textAlign = 'center'; x.textBaseline = 'middle'; x.strokeText('SNOW HILL', 256, 104); x.fillText('SNOW HILL', 256, 104);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  g.add(M(box(1.9, .75, .12, .05), [toy('#c98a4b'), toy('#c98a4b'), toy('#c98a4b'), toy('#c98a4b'), new THREE.MeshStandardMaterial({ map: tx }), toy('#c98a4b')], [0, 2.0, 0]));
+  g.add(M(sph, snowM, [0, 2.4, 0], [1.0, .12, .1])); }
+
+// ---------------- positions ----------------
+const LU = V(-2.5, 0, .7), PI = V(3.3, 0, .5), FL = V(.2, 0, 1.6), KP = V(4.9, 0, -1.3), MC = V(1.6, 0, -1.7), SD = V(-5.0, 0, -.3);
+// Kiwi's snowy stump
+S.add(M(new THREE.CylinderGeometry(.42, .5, 1.5, 20), toy('#a8703a'), [KP.x, .75, KP.z])); S.add(M(sph, snowM, [KP.x, 1.52, KP.z], [.5, .14, .5]));
+// snowdrift where Kiwi lands
+const drift = M(sph, snowM, [SD.x, 0, SD.z], [1.7, 1.1, 1.4]); S.add(drift);
+
+// ---------------- Pip's SNOW MACHINE 3000 ----------------
+const mach = new THREE.Group(); mach.position.copy(MC); S.add(mach);
+mach.add(M(box(1.9, 1.7, 1.4, .2), toy('#ffd23a'), [0, .95, 0]));
+mach.add(M(box(1.95, .3, 1.45, .1), toy('#e8364f'), [0, .2, 0]));
+for (const sd of [-1, 1]) mach.add(M(new THREE.CylinderGeometry(.28, .28, .2, 24), toy('#333a55'), [sd * .65, .25, .75], [1, 1, 1], [Math.PI / 2, 0, 0]));
+const nozzleG = new THREE.Group(); nozzleG.position.set(-.5, 1.9, .2); mach.add(nozzleG);
+nozzleG.add(M(new THREE.CylinderGeometry(.28, .5, 1.5, 28), toy('#2a9fd0', { metalness: .2 }), [-.6, .2, 0], [1, 1, 1], [0, 0, 1.25]));
+nozzleG.add(M(new THREE.TorusGeometry(.5, .08, 12, 32), toy('#e8364f'), [-1.32, .48, 0], [1, 1, 1], [0, Math.PI / 2, -.32]));
+const nozzleTip = new THREE.Object3D(); nozzleTip.position.set(-1.4, .5, 0); nozzleG.add(nozzleTip);
+const dials = []; for (let i = 0; i < 2; i++) { const d = new THREE.Group(); d.position.set(-.4 + i * .7, 1.15, .71); mach.add(d); d.add(M(new THREE.CylinderGeometry(.22, .22, .05, 24), toy('#ffffff'), [0, 0, 0], [1, 1, 1], [Math.PI / 2, 0, 0])); d.add(M(box(.04, .18, .03, .01), toy('#222'), [0, .07, .04])); dials.push(d); }
+const btn = M(new THREE.CylinderGeometry(.2, .22, .14, 24), new THREE.MeshStandardMaterial({ color: '#ff3d7f', emissive: '#ff3d7f', emissiveIntensity: .6 }), [.85, 1.35, .55], [1, 1, 1], [0, 0, -Math.PI / 2]); mach.add(btn);
+const machLight = M(sph, new THREE.MeshStandardMaterial({ color: '#7fffd0', emissive: '#3fffb0', emissiveIntensity: 2 }), [.55, 1.9, .3], [.14, .14, .14]); mach.add(machLight);
+mach.add(M(sph, snowM, [.3, 1.83, 0], [.8, .1, .6]));
+
+// ---------------- ROCKET SLED 3000 ----------------
+const sled = new THREE.Group(); S.add(sled);
+sled.add(M(box(1.9, .25, 1.0, .1), toy('#e8364f'), [0, .45, 0]));
+for (const sd of [-1, 1]) { sled.add(M(box(2.0, .08, .1, .03), toy('#c0c8d8', { metalness: .6, roughness: .25 }), [0, .08, sd * .42]));
+  sled.add(M(new THREE.TorusGeometry(.22, .05, 10, 24, Math.PI), toy('#c0c8d8', { metalness: .6, roughness: .25 }), [1.0, .3, sd * .42], [1, 1, 1], [0, 0, -Math.PI / 2]));
+  sled.add(M(new THREE.CylinderGeometry(.04, .04, .35, 8), toy('#c0c8d8', { metalness: .6 }), [-.6, .25, sd * .42])); sled.add(M(new THREE.CylinderGeometry(.04, .04, .35, 8), toy('#c0c8d8', { metalness: .6 }), [.5, .25, sd * .42])); }
+sled.add(M(new THREE.CylinderGeometry(.26, .26, 1.1, 24), toy('#dfe6f0', { metalness: .4 }), [-1.0, .75, 0], [1, 1, 1], [0, 0, Math.PI / 2]));
+sled.add(M(new THREE.ConeGeometry(.26, .4, 24), toy('#ffd23a'), [-.25, .75, 0], [1, 1, 1], [0, 0, -Math.PI / 2]));
+for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; sled.add(M(box(.35, .05, .25, .02), toy('#ff8a2a'), [-1.45, .75 + Math.cos(a) * .3, Math.sin(a) * .3], [1, 1, 1], [a, 0, 0])); }
+const flame = new THREE.Group(); flame.position.set(-1.6, .75, 0); sled.add(flame);
+flame.add(M(new THREE.ConeGeometry(.24, 1.1, 20), new THREE.MeshBasicMaterial({ color: '#ffb33a', transparent: true, opacity: .9 }), [-.55, 0, 0], [1, 1, 1], [0, 0, Math.PI / 2]));
+flame.add(M(new THREE.ConeGeometry(.13, .6, 16), new THREE.MeshBasicMaterial({ color: '#fff6b0' }), [-.3, 0, 0], [1, 1, 1], [0, 0, Math.PI / 2]));
+// "3000" label
+{ const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.font = 'bold 76px Fredoka, sans-serif'; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('3000', 128, 52);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; sled.add(M(new THREE.PlaneGeometry(.9, .34), new THREE.MeshBasicMaterial({ map: tx, transparent: true }), [.2, .45, .51])); }
+
+// ---------------- GUEST: FLURRY (original shy little snowman) ----------------
+function makeFlurry() {
+  const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
+  const sn = toy('#f7fbff', { roughness: .55, clearcoat: .25, sheen: 1, sheenColor: C('#cfe4ff') });
+  body.add(M(sph, sn, [0, .8, 0], [.95, .85, .9]));
+  body.add(M(sph, sn, [0, 1.9, 0], [.7, .62, .66]));
+  for (let i = 0; i < 3; i++) body.add(M(sph, toy('#2a2f45', { roughness: .4 }), [0, 1.0 + i * .3 - .3 + (i == 2 ? .7 : 0) * 0, .86 - Math.abs(i - 1) * .04], [.08, .08, .05]));
+  for (let i = 0; i < 2; i++) body.add(M(sph, toy('#2a2f45', { roughness: .4 }), [0, 1.75 + i * .3, .64], [.07, .07, .05]));
+  // scarf
+  body.add(M(new THREE.TorusGeometry(.5, .14, 16, 40), toy('#2ab8c8'), [0, 2.38, 0], [1, 1, 1], [Math.PI / 2, 0, 0]));
+  const scarfTail = new THREE.Group(); scarfTail.position.set(.32, 2.35, .38); body.add(scarfTail);
+  scarfTail.add(M(box(.26, .75, .1, .05), toy('#2ab8c8'), [0, -.35, 0]));
+  for (let i = 0; i < 3; i++) scarfTail.add(M(box(.27, .08, .11, .02), toy('#ffd23a'), [0, -.15 - i * .22, 0]));
+  const head = new THREE.Group(); head.position.set(0, 2.95, 0); body.add(head);
+  head.add(M(sph, sn, [0, 0, 0], [.58, .55, .55]));
+  const lids = [];
+  for (const sd of [-1, 1]) { const e = new THREE.Group(); e.position.set(sd * .2, .1, .46); head.add(e);
+    e.add(M(sph, toy('#ffffff', { roughness: .2, clearcoat: 1 }), [0, 0, 0], [.13, .16, .07]));
+    e.add(M(sph, new THREE.MeshPhysicalMaterial({ color: '#1b120e', roughness: .05, clearcoat: 1 }), [0, -.02, .045], [.095, .115, .04]));
+    e.add(M(sph, new THREE.MeshBasicMaterial({ color: '#fff' }), [-.03, .045, .08], [.032, .036, .01])); lids.push(e); }
+  for (const sd of [-1, 1]) head.add(M(sph, new THREE.MeshStandardMaterial({ color: '#ff7f9a', transparent: true, opacity: .7 }), [sd * .34, -.1, .42], [.09, .05, .02]));
+  head.add(M(new THREE.ConeGeometry(.09, .5, 20), toy('#ff8a2a'), [0, -.04, .72], [1, 1, 1], [Math.PI / 2, 0, 0]));
+  const mo = M(sph, toy('#5a1f2f'), [0, -.25, .5], [.1, .02, .04]); head.add(mo);
+  // beanie
+  const hat = new THREE.Group(); hat.position.set(0, .36, 0); head.add(hat); hat.rotation.z = -.15;
+  hat.add(M(new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), toy('#ff5f8f'), [0, 0, 0], [.5, .42, .5]));
+  hat.add(M(new THREE.TorusGeometry(.48, .08, 12, 40), toy('#ffd2e2'), [0, .02, 0], [1, 1, 1], [Math.PI / 2, 0, 0]));
+  hat.add(M(sph, toy('#ffffff'), [0, .48, 0], [.14, .14, .14]));
+  // twig arms
+  const arms = []; const tw = toy('#8a5a2a', { roughness: .8 });
+  for (const sd of [-1, 1]) { const a = new THREE.Group(); a.position.set(sd * .6, 2.0, 0); body.add(a);
+    const g = new THREE.CylinderGeometry(.04, .055, .95, 8); g.translate(0, .47, 0);
+    const m = M(g, tw, [0, 0, 0], [1, 1, 1], [0, 0, -sd * 1.2]); a.add(m);
+    const f1 = M(new THREE.CylinderGeometry(.025, .03, .3, 6), tw, [sd * .55, .52, 0], [1, 1, 1], [0, 0, -sd * .4]); a.add(f1);
+    const f2 = M(new THREE.CylinderGeometry(.025, .03, .26, 6), tw, [sd * .72, .3, 0], [1, 1, 1], [0, 0, -sd * 1.9]); a.add(f2);
+    arms.push(a); }
+  return { name: 'Flurry', root, body, head, arms, hat, scarfTail,
+    setEyes: o => lids.forEach(e => e.scale.y = Math.max(.08, o)), setMouth: o => { mo.scale.y = .02 + .11 * o; } };
+}
+const fl = makeFlurry(); S.add(fl.root); fl.body.position.y = -1.7;
+// snow pile that becomes Flurry
+const pile = new THREE.Group(); pile.position.copy(FL); S.add(pile);
+for (let i = 0; i < 6; i++) pile.add(M(sph, snowM, [(hash(i) - .5) * 1.0, .3 + hash(i + 3) * .5, (hash(i + 5) - .5) * .6], [.7, .6, .6]));
+// Lulu's snow coat (hook)
+const coat = new THREE.Group(); S.add(coat);
+coat.add(M(sph, snowM, [0, 1.15, .1], [1.75, 1.45, 1.6])); coat.add(M(sph, snowM, [.6, 2.1, .4], [.8, .6, .8])); coat.add(M(sph, snowM, [-.7, 1.9, .2], [.9, .7, .8]));
+const headSnow = M(sph, snowM, [0, 1.05, -.05], [.85, .38, .8]);
+
+// ---------------- CAST ----------------
+const lulu = makeLulu(), pip = makePip(), kiwi = makeKiwi();
+S.add(lulu.root, pip.root, kiwi.root);
+lulu.head.add(headSnow);
+const tipM = new THREE.Object3D(); tipM.position.set(.85, .15, .7); lulu.parts.trunk.add(tipM);
+// soot on Pip after BOOM
+const sootM = new THREE.MeshStandardMaterial({ color: '#3a3a44', transparent: true, opacity: 0, roughness: .9 });
+for (const p of [[.55, -.2, .95], [-.6, .5, .9], [.1, .75, .85], [-.35, -.35, 1.0]]) pip.head.add(M(sph, sootM, p, [.24, .18, .08]));
+const smokeTuft = []; for (let i = 0; i < 3; i++) { const s = M(sph, new THREE.MeshStandardMaterial({ color: '#6a6a78', transparent: true, opacity: 0 }), [(i - 1) * .3, 1.1, 0], [.22, .22, .22]); pip.head.add(s); smokeTuft.push(s); }
+// Kiwi snow-coat: remember original colours of every Kiwi material
+const kMats = []; kiwi.root.traverse(o => { if (o.isMesh && o.material && o.material.isMeshPhysicalMaterial && o.material.color && (o.material.color.r+o.material.color.g+o.material.color.b) > .4 && !kMats.find(k => k.m === o.material)) kMats.push({ m: o.material, c: o.material.color.clone() }); });
+const kSnowCap = M(sph, snowM, [0, 1.0, 0], [.75, .3, .7]); kiwi.head.add(kSnowCap);
+
+// ---------------- particles ----------------
+const flakeG = new THREE.SphereGeometry(1, 8, 6);
+const NF = 260; const flakes = new THREE.InstancedMesh(flakeG, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .9 }), NF); S.add(flakes);
+const dm = new THREE.Object3D();
+const blast = []; for (let i = 0; i < 60; i++) { const s = new THREE.Mesh(sph, new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: i % 4 ? '#000000' : '#a8e8ff', emissiveIntensity: 1.2, roughness: .6 })); s.visible = false; S.add(s); blast.push(s); }
+const chunks = []; for (let i = 0; i < 24; i++) { const s = new THREE.Mesh(sph, snowM); s.visible = false; S.add(s); chunks.push({ s, d: V(hash(i) - .5, hash(i + 9) * .8 + .3, hash(i + 17) - .5).normalize() }); }
+const smoke = []; for (let i = 0; i < 26; i++) { const s = new THREE.Mesh(sph, new THREE.MeshStandardMaterial({ color: i % 3 ? '#8a8a9a' : '#c8c8d8', transparent: true, opacity: 0, roughness: 1 })); s.visible = false; S.add(s); smoke.push({ s, d: V(hash(i + 2) - .5, hash(i + 4) - .3, hash(i + 6) - .5).normalize() }); }
+const fire = []; for (let i = 0; i < 14; i++) { const s = new THREE.Mesh(sph, new THREE.MeshBasicMaterial({ color: i % 2 ? '#ffb33a' : '#ffe27a', transparent: true })); s.visible = false; S.add(s); fire.push({ s, d: V(hash(i + 12) - .5, hash(i + 14) - .5, hash(i + 16) - .5).normalize() }); }
+const wind = []; for (let i = 0; i < 46; i++) { const s = new THREE.Mesh(sph, new THREE.MeshBasicMaterial({ color: i % 3 ? '#ffffff' : '#cfeaff', transparent: true, opacity: .85 })); s.visible = false; S.add(s); wind.push(s); }
+const sparkG = new THREE.OctahedronGeometry(.12, 0); const sparks = [];
+for (let i = 0; i < 44; i++) { const s = new THREE.Mesh(sparkG, new THREE.MeshBasicMaterial({ color: i % 3 ? '#bff4ff' : (i % 2 ? '#ffe14a' : '#ffffff'), transparent: true, fog: false })); s.visible = false; S.add(s); sparks.push(s); }
+const starG = (() => { const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .1 : .24, a = i / 10 * Math.PI * 2 + Math.PI / 2; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ExtrudeGeometry(sh, { depth: .06, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2 }); })();
+const dz = []; for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(starG, new THREE.MeshBasicMaterial({ color: '#ffe14a' })); s.visible = false; S.add(s); dz.push(s); }
+// motion lines / ice crystal shiver bits around Kiwi
+const shiv = []; for (let i = 0; i < 6; i++) { const s = M(box(.04, .35, .04, .01), new THREE.MeshBasicMaterial({ color: '#9fd8ff' }), [0, 0, 0]); s.visible = false; S.add(s); shiv.push(s); }
+
+// ---------------- events / sfx ----------------
+const SFX = []; const ev = (t, k) => SFX.push([+t.toFixed(3), k]);
+ev(0, 'blast'); ev(LS(0) + .1, 'squeak'); ev(1.5, 'whoosh');
+ev(T.shake, 'shake'); ev(T.shake + .35, 'puff'); ev(T.shake + .55, 'puff');
+ev(T.stop - .05, 'click'); ev(T.stop, 'powerdown');
+ev(T.wig, 'rattle'); ev(T.wig + .1, 'sparkle'); ev(T.pop - .15, 'whoosh'); ev(T.pop, 'pop'); ev(T.pop + .05, 'chime'); ev(T.pop + .1, 'sparkle');
+ev(LS(2) + .2, 'squeak'); ev(LS(2) + 2.6, 'twinkle');
+ev(LS(3) - .15, 'flap'); ev(LS(3) + 1.1, 'flap'); ev(LS(3) + 1.8, 'giggle');
+ev(LS(4) + .3, 'twinkle'); ev(LS(4) + 2.4, 'jump');
+ev(T.sledIn, 'slide'); ev(T.sledIn + .7, 'thud'); ev(T.hopOn - .3, 'jump'); ev(T.hopOn, 'boing');
+ev(LS(5) + 2.2, 'beep'); ev(LS(5) + 2.9, 'beep'); ev(LS(5) + 3.6, 'lock');
+ev(T.launch, 'launch'); ev(T.launch + .1, 'whistle'); ev(T.boom, 'boom'); ev(T.boom + .4, 'whoosh');
+ev(LS(6) - .2, 'whistledown'); ev(T.boom + 1.8, 'thud');
+ev(LS(7) - .1, 'whoosh'); ev(T.blow - .45, 'inhale'); ev(T.blow, 'wind'); ev(T.catch - .1, 'boing'); ev(T.catch, 'sparkle');
+ev(LS(8) + .3, 'twinkle'); ev(LS(8) + 1.6, 'giggle'); ev(LS(8) + 2.2, 'whoosh');
+ev(LS(9) - .15, 'flap'); ev(LS(9) + .9, 'flap');
+ev(T.kFly, 'flap'); ev(T.kFly + .5, 'zip'); ev(T.kFly + .9, 'whirl'); ev(T.kOut, 'whistle'); ev(T.kDrift, 'poof'); ev(T.kDrift + .15, 'thud');
+ev(T.kPop, 'pop'); ev(T.kPop + .05, 'boing'); ev(LS(10) + 1.2, 'giggle');
+ev(LS(11) + .2, 'chatter'); ev(LS(11) + 1.5, 'chatter');
+ev(T.end, 'sparkle'); ev(T.end + .1, 'whoosh'); ev(TOTAL - .9, 'pop');
+window.getSFX = () => SFX.sort((a, b) => a[0] - b[0]);
+
+// ---------------- Flurry flight path ----------------
+const PAD = V(1.4, 0, 2.0);                       // sled stop
+const boomP = V(-.4, 9.5, .6), apexP = V(-1.0, 12.0, .6), catchP = V(-1.9, 6.4, .9);
+function flurryPos(t) {
+  if (t < T.hopOn - .35) return { p: FL.clone(), spin: 0 };
+  if (t < T.launch) { const k = clamp((t - (T.hopOn - .35)) / .35); const p = FL.clone().lerp(V(PAD.x + .15, .55, PAD.z), k); p.y = lerp(0, .55, k) + Math.sin(k * Math.PI) * 1.2; return { p, spin: 0 }; }
+  if (t < T.boom) { const k = (t - T.launch) / (T.boom - T.launch); const kk = k * k; const p = V(PAD.x + .15, .55, PAD.z).lerp(boomP, kk); p.x += Math.sin(k * Math.PI) * .8; return { p, spin: 0, ride: true }; }
+  if (t < T.apex) { const k = sm((t - T.boom) / (T.apex - T.boom)); return { p: boomP.clone().lerp(apexP, k), spin: (t - T.boom) * 9 }; }
+  if (t < T.blow + .4) { const k = clamp((t - T.apex) / (T.blow + .4 - T.apex)); const kk = k * k * .85 + k * .15; const p = apexP.clone().lerp(catchP, kk); p.x += Math.sin(k * 7) * .25; return { p, spin: (t - T.boom) * 5 }; }
+  if (t < T.catch) { const k = clamp((t - (T.blow + .4)) / (T.catch - T.blow - .4)); const p = catchP.clone(); p.y += Math.sin(k * Math.PI) * .9 - (1 - eob(k)) * .3; return { p, spin: (t - T.boom) * 5 * (1 - k) }; }
+  // floating & flying loops on Lulu's breeze
+  const u = t - T.catch; const amp = t < T.end ? 1 : .35; const endX = t > T.end ? 1.6 * ramp(t, T.end, T.end + .8) : 0;
+  const p = V(catchP.x + endX + Math.sin(u * 1.6) * 1.6 * amp, catchP.y + Math.sin(u * 2.3) * .55 * amp - (t > T.end ? 2.4 * ramp(t, T.end, T.end + .8) : 0), catchP.z + Math.cos(u * 1.6) * .6 * amp);
+  return { p, spin: 0, fly: true };
+}
+// Kiwi flight path
+const kHome = V(KP.x, 1.62, KP.z);
+function kiwiPos(t) {
+  if (t < T.kFly) return { p: kHome.clone(), r: 0 };
+  if (t < T.kFly + .7) { const k = sm((t - T.kFly) / .7); const p = kHome.clone().lerp(V(-1.6, 5.2, .7), k); p.y += Math.sin(k * Math.PI) * 1.2; return { p, r: 0, fly: true }; }
+  if (t < T.kOut) { const u = t - T.kFly - .7; const a = u * 11; return { p: V(-1.9 + Math.cos(a) * 1.1, 5.0 + u * 1.2 + Math.sin(a) * .5, .7 + Math.sin(a) * .5), r: a * 1.3, fly: true }; }
+  if (t < T.kDrift) { const k = (t - T.kOut) / (T.kDrift - T.kOut); const s = V(-1.9, 6.2, .7), e = V(SD.x, .5, SD.z); const p = s.lerp(e, k); p.y += Math.sin(k * Math.PI) * 1.4; return { p, r: (t - T.kFly) * 14, fly: true }; }
+  if (t < T.kPop) return { p: V(SD.x, -2, SD.z), r: 0 };
+  const k = clamp((t - T.kPop) / .4); return { p: V(SD.x, lerp(.2, 1.0, eob(k)) + Math.sin(k * Math.PI) * 1.0, SD.z + .25), r: 0 };
+}
+
+// ---------------- camera shots ----------------
+// [start, camPos, target, fov, push, kind, track?]
+const shots = [
+  [0, V(-.4, 3.6, 14.5), V(-1.2, 2.6, .4), 42, .2, 'cut'],
+  [LS(1) - .1, V(2.8, 3.6, 13.2), V(2.5, 2.7, .0), 40, .2, 'whip'],
+  [T.wig - .1, V(.4, 3.4, 13.0), V(.3, 2.3, 1.6), 40, .25, 'cut'],
+  [LS(2) - .1, V(.3, 3.2, 10.8), V(.2, 2.6, 1.6), 36, .2, 'cut'],
+  [LS(3) - .1, V(4.6, 4.0, 12.6), V(4.6, 3.4, -1.3), 36, .25, 'whip'],
+  [LS(4) - .1, V(.9, 1.6, 10.8), V(.3, 3.0, 1.6), 40, .2, 'whip'],
+  [T.sledIn, V(2.0, 3.6, 15.0), V(1.4, 2.4, 1.0), 42, .2, 'whip'],
+  [T.hopOn + .2, V(1.8, 2.8, 11.4), V(1.1, 2.2, 1.6), 38, .15, 'cut'],
+  [T.launch - .05, V(.6, 2.2, 15.5), V(0, 4, 0), 50, 0, 'cut', 'fl'],
+  [LS(6) - .1, V(0, 0, 0), V(0, 0, 0), 40, 0, 'cut', 'flClose'],
+  [LS(7) - .1, V(-1.8, 2.8, 12.4), V(-2.3, 3.0, .7), 40, .2, 'whip'],
+  [T.blow - .5, V(-.8, 1.6, 16.5), V(-1.6, 4.8, 0), 52, .1, 'cut'],
+  [LS(8) - .1, V(0, 0, 0), V(0, 0, 0), 40, 0, 'whip', 'flClose'],
+  [LS(9) - .1, V(4.6, 4.0, 12.6), V(4.6, 3.4, -1.3), 36, .25, 'whip'],
+  [T.kFly + .2, V(-.6, 3.6, 17.5), V(-1.6, 3.6, 0), 52, .08, 'cut'],
+  [LS(10) - .1, V(3.2, 3.4, 12.6), V(3.1, 2.9, .5), 38, .2, 'whip'],
+  [LS(11) - .1, V(-4.4, 3.9, 13.4), V(-4.9, 3.6, -.1), 38, .2, 'whip'],
+  [T.end, V(-1.4, 3.6, 22), V(-1.4, 4.6, 0), 48, .05, 'whip'],
+];
+const WHIP = .28;
+const flW = new THREE.Vector3(), flC = new THREE.Vector3();
+function shotCam(i, t) { const s = shots[i], e = (shots[i + 1] ? shots[i + 1][0] : TOTAL), k = sm((t - s[0]) / (e - s[0]));
+  if (s[6] === 'fl') { const tg = flC.clone(); tg.y = Math.max(3.5, tg.y); return { p: V(.6, Math.max(2.2, tg.y - 3.0), 15.5), q: tg, f: 50 }; }
+  if (s[6] === 'flClose') { const tg = flC.clone().add(V(0, .3, 0)); return { p: tg.clone().add(V(.6 + Math.sin(t * .5) * .3, -.6, 10.5 - k * 1.2)), q: tg, f: 40 }; }
+  const p = s[1].clone().lerp(s[2], s[4] * k); return { p, q: s[2].clone(), f: s[3] }; }
+let blurPx = 0;
+function camera(t) {
+  let i = 0; while (i + 1 < shots.length && shots[i + 1][0] <= t) i++;
+  let c = shotCam(i, t); blurPx = 0;
+  if (shots[i][5] === 'whip' && i > 0 && t - shots[i][0] < WHIP) { const k = (t - shots[i][0]) / WHIP, kk = sm(k), pv = shotCam(i - 1, shots[i][0]); c = { p: pv.p.lerp(c.p, kk), q: pv.q.lerp(c.q, kk), f: lerp(pv.f, c.f, kk) }; blurPx = Math.sin(Math.PI * k) * 14; }
+  let sh = 0; sh += t > T.boom ? Math.max(0, 1 - (t - T.boom) / .8) * .45 : 0; sh += (t > T.launch && t < T.boom) ? .06 : 0; sh += t > T.kDrift ? Math.max(0, 1 - (t - T.kDrift) / .4) * .2 : 0; sh += t > T.pop ? Math.max(0, 1 - (t - T.pop) / .3) * .1 : 0;
+  if (sh) { c.p.x += Math.sin(t * 91) * sh; c.p.y += Math.sin(t * 73 + 1) * sh; c.q.x += Math.sin(t * 57) * sh * .5; }
+  c.p.x += Math.sin(t * .7) * .06; c.p.y += Math.sin(t * .9 + 1) * .05;
+  cam.position.copy(c.p); cam.fov = c.f; cam.updateProjectionMatrix(); cam.lookAt(c.q);
+}
+
+// ---------------- animation helpers ----------------
+function speaking(who, t) { for (const l of LN) if (l.who === who && t >= l.start && t < l.start + l.dur) { const f = Math.floor((t - l.start) * 30); return l.env[Math.min(f, l.env.length - 1)] || 0; } return -1; }
+function blink(t, seed) { const per = 2.4 + hash(seed) * 1.4; const ph = (t + hash(seed + 5) * per) % per; return ph < .14 ? Math.abs(ph - .07) / .07 : 1; }
+function hop(t, t0, d, h) { const u = (t - t0) / d; if (u < -.25 || u > 1.35) return { y: 0, sy: 1 };
+  if (u < 0) { const a = (u + .25) / .25; return { y: 0, sy: 1 - .18 * Math.sin(a * Math.PI / 2) }; }
+  if (u <= 1) return { y: 4 * h * u * (1 - u), sy: 1.12 - .12 * Math.abs(1 - 2 * u) };
+  const b = (u - 1) / .35; return { y: 0, sy: 1 - .2 * Math.sin(b * Math.PI) * (1 - b) }; }
+function base(rig, t, seed, talkAmp) {
+  const v = speaking(rig.name.toLowerCase(), t), talk = v >= 0;
+  rig.setMouth(talk ? v : 0); rig.setEyes(blink(t, seed));
+  const br = Math.sin(t * 2.4 + seed) * .025 + (talk ? v * .05 : 0);
+  rig.root.scale.set(1 - br * .5, 1 + br, 1 - br * .5);
+  rig.head.rotation.set(talk ? Math.sin(t * 7) * .05 * talkAmp : 0, Math.sin(t * .8 + seed) * .08, Math.sin(t * 1.1 + seed) * .07 + (talk ? Math.sin(t * 3.3) * .06 : 0));
+  return talk ? v : 0;
+}
+const face = (rig, x, z, tx, tz) => { rig.root.rotation.y = Math.atan2(tx - x, tz - z); };
+
+// ---------------- main frame ----------------
+let capKey = '';
+const COL = { flurry: '#2a9fd0', pip: '#1f60c0', lulu: '#ff4f8a', kiwi: '#1fa83a' };
+const NAME = { flurry: 'Flurry', pip: 'Pip', lulu: 'Lulu', kiwi: 'Kiwi' };
+const tipW = new THREE.Vector3(), tmp = new THREE.Vector3(), nzW = new THREE.Vector3();
+window.frame = function (t) {
+  // sky slowly deepens toward dusk
+  const dusk = ramp(t, 0, TOTAL) * .6;
+  skyU.top.value.set('#4f6fd8').lerp(C('#2a2f8a'), dusk); skyU.mid.value.set('#ff9fbf').lerp(C('#c07fd8'), dusk);
+  skyStars.forEach((s, i) => s.material.opacity = clamp(dusk * 1.6 - .2) * (.6 + .4 * Math.sin(t * 3 + i * 1.7)));
+  clouds.forEach((g, i) => { g.position.x = ((-45 + i * 18 + t * .4 + 60) % 120) - 60; });
+  lamps.forEach((l, i) => l.material.emissiveIntensity = 1.6 + Math.sin(t * 5 + i) * .3);
+  // falling snow
+  for (let i = 0; i < NF; i++) { const sp = .5 + hash(i) * .6, y = 14 - ((t * sp + hash(i + 1) * 14) % 14); dm.position.set((hash(i + 2) - .5) * 26 + Math.sin(t * .8 + i) * .4, y, -8 + hash(i + 3) * 16); dm.scale.setScalar(.035 + hash(i + 4) * .05); dm.updateMatrix(); flakes.setMatrixAt(i, dm.matrix); }
+  flakes.instanceMatrix.needsUpdate = true;
+
+  // ---- machine ----
+  const blasting = t < T.stop;
+  mach.scale.set(1 + (blasting ? Math.sin(t * 40) * .02 : 0), 1 + (blasting ? Math.sin(t * 37) * .03 : 0), 1);
+  dials.forEach((d, i) => d.rotation.z = blasting ? t * (8 + i * 5) : 1.2 - i);
+  machLight.material.emissiveIntensity = blasting ? 2 + Math.sin(t * 20) * 1 : .2;
+  btn.position.x = .85 - (t > T.stop - .1 && t < T.stop + .2 ? .08 : 0);
+  nozzleG.rotation.z = blasting ? Math.sin(t * 6) * .05 : -.15;
+  mach.updateMatrixWorld(true); nozzleTip.getWorldPosition(nzW);
+
+  // ---- LULU ----
+  const lv = base(lulu, t, 1, 1);
+  lulu.parts.earL.rotation.y = Math.sin(t * 3) * .12; lulu.parts.earR.rotation.y = -Math.sin(t * 3 + .5) * .12;
+  if (lv > 0) { lulu.parts.earL.rotation.y += Math.sin(t * 9) * .15; lulu.parts.earR.rotation.y -= Math.sin(t * 9) * .15; }
+  let trX = Math.sin(t * 2) * .06 + (lv > 0 ? Math.sin(t * 6) * .1 : 0), ly = 0, luT = [0, 12], lRotZ = 0;
+  if (t < T.shake) { lulu.setEyes(t < LS(0) + 1.2 ? .25 : 1.2); lulu.head.rotation.z += Math.sin(t * 25) * .05; trX = -.7 + Math.sin(t * 14) * .25; luT = [LU.x + 2.5, 12]; }
+  const shakeK = t > T.shake && t < T.shake + .7 ? Math.sin((t - T.shake) * 50) * (1 - (t - T.shake) / .7) : 0;
+  lRotZ = shakeK * .12; lulu.head.rotation.y += shakeK * .4;
+  if (t > T.wig && t < LS(2)) { lulu.setEyes(1.3); luT = [FL.x, FL.z]; }
+  if (t > LS(2) && t < T.sledIn) luT = [FL.x, FL.z + 1];
+  if (t > T.launch && t < T.blow + .5) { luT = [flW.x, flW.z + 3]; lulu.head.rotation.x -= clamp((flW.y - 3) / 8) * .5; lulu.setEyes(1.3); }
+  // blowing: inhale (puff), then blow up with trunk raised
+  const inhale = ramp(t, T.blow - .55, T.blow - .05) * (1 - ramp(t, T.blow, T.blow + .25));
+  const blowing = t > T.blow && t < T.kOut + .1;
+  if (t > T.blow - .6 && t < T.end) { trX = -1.25 + Math.sin(t * 9) * .05; lulu.head.rotation.x -= .25; luT = [catchP.x + 1.5, catchP.z + 6]; }
+  if (blowing) { lulu.setEyes(.15); lulu.setMouth(0); }
+  if (t > T.end) { trX = -1.0 + Math.sin(t * 8) * .3; ly += Math.abs(Math.sin(t * 6)) * .12; luT = [0, 14]; }
+  if (speaking('lulu', t) >= 0 && t > LS(7) - .1) luT = [LU.x + 2, 12];
+  lulu.parts.trunk.rotation.x = trX;
+  lulu.root.position.set(LU.x, ly, LU.z); face(lulu, LU.x, LU.z, luT[0], luT[1]); lulu.root.rotation.z = lRotZ;
+  lulu.root.scale.x *= 1 + inhale * .12; lulu.root.scale.z *= 1 + inhale * .12;
+  lulu.root.updateMatrixWorld(true); tipM.getWorldPosition(tipW);
+  // snow coat
+  const coatK = 1 - ramp(t, T.shake, T.shake + .35);
+  coat.visible = coatK > .01; coat.position.set(LU.x, 0, LU.z); coat.scale.setScalar(Math.max(.01, coatK) * (1 + Math.sin(t * 25) * .01 * coatK));
+  headSnow.visible = t < T.shake + .2; headSnow.scale.set(.85, .38 * (t < T.shake ? 1 : .3), .8);
+
+  // ---- pile -> Flurry ----
+  const pileGrow = eob(ramp(t, T.shake + .3, T.shake + .9));
+  const wig = t > T.wig && t < T.pop ? (t - T.wig) / (T.pop - T.wig) : 0;
+  pile.visible = t > T.shake + .25 && t < T.pop;
+  pile.scale.set(Math.max(.01, pileGrow) * (1 + Math.sin(t * 30) * .06 * wig), Math.max(.01, pileGrow) * (1 + wig * .5 + Math.sin(t * 26) * .08 * wig), Math.max(.01, pileGrow));
+  pile.rotation.y = Math.sin(t * 18) * .1 * wig;
+
+  // ---- FLURRY ----
+  const fv = base(fl, t, 4, 1.4);
+  const fp = flurryPos(t); flW.copy(fp.p);
+  const appear = eob(ramp(t, T.pop, T.pop + .45));
+  fl.root.visible = t > T.pop;
+  fl.root.position.copy(fp.p); fl.root.position.y += 1.7 * Math.max(.01, appear);
+  fl.root.scale.multiplyScalar(Math.max(.01, appear));
+  let fRot = 0, fT = [0, 12];
+  fl.arms.forEach((a, i) => a.rotation.z = (i ? -1 : 1) * (Math.sin(t * 2 + i) * .1 + (fv > 0 ? Math.sin(t * 8 + i) * .25 : 0)));
+  fl.hat.rotation.z = -.15 + Math.sin(t * 3) * .05; fl.scarfTail.rotation.x = Math.sin(t * 4) * .1;
+  if (t > T.pop && t < LS(2) + 1.2) { fl.setEyes(t < T.pop + .9 ? .3 + .7 * ramp(t, T.pop + .5, T.pop + .9) : 1.2); fl.head.rotation.y += Math.sin(t * 3) * .3; }
+  if (t > LS(2) + 1.7 && t < LE(2)) { fl.arms.forEach((a, i) => a.rotation.z = (i ? -1 : 1) * (.9 + Math.sin(t * 10) * .25)); }
+  if (t > LS(3) && t < LE(3)) fT = [KP.x, KP.z];
+  if (t > LS(4) && t < LE(4)) { fT = [FL.x + 2.5, FL.z + 8]; fl.head.rotation.x -= .3; fl.arms[0].rotation.z = .3; fl.arms[1].rotation.z = -1.1 - Math.sin(t * 6) * .2; }
+  const fj = hop(t, LE(4) - .6, .4, .4); fl.root.position.y += fj.y; fl.root.scale.y *= fj.sy;
+  if (t > T.sledIn && t < T.hopOn - .35) fT = [PI.x, PI.z + 2];
+  if (fp.ride) { fl.setEyes(1.4); fl.setMouth(.8); fl.arms.forEach((a, i) => a.rotation.z = (i ? -1 : 1) * 2.2); fRot = -.25; }
+  if (fp.spin) { fRot = fp.spin; fl.setEyes(t < T.blow ? (Math.sin(t * 6) > 0 ? 1.4 : .3) : 1.2); fl.arms.forEach((a, i) => a.rotation.z = (i ? -1 : 1) * (1.6 + Math.sin(t * 18 + i * 2) * .6)); }
+  if (fp.fly) { fT = [fp.p.x + Math.cos((t - T.catch) * 1.6) * 3, fp.p.z + 6]; fl.arms.forEach((a, i) => a.rotation.z = (i ? -1 : 1) * (1.5 + Math.sin(t * 7 + i) * .3)); fRot = Math.cos((t - T.catch) * 1.6) * -.3; if (t > T.end) { fT = [0, 14]; fRot = 0; fl.arms[1].rotation.z = -2.3 - Math.sin(t * 9) * .4; } }
+  face(fl, fp.p.x, fp.p.z, fT[0], fT[1]); fl.root.rotation.z = fRot;
+  fl.root.updateMatrixWorld(true); fl.root.getWorldPosition(flC);
+
+  // ---- SLED ----
+  sled.visible = t > T.sledIn && t < T.boom;
+  if (sled.visible) {
+    if (t < T.launch) { const k = eob(clamp((t - T.sledIn) / .8)); sled.position.set(lerp(9, PAD.x, k), 0, PAD.z); sled.rotation.set(0, 0, 0); const hk = hop(t, T.hopOn - .05, .25, 0); sled.scale.set(1, hk.sy, 1); if (t > LS(5) + 2) sled.position.x += Math.sin(t * 50) * .03 * ramp(t, LS(5) + 2, T.launch); }
+    else { const k = (t - T.launch) / (T.boom - T.launch); const p = flurryPos(t).p; sled.position.set(p.x - .15, p.y - .55, p.z); sled.rotation.set(0, 0, Math.PI / 2 * sm(k * 2) * .85); sled.scale.set(1, 1, 1); }
+  }
+  flame.visible = t > T.launch && t < T.boom; flame.scale.set(1 + Math.sin(t * 60) * .25, 1 + Math.sin(t * 47) * .15, 1);
+
+  // ---- PIP ----
+  const pv = base(pip, t, 2, 1.2);
+  let pT = [0, 12], px = PI.x, py = 0, pz = PI.z;
+  const wf = pv > 0 ? Math.sin(t * 14) * .35 : Math.sin(t * 2.5) * .06;
+  pip.parts.wingL.rotation.z = -.25 - wf; pip.parts.wingR.rotation.z = .25 + wf;
+  if (t < T.stop + .3) { pT = [MC.x + 1, MC.z]; pip.parts.wingL.rotation.z = -.8 - Math.sin(t * 16) * .3; pip.setEyes(1.3); px = lerp(PI.x, MC.x + 1.6, ramp(t, LS(1), T.stop - .2)); pz = lerp(PI.z, MC.z + 1.3, ramp(t, LS(1), T.stop - .2)); }
+  if (t > T.stop - .1 && t < T.stop + .3) { pip.parts.wingL.rotation.z = -1.6; }
+  if (t >= T.stop + .3 && t < T.sledIn) { const k = ramp(t, T.stop + .3, T.stop + .9); px = lerp(MC.x + 1.6, PI.x, k); pz = lerp(MC.z + 1.3, PI.z, k); pT = [FL.x, FL.z]; }
+  if (t > T.wig && t < T.pop + 1) { pip.setEyes(1.3); pip.parts.wingL.rotation.z = -1.3; }
+  if (t > LS(5) && t < T.launch) { pT = [0, 12]; pip.parts.wingR.rotation.z = 1.2 + Math.sin(t * 10) * .4; }
+  if (t > T.launch && t < T.boom + 1.4) { pT = [flW.x, flW.z + 3]; pip.head.rotation.x -= .35; pip.setEyes(1.4); }
+  const pj = hop(t, T.boom + .05, .3, .4); py += pj.y;
+  if (t > T.boom + .3 && t < T.boom + 2.0) { pip.setEyes(.5); }
+  if (t > LS(10) && t < LE(10)) { pT = [PI.x - 4, 12]; pip.body.rotation.x = -.15 + Math.sin(t * 16) * .05; pip.parts.wingL.rotation.z = -1.2 - Math.sin(t * 18) * .4; pip.parts.wingR.rotation.z = 1.2 + Math.sin(t * 18) * .4; } else pip.body.rotation.x = 0;
+  if (t > T.blow && t < LS(10)) pT = [flW.x, flW.z + 3];
+  if (t > T.end) { pip.parts.wingR.rotation.z = 2.3 + Math.sin(t * 9) * .4; pT = [0, 14]; }
+  pip.root.position.set(px, py, pz); pip.root.scale.y *= pj.sy; face(pip, px, pz, pT[0], pT[1]);
+  sootM.opacity = t > T.boom + .15 ? .85 : 0;
+  smokeTuft.forEach((s, i) => { const u = t - T.boom - .15; s.material.opacity = u > 0 && u < 2.5 ? .7 * (1 - u / 2.5) : 0; s.position.y = 1.1 + u * .5 + i * .1; s.scale.setScalar(.2 + Math.max(0, u) * .12); });
+
+  // ---- KIWI ----
+  const kv = base(kiwi, t, 3, 1.4);
+  const kp = kiwiPos(t);
+  const flap = (kv > 0 || kp.fly) ? Math.sin(t * 24) * .55 + .4 : Math.sin(t * 3) * .05;
+  kiwi.parts.wingL.rotation.z = -.2 - flap; kiwi.parts.wingR.rotation.z = .2 + flap;
+  kiwi.head.rotation.x += kv > 0 ? Math.sin(t * 12) * .12 : 0;
+  let kT = [FL.x, FL.z + 2], ky = kp.p.y;
+  if (kv > 0 && !kp.fly) ky += Math.abs(Math.sin(t * 8)) * .25;
+  if (t > T.launch && t < T.kFly) kT = [flW.x, flW.z + 3];
+  if (speaking('kiwi', t) >= 0) kT = [kp.p.x - 2, 12];
+  if (t > LS(9) && t < LE(9)) { kiwi.root.position.y += 0; ky += Math.abs(Math.sin(t * 10)) * .35; }
+  kiwi.root.position.set(kp.p.x, ky, kp.p.z); face(kiwi, kp.p.x, kp.p.z, kT[0], kT[1]);
+  kiwi.root.rotation.z = kp.r ? Math.sin(kp.r) * .6 : 0; if (kp.r) kiwi.root.rotation.y += kp.r;
+  const coldK = t > T.kPop ? 1 : 0;
+  if (coldK) { kiwi.root.position.x += Math.sin(t * 60) * .04; kiwi.setEyes(t < T.kPop + .6 ? 1.4 : .7); kiwi.parts.wingL.rotation.z = -.05 + Math.sin(t * 50) * .05; kiwi.parts.wingR.rotation.z = .05 - Math.sin(t * 50) * .05; if (kv > 0) { kiwi.parts.wingL.rotation.z = -.4 - Math.abs(Math.sin(t * 20)) * .3; kiwi.parts.wingR.rotation.z = .4 + Math.abs(Math.sin(t * 20)) * .3; } }
+  if (t > T.end) { kiwi.parts.wingR.rotation.z = 1.6 + Math.sin(t * 10) * .4; kT = [0, 14]; face(kiwi, kp.p.x, kp.p.z, 0, 14); }
+  kMats.forEach(k => k.m.color.copy(k.c).lerp(C('#f2f8ff'), coldK * .82));
+  kSnowCap.visible = coldK > 0;
+  kiwi.root.visible = !(t > T.kDrift && t < T.kPop);
+  drift.scale.set(1.7 + (t > T.kDrift ? Math.max(0, 1 - (t - T.kDrift) / .5) * .4 : 0) + (t > T.kPop ? Math.max(0, 1 - (t - T.kPop) / .4) * .3 : 0), 1.1, 1.4);
+
+  // ---- particles ----
+  // machine blast to Lulu (sparkly magic snow)
+  blast.forEach((b, i) => { const ph = (t * 1.8 + hash(i)) % 1; b.visible = blasting; if (!b.visible) return;
+    const e = V(LU.x + (hash(i + 3) - .5) * 1.4, 2.0 + (hash(i + 4) - .3) * 1.8, LU.z + (hash(i + 5) - .5) * 1.0);
+    b.position.copy(nzW).lerp(e, ph); b.position.y += Math.sin(ph * Math.PI) * .5 + Math.sin(t * 9 + i) * .08; b.scale.setScalar(.08 + ph * .12); });
+  // shake-off chunks fly toward pile
+  chunks.forEach((c, i) => { const u = (t - T.shake) / .8; c.s.visible = u > 0 && u < 1; if (!c.s.visible) return;
+    const s0 = V(LU.x, 1.6, LU.z).addScaledVector(c.d, .9); const e0 = i % 2 ? FL.clone().add(V((hash(i) - .5), .5, 0)) : V(LU.x, 0, LU.z).addScaledVector(c.d, 2.6);
+    c.s.position.copy(s0).lerp(e0, u); c.s.position.y += Math.sin(u * Math.PI) * 1.4; c.s.scale.setScalar(.22 * (1 - u * .4)); });
+  // smoke + fire at BOOM, and puff at pop / kiwi landing
+  smoke.forEach((p, i) => { let u = (t - T.boom) / 2.0, c = boomP, sc = 1.4; if (i >= 18) { u = (t - T.kDrift) / .9; c = V(SD.x, 1.0, SD.z); sc = .9; } if (i >= 12 && i < 18) { u = (t - T.pop + .05) / .9; c = V(FL.x, 1.5, FL.z); sc = .9; }
+    p.s.visible = u > 0 && u < 1; if (!p.s.visible) return; p.s.position.copy(c).addScaledVector(p.d, (1 - Math.pow(1 - u, 3)) * 2.6 * sc); p.s.position.y += u * .8;
+    p.s.scale.setScalar((.4 + u * .9) * sc); p.s.material.opacity = .9 * (1 - u); if (i >= 12) p.s.material.color.set('#ffffff'); });
+  fire.forEach((p, i) => { const u = (t - T.boom) / .45; p.s.visible = u > 0 && u < 1; if (!p.s.visible) return; p.s.position.copy(boomP).addScaledVector(p.d, u * 2.2); p.s.scale.setScalar(.5 * (1 - u) + .1); p.s.material.opacity = 1 - u; });
+  // Lulu's wind stream
+  wind.forEach((w, i) => { const ph = (t * 2.2 + hash(i)) % 1; w.visible = blowing || (t > T.end - .1 && i % 3 === 0 && false); if (!w.visible) return;
+    const top = flW.clone().add(V(0, -.2, 0)); if (t > T.kFly && t < T.kOut) top.lerp(V(-1.9, 6.0, .7), .5);
+    const p = tipW.clone().lerp(top, ph); const r = .2 + ph * 1.0; const a = i * 2.4 + t * 6; p.x += Math.cos(a) * r; p.z += Math.sin(a) * r * .6;
+    w.position.copy(p); w.scale.set(.05, .05 + .18 * (1 - ph), .05); w.material.opacity = .9 * Math.sin(ph * Math.PI); });
+  // sparkles
+  sparks.forEach((s, i) => { let on = false; const ph = (t * 1.6 + hash(i) * 3) % 1;
+    if (t > T.wig && t < T.pop + .9 && i < 16) { on = true; const r = t < T.pop ? 1.4 - (t - T.wig) / (T.pop - T.wig) * .8 : 1.6; const a = i / 16 * Math.PI * 2 + t * 4; s.position.set(FL.x + Math.cos(a) * r, 1.0 + hash(i) * 2.2, FL.z + Math.sin(a) * r * .6); }
+    if (blasting && i >= 16 && i < 26) { on = true; s.position.copy(nzW).lerp(V(LU.x, 2.4, LU.z), (t * 1.3 + hash(i)) % 1); s.position.y += (hash(i + 2) - .5) * .8; }
+    if (t > T.catch - .1 && t < T.catch + .9 && i >= 26 && i < 40) { on = true; s.position.copy(flW).add(V((hash(i) - .5) * 2.2, (hash(i + 3)) * 2.8, .4)); }
+    if (t > LS(8) && t < LE(8) && i >= 26 && i < 40) { on = true; const k = ((t * .9 + hash(i)) % 1); s.position.copy(flW).add(V(-Math.cos((t - T.catch) * 1.6) * k * 2.5, 1.2 - k * .5 + (hash(i + 3) - .5), -k)); }
+    if (t > T.end) { on = true; s.position.set((hash(i + 3) - .5) * 10 - .4, 1 + hash(i + 4) * 6.5, 1 + hash(i) * 2); }
+    s.visible = on; if (on) { s.scale.setScalar(Math.sin(ph * Math.PI) * 1.4 + .01); s.rotation.y = t * 3 + i; } });
+  // dizzy stars over Pip after boom
+  pip.root.updateMatrixWorld(true); pip.head.getWorldPosition(tmp);
+  dz.forEach((s, i) => { const on = t > T.boom + .3 && t < T.boom + 2.6; s.visible = on; if (!on) return; const a = t * 4 + i / 5 * Math.PI * 2; s.position.set(tmp.x + Math.cos(a) * .9, tmp.y + 1.5, tmp.z + Math.sin(a) * .6); s.rotation.set(0, a, t * 4); });
+  // shiver lines around snow-Kiwi
+  kiwi.root.updateMatrixWorld(true); kiwi.head.getWorldPosition(tmp);
+  shiv.forEach((s, i) => { const on = t > T.kPop + .5; s.visible = on; if (!on) return; const sd = i % 2 ? 1 : -1; s.position.set(tmp.x + sd * (1.25 + (i >> 1) * .18), tmp.y - .6 + (i >> 1) * .35, tmp.z + .3); s.rotation.z = sd * .2; s.scale.y = .8 + Math.sin(t * 40 + i) * .3; });
+
+  // countdown overlay
+  const cEl = document.getElementById('count');
+  const c0 = LS(5) + 2.2, c1 = LS(5) + 2.9, c2 = LS(5) + 3.6;
+  if (t > c0 && t < T.launch + .4) { const n = t < c1 ? '3' : t < c2 ? '2' : t < T.launch ? '1' : 'GO!'; const st = t < c1 ? c0 : t < c2 ? c1 : t < T.launch ? c2 : T.launch; cEl.textContent = n; cEl.style.opacity = 1; cEl.style.transform = `scale(${(.4 + .6 * eob(clamp((t - st) * 5))).toFixed(3)}) rotate(${(Math.sin(t * 5) * 4).toFixed(2)}deg)`; }
+  else cEl.style.opacity = 0;
+
+  camera(t);
+  document.getElementById('c').style.filter = blurPx > .5 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+  let fo = 0; if (t > T.boom && t < T.boom + .3) fo = (1 - (t - T.boom) / .3) * .85; if (t > T.pop && t < T.pop + .2) fo = (1 - (t - T.pop) / .2) * .4;
+  document.getElementById('flash').style.opacity = fo;
+
+  // captions
+  let cur = null; for (const l of LN) if (t >= l.start - .05 && t < l.start + l.dur + .35) cur = l;
+  const cap = document.getElementById('cap');
+  if (cur && t < T.end) {
+    cap.style.opacity = 1; const n = document.getElementById('name'), tx = document.getElementById('txt');
+    if (capKey !== cur.i) { capKey = cur.i; n.textContent = NAME[cur.who]; n.style.background = COL[cur.who]; tx.style.webkitTextStroke = `16px ${COL[cur.who]}`;
+      tx.innerHTML = cur.text.replace(/!(?=\S)/g, '! ').split(' ').map(w => `<b>${w}</b>`).join(' '); }
+    const ws = tx.querySelectorAll('b'), prog = clamp((t - cur.start) / (cur.dur * .92));
+    ws.forEach((w, k) => { const wt = (prog * ws.length) - k; const vis = wt > 0; w.style.opacity = vis ? 1 : 0; const pop = vis ? eob(clamp(wt * 2.2)) : 0; w.style.transform = `scale(${(.6 + .4 * pop).toFixed(3)}) translateY(${((1 - pop) * 14).toFixed(1)}px)`; });
+    const ap = eob(clamp((t - cur.start + .05) / .25)); cap.style.transform = `scale(${(.85 + .15 * ap).toFixed(3)})`;
+  } else cap.style.opacity = 0;
+  const E = document.getElementById('end'); const ek = eob(clamp((t - T.end - .15) / .4)); E.style.opacity = t > T.end ? 1 : 0; E.style.transform = `scale(${(.5 + .5 * ek).toFixed(3)}) rotate(${(Math.sin(t * 3) * 1.5).toFixed(2)}deg)`;
+  R.render(S, cam);
+};
+window.go = true;
+</script></body></html>
