@@ -2614,5 +2614,35 @@
   "accent": "#3fe0c5 teal",
   "duration": 38.5,
   "hero_3d": "Procedural Delhi Iron Pillar with detailed bell capital in the Quwwat-ul-Islam courtyard (arch screen, cloisters, Qutub Minar), plus pillar on a wooden sledge"
+ },
+ {
+  "num": 149,
+  "date": "2026-12-29",
+  "slug": "malacca-strait-chokepoint",
+  "title": "Why do 100,000 ships squeeze through one gap? #shorts",
+  "format": "F2 curious maps: Strait of Malacca — 102,500+ ships in 2025 (Malaysia Marine Dept via Reuters), narrows to 2.8 km at Phillips Channel near Singapore, 23.2 million b/d oil 1H2025 = largest oil chokepoint (EIA); twist: western entrance next to India — Indira Point (Great Nicobar) 145 km from Indonesia's Rondo Island, Colombo–Singapore lane passes south of its lighthouse",
+  "style": "F2: cine3d engine, procedural VLCC tanker (lofted hull with plate seams, rust streaks, boot-top, draft marks; deck pipelines instanced, catwalk, domes, hose cranes, lamp posts with light cones, superstructure with lit windows, funnel, radar, freefall lifeboat, nav lights) + instanced container ships, channel buoys blinking, Singapore skyline, Water.js; moods misty night / rain storm on deck / pink dusk channel / golden hour lighthouse headland with palms; extruded 3D night map (Natural Earth 10m) with glowing pink route, ship dots, India glowing at the twist, dashed 145 km line. DM Serif Display + Inter, captions top-left, stat bottom-left. Opening: water-level shot beside a tanker bow at night with 100,000+ SHIPS A YEAR.",
+  "sources": [
+   "https://www.eia.gov/beta/international/analysis_includes/special_topics/World_Oil_Transit_Chokepoints",
+   "https://www.gmanetwork.com/news/money/economy/985075/explainer-what-is-the-malacca-strait-the-world-s-largest-chokepoint/story/",
+   "https://en.wikipedia.org/wiki/Selat_Malaka",
+   "https://en.wikipedia.org/wiki/Indira_Point",
+   "https://en.wikipedia.org/wiki/Great_Nicobar_Island"
+  ],
+  "credits": [
+   "Map data: Natural Earth (public domain)"
+  ],
+  "published": "2026-12-29 19:59 IST",
+  "youtube_id": "m4YfHLCwmS8",
+  "via": "zapier",
+  "first_comment": "UgyAzHeWGE96pU5gkgV4AaABAg",
+  "facebook_id": "1289298120087615",
+  "format_id": "F2",
+  "voice": "en-IN-Priya:MAI-Voice-2.1",
+  "title_style": "question",
+  "hook_type": "shocking number",
+  "accent": "hot pink #ff4f9a (single)",
+  "duration": 49.4,
+  "hero_3d": "Procedural VLCC oil tanker (plus instanced container ships, buoys, skyline, Indira Point-style lighthouse headland) and an extruded 3D night map of the strait"
  }
 ]

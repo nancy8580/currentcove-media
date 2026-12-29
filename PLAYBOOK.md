@@ -257,3 +257,9 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - tools/pillar/pillar.html: cine3d scene with a lathe-built ornate column (capital modelled from a photo), courtyard (arch screen ExtrudeGeometry with pointed-arch holes, instanced carved columns, minar lathe), Water.js puddle, rain ripples, 3 modes (night/gold/smog), a sledge recreation group far off at x=400 (needs its own ground plane), and grey-paper collage cards drawn on the 2D canvas (photo cut-outs with tape, typed slips, India map from india.js precomputed with d3-geo in node).
 - faster-whisper: pass a 16 kHz numpy array (ffmpeg pipe), not a path; av.open in this container rejects metadata_errors. 38.5 s render took ~15 min.
 - orig.py got 2 Commons originals in ~2 min; lic.py licences in ~3 min.
+
+## 41. Notes (29 Dec, 19:17 run)
+- #149 malacca-strait-chokepoint (F2 curious maps, Priya, hot pink #ff4f9a, DM Serif Display + Inter, shocking-number hook) published via Zapier `upload_video` at 19:59 IST (m4YfHLCwmS8), first comment + FB (1289298120087615) done. 2 of 2 Shorts on 29 Dec IST. Next Short must not be F2 or F3 (last two: F3, F2).
+- tools/malacca/malacca.html: reusable ship kit — `hullGeo()` lofted hull (bow rake, bilge, deck + transom shapes), `makeTanker()` VLCC and `makeBoxShip()` container ship (instanced containers with colours), blinking channel buoys, skyline, lighthouse headland with alpha-textured palms; second THREE.Scene for an extruded Natural Earth 10m night map (geo.mjs → geo.js) swapped into the RenderPass per scene; progressive TubeGeometry route via setDrawRange.
+- Bloom was the cause of blown-out frames (spot/point lights on wet pipes); keep bloom threshold ~.85 for sea scenes and debug with dbg.py (window.dbg toggles). Full 49 s render took ~22 min.
+- faster-whisper is not preinstalled: `pip install --break-system-packages faster-whisper` at the start (background).
