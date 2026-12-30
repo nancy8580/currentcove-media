@@ -103,5 +103,36 @@
   "instagram_id": "17978262822192306",
   "published": true,
   "notes": "YouTube category 1 (Film & Animation), not made for kids, public, Mochi & Crew channel. Instagram first attempt 'still processing'; checked recent media (no duplicate), retry after ~1 min succeeded."
+ },
+ {
+  "date": "2026-12-30",
+  "slug": "2026-12-30-coco-oye",
+  "title": "Coconut Bol Pada! Mochi Hil Gaya 🥥😂 #shorts #cartoon",
+  "story_type": "funny meme-style",
+  "cast": [
+   "Mochi",
+   "Pip",
+   "Kiwi"
+  ],
+  "guest": "Coco (sassy talking coconut with a bendy straw and a hibiscus flower)",
+  "set": "cinematic 3D tropical beach: displaced sand dunes with wet reflective shore, reflective ocean with foam lines, instanced palm grove, wooden pier with string lights, Coco Shack with striped awning, beach umbrella, distant lighthouse with rotating light beam on a headland",
+  "lighting_moods": [
+   "sunny golden afternoon",
+   "pink-orange sunset",
+   "festive starry night with sparkle palm and fireworks"
+  ],
+  "plot": "Mochi sips from a coconut that turns out to be Coco, who yells 'Oye! Mujhe mat piyo!'; Mochi flips into the sand and Kiwi parrots 'Drink nahi hoon!'; Coco wants New Year fireworks, so Pip launches his Sparkle Rocket 3000, which chases Mochi round a palm tree and crashes into it; coconuts bonk Mochi but the glitter turns the palm into a sparkling firework tree; Pip claims it was planned, Kiwi says 'Planned nahi tha!'; Mochi finally tries to drink a coconut... it's Coco again ('OYE! Phir se?!') and Mochi faints.",
+  "voices": {
+   "mochi": "Puck",
+   "pip": "Fenrir",
+   "kiwi": "Zephyr",
+   "coco": "Autonoe"
+  },
+  "duration": 55.33,
+  "youtube_id": "C2h0Gvfrblc",
+  "facebook_id": "1122056327536076",
+  "instagram_id": "18125687587766290",
+  "published": true,
+  "notes": "First episode on the CINEMATIC 3D STANDARD (characters.js upgraded to CINE_V2 materials). YouTube category 1, not made for kids, public, Mochi & Crew channel. Instagram first attempt 'still processing'; checked recent media (no duplicate), retry after ~1 min succeeded. Render ~2 s/frame, two parallel chunks ~57 min."
  }
 ]
