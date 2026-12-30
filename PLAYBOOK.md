@@ -263,3 +263,9 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - tools/malacca/malacca.html: reusable ship kit — `hullGeo()` lofted hull (bow rake, bilge, deck + transom shapes), `makeTanker()` VLCC and `makeBoxShip()` container ship (instanced containers with colours), blinking channel buoys, skyline, lighthouse headland with alpha-textured palms; second THREE.Scene for an extruded Natural Earth 10m night map (geo.mjs → geo.js) swapped into the RenderPass per scene; progressive TubeGeometry route via setDrawRange.
 - Bloom was the cause of blown-out frames (spot/point lights on wet pipes); keep bloom threshold ~.85 for sea scenes and debug with dbg.py (window.dbg toggles). Full 49 s render took ~22 min.
 - faster-whisper is not preinstalled: `pip install --break-system-packages faster-whisper` at the start (background).
+
+## 42. Notes (30 Dec, 13:17 run)
+- #150 apollo13-square-filter (F4 kinetic thriller, Priya, acid lime #b8ff2e, Anton + JetBrains Mono, shocking-number hook, 34.5 s) published via Zapier `upload_video` at 13:48 IST (WPJwbURy7T4), first comment + FB (1909390687080007) done. Next Short must not be F4 or F2 (last two: F2, F4).
+- tools/apollo/apollo.html: cine3d with three groups (space / cabin / ocean) toggled per mode instead of separate scenes; per-mode env maps; glitch-slice uniforms in the grade pass; `DM` camera distance multiplier per mode. Frame is portrait: visible WIDTH is only 0.56 x height, so place cameras ~1.7x farther than feels right (first stills were all cropped).
+- Mirror-finish metals (roughness ~.2, metalness .95) under a strong sun bloom into a white blob: keep roughness >= .4 and bloom threshold ~.97 in space. dbg.py + window.HIDE toggles objects to find glow sources.
+- Full 34.5 s render took ~13 min.

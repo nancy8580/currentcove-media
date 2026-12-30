@@ -2644,5 +2644,36 @@
   "accent": "hot pink #ff4f9a (single)",
   "duration": 49.4,
   "hero_3d": "Procedural VLCC oil tanker (plus instanced container ships, buoys, skyline, Indira Point-style lighthouse headland) and an extruded 3D night map of the strait"
+ },
+ {
+  "num": 150,
+  "date": "2026-12-30",
+  "slug": "apollo13-square-filter",
+  "title": "They fixed a dying spaceship with tape and bags #shorts",
+  "format": "F4 kinetic thriller: Apollo 13 (Apr 1970) — oxygen tank exploded ~330,000 km from Earth (SciAm); LM filters designed for 2 people ~30 h, needed for 3 people 4 days (NASA ALSJ); square CM LiOH canisters didn't fit round LM openings; adapter from plastic bags, cardboard and tape (NASA SP-350); cabin 38°F; splashdown 17 Apr 1970 South Pacific (NASA)",
+  "style": "F4: cine3d engine, near-black palette, single accent acid lime #b8ff2e, Anton slams + word-by-word Anton captions + JetBrains Mono chips/labels; flash cuts, glitch-slice shader pass on cuts and blast, zoom punches; 3 moods: harsh sun in space (CSM+LM stack, SM bay panel blows off, venting particles + gold debris, Earth at true angular size), cold dark LM cabin (instrument panel w/ emissive lamps, blinking CO2 caution light, flashlight spot + light cone, ice motes, frost; square LiOH canister vs round socket; mailbox built step by step: bag, cardboard arch, grey tape, ribbed hose), golden dawn South Pacific splashdown (Water.js, 3 striped chutes, spray); CO2 gauge HUD",
+  "sources": [
+   "https://www.nasa.gov/wp-content/uploads/static/history/SP-350/ch-13-4.html",
+   "https://www.nasa.gov/history/alsj/a13/a13_LIOH_Adapter.html",
+   "https://www.scientificamerican.com/article/nasas-artemis-ii-astronauts-break-apollos-distance-record/",
+   "https://www.nasa.gov/image-article/splashdown-of-apollo-13-command-module-south-pacific-april-17-1970/"
+  ],
+  "credits": [
+   "All visuals are original 3D recreations; no photos/footage"
+  ],
+  "published": "2026-12-30T13:48:55+05:30",
+  "youtube_id": "WPJwbURy7T4",
+  "via": "zapier",
+  "first_comment": "UgyYaV5KHtOkFjzLcYR4AaABAg",
+  "facebook_id": "1909390687080007",
+  "format_id": "F4",
+  "voice": "en-IN-Priya:MAI-Voice-2.1",
+  "title_style": "They did X sentence",
+  "hook_type": "shocking number",
+  "accent": "acid lime #b8ff2e (single)",
+  "fonts": "Anton + JetBrains Mono",
+  "opening_shot": "3D Apollo CSM+LM stack in harsh sunlight with 330,000 KM slam",
+  "duration": "34.5",
+  "hero_3d": "Procedural Apollo CSM (sectored service module with radiator panels, rails, RCS quads, SPS bell, high-gain antenna, blowable bay 4 with tanks/pipes) docked to gold-foil Lunar Module; LiOH square canister with rivets/stencils and the bag-cardboard-tape-hose 'mailbox'; CM splashdown under 3 chutes"
  }
 ]
