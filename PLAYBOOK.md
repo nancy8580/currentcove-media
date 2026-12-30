@@ -269,3 +269,9 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - tools/apollo/apollo.html: cine3d with three groups (space / cabin / ocean) toggled per mode instead of separate scenes; per-mode env maps; glitch-slice uniforms in the grade pass; `DM` camera distance multiplier per mode. Frame is portrait: visible WIDTH is only 0.56 x height, so place cameras ~1.7x farther than feels right (first stills were all cropped).
 - Mirror-finish metals (roughness ~.2, metalness .95) under a strong sun bloom into a white blob: keep roughness >= .4 and bloom threshold ~.97 in space. dbg.py + window.HIDE toggles objects to find glow sources.
 - Full 34.5 s render took ~13 min.
+
+## 43. Notes (30 Dec, 19:17 run)
+- #151 dacca-govt-house-strike-1971 (F1 war room, Andrew, amber #ffbf2e, Montserrat 900 + Inter 800 + JetBrains Mono, impossible-claim hook, 42.8 s) published via Zapier `youtube_upload_video` at 19:54 IST (CYBWM2FtFVE), first comment + FB (2454230071984433) done. 2 of 2 Shorts on 30 Dec IST. Next Short must not be F1 or F4 (last two: F4, F1).
+- tools/dacca/dacca.html: reusable `makeMiG(gear)` (procedural MiG-21), instanced city with roof material array, domed colonial building, rockets/smoke/fire strike kit, rainy airbase (lamp cones, halos, streaks, hangar, mast), cockpit with bent paper map, bunker with swinging bulb.
+- Sun glints: a roughnessMap multiplies `roughness`, so roughness .5 + a dark map = mirror streaks that bloom; use roughness 1.0 with the map. Lamp shades must not cast shadows or they block the point light inside them.
+- Render this time was ~16 min for 42.8 s (crf18 intermediate ~320 MB; never commit out/video.mp4). The repo also has a kids-channel routine pushing to main: `git pull --rebase` before pushing.

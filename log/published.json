@@ -2675,5 +2675,36 @@
   "opening_shot": "3D Apollo CSM+LM stack in harsh sunlight with 330,000 KM slam",
   "duration": "34.5",
   "hero_3d": "Procedural Apollo CSM (sectored service module with radiator panels, rails, RCS quads, SPS bell, high-gain antenna, blowable bay 4 with tanks/pipes) docked to gold-foil Lunar Module; LiOH square canister with rivets/stencils and the bag-cardboard-tape-hose 'mailbox'; CM splashdown under 3 chutes"
+ },
+ {
+  "num": 151,
+  "date": "2026-12-30",
+  "slug": "dacca-govt-house-strike-1971",
+  "title": "4 jets, 1 tourist map, and a governor quit #shorts",
+  "format": "F1 war room: IAF strike on Government House, Dacca, 14 Dec 1971 — air intelligence intercepted signal about Governor Malik's meeting; orders less than an hour before; Dacca ~20 min flight; no military maps, tourist maps; four MiG-21s (No. 28 Sqn) found the building by limousines and the dome, rockets through the dome/roof; Malik wrote resignation in a bunker on a scrap of office paper; Pakistani surrender in the east 16 Dec 1971",
+  "style": "F1: cine3d engine; amber #ffbf2e single accent; Montserrat 900 slams + Inter 800 word-by-word captions + JetBrains Mono chips/HUD; moods: golden haze (hook/end, riding with the MiG over the city), overcast rain airbase at dusk-blue (wet tarmac, lamp cones, halos, reflection streaks, hangar, radio mast, afterburner taxi), cockpit with illustrative Dacca tourist map, hazy noon strike on domed Government House (colonnade, balustrade, limousines, rockets, smoke, fire), tungsten bunker (swinging bulb, dust, pen writing); signal-intercept waveform HUD, glowing diamond markers, flash cuts + glitch slices + zoom punches",
+  "sources": [
+   "https://www.theweek.in/theweek/cover/2021/12/04/the-air-force-precision-strike-in-dacca.html",
+   "https://www.thedailystar.net/news/bangladesh/news/malik-cabinet-resigns-en-masse-2916836",
+   "https://www.dhakatribune.com/bangladesh/300504/dacca-diary-tuesday-december-14th-1971",
+   "https://en.wikipedia.org/wiki/East_Pakistan_Air_Operations"
+  ],
+  "credits": [
+   "All visuals are original 3D recreations; building and map illustrative"
+  ],
+  "published": "2026-12-30T19:54:10+05:30",
+  "youtube_id": "CYBWM2FtFVE",
+  "via": "zapier",
+  "first_comment": "UgwuYzmZ2ScDftlLitd4AaABAg",
+  "facebook_id": "2454230071984433",
+  "format_id": "F1",
+  "voice": "en-US-Andrew:DragonHDLatestNeural",
+  "title_style": "plain statement with numbers, no caps",
+  "hook_type": "impossible-sounding claim",
+  "accent": "amber #ffbf2e (single)",
+  "fonts": "Montserrat 900 + Inter 800 + JetBrains Mono",
+  "opening_shot": "golden-haze 3D MiG-21 banking low over Dacca rooftops with '1 ROOM' slam",
+  "duration": 42.83,
+  "hero_3d": "Procedural IAF MiG-21 (lathe fuselage with panel/rivet/soot texture, shock cone + intake lip, delta wings with fences, UB-16 rocket pods, swept fin with tricolour flash, roundels, canopy, nozzle petals + afterburner glow, landing gear) plus illustrative domed colonial Government House (instanced colonnade/balustrade, drum pilasters, portico pediment, limousines) in an instanced city"
  }
 ]
