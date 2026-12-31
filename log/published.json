@@ -2706,5 +2706,54 @@
   "opening_shot": "golden-haze 3D MiG-21 banking low over Dacca rooftops with '1 ROOM' slam",
   "duration": 42.83,
   "hero_3d": "Procedural IAF MiG-21 (lathe fuselage with panel/rivet/soot texture, shock cone + intake lip, delta wings with fences, UB-16 rocket pods, swept fin with tricolour flash, roundels, canopy, nozzle petals + afterburner glow, landing gear) plus illustrative domed colonial Government House (instanced colonnade/balustrade, drum pilasters, portico pediment, limousines) in an instanced city"
+ },
+ {
+  "num": 152,
+  "date": "2026-12-31",
+  "slug": "jantar-mantar-2-seconds",
+  "title": "This sundial tells time to 2 SECONDS #shorts",
+  "format": "F3 strange object: Vrihat Samrat Yantra, Jantar Mantar Jaipur — 27 m sundial (1728-1734, Sawai Jai Singh II), accuracy ~2 s, shadow ~1 mm/s, ramp tilted 27 deg = latitude (parallel to Earth's axis), shows local sun time ~27 min behind IST (computed 6.7 deg x 4 min); 27 m / 27 deg / 27 min twist",
+  "style": "F3: cine3d; violet #a98bff single accent; DM Serif Display slams + Special Elite typed slips/chips + Inter 800 captions; moods: golden morning (macro on engraved marble hour scale with physically placed sun shadow, stairs push, silhouette with god rays), moonlit night (side profile + 27 deg arc, axis beam to Polaris with star trails), crisp noon macro rack-focus, dusk (27-27-27 cuts, silhouette ending); grey-paper collage cards (phone vs sundial, India map with 75.8E vs 82.5E meridians)",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Jantar_Mantar,_Jaipur",
+   "https://jantarmantar.org/learn/observatories/instruments/samrat/index.html",
+   "https://www.skyatnightmagazine.com/space-science/jantar-mantar-jaipur"
+  ],
+  "credits": [
+   "All visuals are original 3D recreations; map from Natural Earth via world-atlas"
+  ],
+  "published": "2026-12-31T14:06:57+05:30",
+  "youtube_id": "ZrPc8nVwkHU",
+  "via": "zapier",
+  "first_comment": "Ugw66537KNhq3JACz0R4AaABAg",
+  "facebook_id": "2099402350762570",
+  "instagram_id": "18117327470219840",
+  "format_id": "F3",
+  "voice": "en-US-Andrew:DragonHDLatestNeural",
+  "title_style": "short punchy hook, one CAPS word",
+  "hook_type": "direct question",
+  "accent": "violet #a98bff (single)",
+  "fonts": "DM Serif Display + Special Elite + Inter 800",
+  "opening_shot": "golden macro of the engraved marble hour scale with the gnomon's shadow edge sliding across it, '2 SECONDS?' slam",
+  "duration": 39.97,
+  "hero_3d": "Procedural Vrihat Samrat Yantra: extruded gnomon with arched openings, 78 instanced stairs, marble-capped parapets (shadow edges), chhatri (pillars, chhajja, lathe dome, finial, railing), two equatorial quadrants built from the real sundial geometry (lat 27 deg) with an 8192px engraved hour/minute/20-second scale; sun placed by hour angle + declination -23 deg so shadows read true time; background Rama Yantras, smaller sundials, pink-city instanced houses, Nahargarh-style ridge wall, trees, lanterns, rotating star field with Polaris",
+  "upgrades_3d": [
+   "BokehPass depth of field + rack focus (macro scale shots)",
+   "screen-space god rays pass (silhouette + dusk)",
+   "dust motes in light (close-ups)",
+   "camera micro-shake on macro",
+   "anamorphic sun streak (dusk)",
+   "star trails via AfterimagePass around the celestial pole"
+  ],
+  "ladder_scores": {
+   "hero_detail": 8,
+   "materials": 8,
+   "light": 8,
+   "depth": 8,
+   "atmosphere": 8,
+   "camera": 8,
+   "grade": 8,
+   "variety": 9
+  }
  }
 ]

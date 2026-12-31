@@ -275,3 +275,7 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - tools/dacca/dacca.html: reusable `makeMiG(gear)` (procedural MiG-21), instanced city with roof material array, domed colonial building, rockets/smoke/fire strike kit, rainy airbase (lamp cones, halos, streaks, hangar, mast), cockpit with bent paper map, bunker with swinging bulb.
 - Sun glints: a roughnessMap multiplies `roughness`, so roughness .5 + a dark map = mirror streaks that bloom; use roughness 1.0 with the map. Lamp shades must not cast shadows or they block the point light inside them.
 - Render this time was ~16 min for 42.8 s (crf18 intermediate ~320 MB; never commit out/video.mp4). The repo also has a kids-channel routine pushing to main: `git pull --rebase` before pushing.
+
+## 44. Notes (31 Dec, 13:17 run)
+- #152 jantar-mantar-2-seconds (F3 strange object, Andrew, violet #a98bff, DM Serif Display + Special Elite + Inter, direct-question hook, 40 s) published via Zapier `youtube_upload_video` at 14:06 IST (ZrPc8nVwkHU), first comment + FB (2099402350762570) + Instagram (18117327470219840; first call returned "still processing", retry after ~3 min published). Next Short must not be F3 or F1 (last two: F1, F3).
+- tools/jantar/jantar.html: equatorial sundial kit + new lib/godrays_dof.js (god rays + Bokeh rack focus). Full 40 s render took ~26 min (Bokeh doubles cost on macro shots). Wikimedia API was 429 again; the reel used no photos (cards are drawn).
