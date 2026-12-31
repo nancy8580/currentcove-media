@@ -279,3 +279,9 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 ## 44. Notes (31 Dec, 13:17 run)
 - #152 jantar-mantar-2-seconds (F3 strange object, Andrew, violet #a98bff, DM Serif Display + Special Elite + Inter, direct-question hook, 40 s) published via Zapier `youtube_upload_video` at 14:06 IST (ZrPc8nVwkHU), first comment + FB (2099402350762570) + Instagram (18117327470219840; first call returned "still processing", retry after ~3 min published). Next Short must not be F3 or F1 (last two: F1, F3).
 - tools/jantar/jantar.html: equatorial sundial kit + new lib/godrays_dof.js (god rays + Bokeh rack focus). Full 40 s render took ~26 min (Bokeh doubles cost on macro shots). Wikimedia API was 429 again; the reel used no photos (cards are drawn).
+
+## 45. Notes (31 Dec, 19:17 run)
+- #153 dbo-highest-airstrip (F2 curious maps, Priya, glacier cyan #4fe3ff, Anton + Inter 800 + JetBrains Mono, shocking-number hook, 51 s) published via Zapier `youtube_upload_video` at 20:09 IST (aGPyw8TIPz0), first comment + FB (1214632110985470) + Instagram (18099788699182359). 2 of 2 Shorts on 31 Dec IST. Next Short must not be F2 or F3 (last two: F3, F2).
+- Instagram `location` 'Daulat Beg Oldi, Ladakh' was rejected (invalid Location ID) and failed the call; 'Ladakh, India' worked. Use a city/region name for remote places. Then 'still processing' -> wait 3 min -> published.
+- Speko returned no word for the opening number in whisper (the first 3 s were missing from words_raw): check the first word's start time and insert missing words by hand from the RMS envelope.
+- tools/dbo/dbo.html: reusable procedural C-130J + mountain valley + dirt strip kit (see tools/cine3d/README.md). Full 51 s render took ~30 min.

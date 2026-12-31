@@ -2755,5 +2755,56 @@
    "grade": 8,
    "variety": 9
   }
+ },
+ {
+  "num": 153,
+  "date": "2026-12-31",
+  "slug": "dbo-highest-airstrip",
+  "title": "Why is the world's highest airstrip so dangerous? #shorts",
+  "format": "F2 curious maps / how the world works: Daulat Beg Oldi, Ladakh — 16,614 ft (5,065 m) mud strip, <10 km from the LAC; ~40% less oxygen, weaker engines (65% torque), less lift, ~280 km/h landing vs 250 km/h brake limit (2008 AN-32 pilot's account); twist: empty 1965-2008 (43 years); 20 Aug 2013 06:54 IST IAF C-130J landing, record for its class",
+  "style": "F2: cine3d; glacier cyan #4fe3ff single accent; Anton numbers/slams + Inter 800 captions + JetBrains Mono chips; moods: backlit dawn (hook silhouette with god rays), clear morning (aerial + parked + climb-out), deep-blue high-altitude noon (thin-air particles, engine close-up rack focus, touchdown dust), moonlit night with snow (abandoned strip, windsock, 1965->2008 counter); gauges for power % and speed",
+  "sources": [
+   "https://www.globalsecurity.org/wmd/library/news/india/2013/india-130820-irna01.htm",
+   "https://www.business-standard.com/article/news-ians/iaf-s-c-130j-transporter-lands-near-india-china-border-113082001072_1.html",
+   "https://theprint.in/india/at-16700-ft-on-mud-strip-iaf-pilot-on-how-his-an-32-reopened-daulat-beg-oldi-after-43-yrs/438071",
+   "https://www.oneindia.com/2008/05/31/iaf-aircraft-lands-at-dbo-after-43-years-1212242604.html"
+  ],
+  "credits": [
+   "All visuals are original 3D recreations; no photos used"
+  ],
+  "published": "2026-12-31T20:09:39+05:30",
+  "youtube_id": "aGPyw8TIPz0",
+  "via": "zapier",
+  "first_comment": "UgzL_QJNRKGofFcowkx4AaABAg",
+  "facebook_id": "1214632110985470",
+  "instagram_id": "18099788699182359",
+  "format_id": "F2",
+  "voice": "en-IN-Priya:MAI-Voice-2.1",
+  "title_style": "question",
+  "hook_type": "shocking number",
+  "accent": "glacier cyan #4fe3ff (single)",
+  "fonts": "Anton + Inter 800 + JetBrains Mono",
+  "opening_shot": "backlit dawn: C-130J on short final toward a low camera, landing lights + sun behind, '16,614 FT' slam",
+  "duration": 50.97,
+  "hero_3d": "Procedural IAF C-130J Super Hercules: lofted fuselage with upswept tail, panel/rivet/window/roundel/IAF-title canvas, high wing with soot streaks, 4 nacelles with chin intakes, exhausts and 6-blade scimitar props (running-prop discs), external tanks, fin with tricolour flash, gear sponsons + twin-wheel gear, landing lights with anamorphic streaks, beacons; Karakoram valley heightfield with snow/rock vertex colours; DBO dirt strip with marker stones, dumb-bells, PSP plates, rusted drums, windsock, huts",
+  "upgrades_3d": [
+   "BokehPass rack focus (engine close-up nacelle->nacelle, night drums->sky)",
+   "screen-space god rays (backlit hook, morning)",
+   "anamorphic streaks on landing lights",
+   "noise-based sprite dust at touchdown",
+   "camera micro-shake (touchdown impact, engine close-up)",
+   "dust motes in sunlight (close-up)",
+   "snow particles (night)"
+  ],
+  "ladder_scores": {
+   "hero_detail": 8,
+   "materials": 8,
+   "light": 8,
+   "depth": 8,
+   "atmosphere": 8,
+   "camera": 8,
+   "grade": 8,
+   "variety": 9
+  }
  }
 ]
