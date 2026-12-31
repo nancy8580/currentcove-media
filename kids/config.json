@@ -46,6 +46,11 @@
    "provider": "google-tts:gemini-3.8-flash-lite-tts",
    "voice": "Autonoe",
    "fx": "asetrate=24000*1.30,aresample=24000,atempo=0.9"
+  },
+  "_guest_tik": {
+   "provider": "google-tts:gemini-3.8-flash-lite-tts",
+   "voice": "Achernar",
+   "fx": "asetrate=24000*1.35,aresample=24000,atempo=0.88"
   }
  },
  "youtube_connection_id": "027bebf5-1fcb-8f94-96ff-185b6e3cda1f",
