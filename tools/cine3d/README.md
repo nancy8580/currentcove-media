@@ -24,3 +24,6 @@ Nancy could not download the 158 MB version.
 - UI: top-left Inter 800 word-by-word captions with orange keywords, bottom-left big stat + unit, top chip "n/5 ----- LABEL".
 Reference frames: ref_opening.jpg, ref_tacoma.jpg, ref_gold.jpg.
 Performance: ~1.3 s per 1080x1920 frame on the 2-core CPU (swiftshader), so a 50 s reel renders in ~30 min. Run it in the background.
+
+## Library
+- `lib/godrays_dof.js` (31 Dec 2026): `makeGodRays()` screen-space god rays ShaderPass (project the sun each frame) and `makeDOF(scene,cam)` BokehPass with `.set(on,focus,aperture,maxblur)` for rack focus. Used in tools/jantar/jantar.html, which also has a reusable equatorial-sundial kit (`buildSamrat()`, `qPoint/qNorm/qTan` quadrant frame, `sunDir(hourAngle, declination)` for physically placed sun shadows, engraved hour-scale canvas, star field rotating about the celestial pole).
