@@ -2806,5 +2806,55 @@
    "grade": 8,
    "variety": 9
   }
+ },
+ {
+  "num": 154,
+  "date": "2027-01-01",
+  "slug": "hudson-1549-no-engines",
+  "title": "They landed a jet with no engines on a river #shorts",
+  "format": "F4 kinetic thriller: US Airways Flight 1549, 15 Jan 2009 - Canada geese hit both engines at 2,818 ft AGL ~2 min after LaGuardia takeoff; ~3.5 min glide; ditched on the Hudson 15:30:43 at 125 kt; all 155 (150 pax + 5 crew) out; first ferry ~4 min; twist: NTSB simulator immediate turn back landed in 8 of 15 runs, the one 35-second-delay run failed",
+  "style": "F4: cine3d; electric crimson #ff2d55 single accent; Montserrat 900 slams + Inter 800 word-pop captions + JetBrains Mono chips; flash cuts, glitch slices, zoom punches, red flashes; moods: overcast icy river (hook, ditching, ferries, question), low golden winter sun (geese, engine fire, glide, Hudson turn), dusk simulator map (route ribbons over city lights)",
+  "sources": [
+   "https://www.ntsb.gov/investigations/Pages/dca09ma026.aspx",
+   "https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1003.pdf",
+   "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N160US",
+   "https://www.cbsnews.com/news/ntsb-sully-could-have-made-it-back-to-laguardia"
+  ],
+  "credits": [
+   "All visuals are original 3D recreations; no photos used"
+  ],
+  "published": "2027-01-01T14:52:36+05:30",
+  "youtube_id": "j63FSarqIT0",
+  "via": "zapier",
+  "first_comment": "UgxmnNTAifFJy44VOyB4AaABAg",
+  "facebook_id": "1521642636557747",
+  "instagram_id": "18121623944116230",
+  "format_id": "F4",
+  "voice": "en-IN-Priya:MAI-Voice-2.1",
+  "title_style": "They did X sentence, no caps",
+  "hook_type": "impossible-sounding claim",
+  "accent": "electric crimson #ff2d55 (single)",
+  "fonts": "Montserrat 900 + Inter 800 + JetBrains Mono",
+  "opening_shot": "water-level push-in on the A320 floating on the Hudson, passengers on the wings, ferry closing in, skyline in mist, '0 ENGINES' / '155 ALIVE' slams",
+  "duration": 40.9,
+  "hero_3d": "Procedural Airbus A320 (lofted fuselage with window/door/registration canvas, airfoil swept wings with dihedral and wingtip fences, CFM56 nacelles with spinning fan faces, fin/stabilisers, beacons/strobes, passengers on wings, slide rafts); NYC city (Manhattan towers with setbacks + world-space window facades, row-house blocks on a rooftop ground texture, street trees, piers, Palisades), Hudson Water.js, instanced flapping geese, engine fire/sparks/smoke, water-landing spray, 4 procedural ferries, LaGuardia runway, glowing simulator route ribbons",
+  "upgrades_3d": [
+   "BokehPass rack focus (geese -> jet, engine close-up, ferry ride)",
+   "screen-space god rays (low sun)",
+   "sprite fire/sparks/smoke + spray particles",
+   "camera micro-shake (engine strike, touchdown)",
+   "anamorphic light streaks (landing lights, ferry lamps)",
+   "camera riding on a moving ferry"
+  ],
+  "ladder_scores": {
+   "hero_detail": 8,
+   "materials": 8,
+   "light": 8,
+   "depth": 8,
+   "atmosphere": 8,
+   "camera": 8,
+   "grade": 8,
+   "variety": 9
+  }
  }
 ]

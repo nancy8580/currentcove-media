@@ -285,3 +285,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - Instagram `location` 'Daulat Beg Oldi, Ladakh' was rejected (invalid Location ID) and failed the call; 'Ladakh, India' worked. Use a city/region name for remote places. Then 'still processing' -> wait 3 min -> published.
 - Speko returned no word for the opening number in whisper (the first 3 s were missing from words_raw): check the first word's start time and insert missing words by hand from the RMS envelope.
 - tools/dbo/dbo.html: reusable procedural C-130J + mountain valley + dirt strip kit (see tools/cine3d/README.md). Full 51 s render took ~30 min.
+
+## 46. Notes (1 Jan 2027, 13:17 run)
+- #154 hudson-1549-no-engines (F4 kinetic thriller, Priya, electric crimson #ff2d55, Montserrat 900 + Inter 800 + JetBrains Mono, impossible-claim hook, 40.9 s) published via Zapier `youtube_upload_video` at 14:52 IST (j63FSarqIT0), first comment + FB (1521642636557747) + Instagram (18121623944116230; 'still processing' -> wait 3 min -> published; location 'New York, New York' accepted). Next Short must not be F4 or F2 (last two: F2, F4).
+- Speko `timestamps:true` returns word times in the result JSON (`words[].text/start/end`), so whisper isn't needed: write vo/words_raw.txt from them. Priya at speed 1.1 + atempo 1.16 + pause cap .26 turned 58 s raw into 40 s.
+- tools/hudson/hudson.html: big instanced city + Water + DOF rendered at ~3 s/frame (61 min for 40.9 s). Budget an hour for a 40 s reel with a city; start the full render as soon as stills pass.
