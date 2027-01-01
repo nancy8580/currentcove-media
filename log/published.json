@@ -2856,5 +2856,54 @@
    "grade": 8,
    "variety": 9
   }
+ },
+ {
+  "num": 155,
+  "date": "2027-01-01",
+  "slug": "basantar-famagusta-1971",
+  "title": "At 21, he refused to abandon his tank #shorts",
+  "format": "F1 war room: Battle of Basantar, 16 Dec 1971 - 1,600 m-deep minefield only half cleared, 17 Poona Horse Centurions pushed through; Patton counter-attack; 2nd Lt Arun Khetarpal (21, ~6 months' service) refused to abandon hit tank Famagusta ('my gun is still working'), killed; Pakistan lost ~46 tanks; twist: 2001 Lahore visit, Pakistani 13 Lancers officer told his father 'your son died in my hands... we both fired at the same time'",
+  "style": "F1: cine3d; phosphor green #5dff8a single accent; Anton slams + Inter 700 word-pop captions + JetBrains Mono chips/markers; war-room projected minefield band + unit markers, radio waveform UI; flash cuts, glitch, zoom punches; moods: dawn fog backlit, night parachute-flare minefield, golden dusk",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Battle_of_Basantar",
+   "https://en.wikipedia.org/wiki/Lieutenant_Arun_Khetarpal",
+   "https://www.thebetterindia.com/124098/battle-of-basantar-arun-khetarpal-param-vir-chakra-indian-army/"
+  ],
+  "credits": [
+   "All visuals are original 3D recreations; no photos used"
+  ],
+  "published": "2027-01-01T20:39:15+05:30",
+  "youtube_id": "s_GBICrQH4U",
+  "via": "zapier",
+  "first_comment": "UgxzYLOyTnJEeW8SU-N4AaABAg",
+  "facebook_id": "1502312498104912",
+  "instagram_id": "18011942168794157",
+  "format_id": "F1",
+  "voice": "en-US-Andrew:DragonHDLatestNeural (speed 1.08, atempo 1.10)",
+  "title_style": "plain statement with a number, no caps word",
+  "hook_type": "shocking number",
+  "accent": "phosphor green #5dff8a (single)",
+  "duration": 43.5,
+  "hero_3d": "Procedural Centurion Mk7 'Famagusta' (hull extrude, 10 bolted side-skirt panels, Horstmann bogies, 12 road wheels + sprockets/idlers, instanced animated track links, cast turret with rounded stowage bins, rolled tarp, cupola with periscopes + MG, grab rails, smoke dischargers, whip antennas, 20-pdr with fume extractor + recoil, FAMAGUSTA decal, dust-graded olive PBR armour with weld seams/bolts/chips/rust) vs M48-style Pattons (dome turret, searchlight, bustle rack) and burnt wrecks; Punjab farmland heightfield with field patchwork, Basantar river (Water.js), grass tufts/card trees, minefield kit (buried mines, lane tape posts + marker lamps, MINES signs)",
+  "upgrades_3d": [
+   "BokehPass rack focus on close-ups (radio cupola, over-the-barrel confession)",
+   "screen-space god rays (dawn/dusk sun)",
+   "sprite smoke/fire/sparks with fbm noise (new lib/particles.js: burning-wreck columns, muzzle blasts, impact sparks, dust, ground mist)",
+   "anamorphic streaks on muzzle flashes and parachute flares",
+   "camera micro-shake on hits/firing"
+  ],
+  "ladder_scores": {
+   "hero_detail": 8,
+   "materials": 8,
+   "light": 8,
+   "depth": 9,
+   "atmosphere": 9,
+   "camera": 8,
+   "grade": 8,
+   "variety": 9
+  },
+  "bitrate_mbps": 16.5,
+  "file_mb": 85.4,
+  "notes": "IG location 'Shakargarh, Pakistan' rejected (invalid Location ID); 'Punjab, Pakistan' accepted after 'still processing' + 3 min wait"
  }
 ]
