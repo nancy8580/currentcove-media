@@ -165,5 +165,36 @@
   "instagram_id": "17928937824522487",
   "published": true,
   "notes": "Cinematic 3D standard. YouTube category 1, not made for kids, public, Mochi & Crew channel. Instagram first attempt 'still processing'; checked recent media (no duplicate), retry after ~1 min succeeded. Render ~1.7 s/frame, two parallel chunks ~54 min."
+ },
+ {
+  "date": "2027-01-01",
+  "slug": "2027-01-01-golden-apple-kisne-khaya",
+  "title": "Golden Apple Kisne Khaya? 🍎😹 #shorts #cartoon",
+  "story_type": "moral story",
+  "cast": [
+   "Mochi",
+   "Lulu",
+   "Kiwi"
+  ],
+  "guest": "Bramble (tiny hedgehog orchard-keeper in a straw hat and green gingham apron who runs the apple stall)",
+  "set": "cinematic 3D late-summer apple orchard: displaced rolling terrain with 26k instanced grass blades, wildflowers and rocks, ~90 instanced apple trees with leaf-spray cards and apples, a hero apple tree, Bramble's Apples stall (striped scalloped awning, painted sign, jam-jar shelves, crates, baskets, apple pyramid, lanterns, string lights, bunting, chalkboard), velvet prize cushion with glass cloche, hay bales, fence, mirror-still Reflector lake, wooden windmill, far forest and mountains",
+  "lighting_moods": [
+   "sunny late-summer morning",
+   "cloud shadow (cool overcast, Mochi's belly glows gold)",
+   "golden sunset (lanterns, string lights, fireflies, god rays)"
+  ],
+  "plot": "Bramble lifts the glass cloche: his prize golden apple is gone before the orchard mela; Mochi (crumbs on his face, core hidden behind his back) claims the wind took it and Kiwi parrots 'tez hawa thi'; Bramble points out not a leaf is moving (mirror-still lake, stopped windmill); Mochi escalates to a storm with a UFO (daydream cutaway) and Kiwi repeats it; a cloud covers the sun and Mochi's tummy starts glowing gold; Lulu asks why, Mochi confesses and says sorry; Bramble thanks him for telling the truth and they all look for a new apple together; at sunset Lulu shakes the big tree, apples rain down and a golden apple bonks Mochi on the head; Mochi calls it his reward for honesty and goes to bite it, but Kiwi swoops in and hands it to Bramble: 'Pehle Bramble ka!'",
+  "voices": {
+   "bramble": "Umbriel",
+   "lulu": "Laomedeia",
+   "mochi": "Puck",
+   "kiwi": "Zephyr"
+  },
+  "duration": 58.93,
+  "youtube_id": "elJFq6cGk_k",
+  "facebook_id": "1081923511605179",
+  "instagram_id": "18043487033887730",
+  "published": true,
+  "notes": "Cinematic 3D standard. Final re-encoded to the 1 Jan quality standard found in the PLAYBOOK mid-run (CRF 21 to stay under 95 MB, unsharp, no denoise, 88.8 MB) from CRF-17 JPEG-captured chunk masters (render started before the PNG-capture change). Grain 0.028 and AfterimagePass damp 0.5 on flying/shake shots were above the new limits. YouTube category 1, not made for kids, public. Instagram first attempt 'still processing'; checked recent media (no duplicate), retry succeeded. Render ~4 s/frame per chunk, two parallel chunks ~55 min."
  }
 ]
