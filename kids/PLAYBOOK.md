@@ -34,7 +34,7 @@ Nancy wants Mochi & Crew to use the same cinematic 3D capability as Current Cove
 - **Grade:** ACES tone mapping + the grade pass (warm highlights, soft vignette, very light grain, light chromatic aberration).
 - **Camera:** cinematic (low hero angles, slow push-ins, orbiting reveals, close-up cut-ins), not a static side-on stage view.
 - Compare stills against tools/cine3d/ref_*.jpg for richness (not mood) and fix anything flat, empty or toy-like before the full render. Keep each frame at ~1.3 s render time or less; run the full render in the background.
-- Final encode ~4.5 Mbps (`-b:v 4500k -maxrate 6000k -bufsize 9000k`) so the mp4 is ~30 MB.
+- Final encode for QUALITY (1 Jan 2027, Nancy saw blurry posts): PNG frame capture (tools/cine3d/render.py) and `-c:v libx264 -preset slow -crf 17 -maxrate 16M -bufsize 32M -pix_fmt yuv420p -vf unsharp=5:5:0.4`, no denoise; keep it under 95 MB (raise CRF by 1 if not). Grain <= 0.025, motion-blur damp <= 0.15, depth of field only on close-ups; characters and captions must be tack-sharp (check a 100% crop).
 
 ## Look & motion (must feel dynamic, not stiff)
 - Render with Three.js r170 (node_modules from `npm i three@0.170.0`), `makeStage()` lighting, ACES tone mapping, soft shadows. Bright, fully modelled cinematic 3D sets (park, kitchen, Pip's lab, bedroom, rooftop at sunset, snowy hill…) — a new set each day, built to the CINEMATIC 3D STANDARD above.

@@ -8,8 +8,10 @@ Setup: `cd tools/<slug> && cp ../cine3d/package.json . && npm i` (three r170), c
 Voice: Speko TTS -> vo/raw.wav -> faster-whisper small.en word timestamps -> vo/words_raw.txt -> `python3 tighten.py 0.24 1.05` -> vo/timing.json.
 Stills first: `python3 render.py st/s "t1,t2,..."` (sets window.STILL so motion trails are off), LOOK at them, fix, then
 `python3 render.py out/video.mp4`. Mix IG (voice+SFX+ambience, no music) and YT (+ tools/music/gen_story.py score, sidechain-ducked), loudnorm -14.
-Final encode around 4.5 Mbps (`-b:v 4500k -maxrate 6000k -bufsize 9000k`, light hqdn3d) so files stay ~30 MB:
-Nancy could not download the 158 MB version.
+FINAL ENCODE (quality, 1 Jan 2027 — Nancy saw blurry posts): frames are captured as lossless PNG and the master is CRF 12.
+Publish file: `-c:v libx264 -preset slow -crf 17 -maxrate 16M -bufsize 32M -pix_fmt yuv420p -profile:v high -level 4.2 -vf unsharp=5:5:0.4` + AAC 192k, faststart.
+NO hqdn3d/denoise, NO low bitrate caps. Target 10–16 Mbps (~50–90 MB for 45–55 s). If the file is over 95 MB (GitHub limit 100 MB), raise CRF by 1 and re-encode.
+For a copy Nancy downloads on her phone, send the GitHub raw link rather than a chat file.
 
 ## The look (every 3D shot must have all of these)
 - Procedural, detailed hero model (art-deco tower setbacks, panel seams, rivets, grilles, railings, lamps) - never plain boxes. No car "boxes": at night show cars as headlight/taillight pairs only.

@@ -10,11 +10,11 @@ async def main():
     if len(sys.argv)>2:
       await pg.evaluate("window.STILL=1")
       for i,t in enumerate(map(float,sys.argv[2].split(','))):
-        await pg.evaluate(f"frame({t})");await pg.screenshot(path=f"{OUT}_{i:02d}.jpg",type="jpeg",quality=70)
+        await pg.evaluate(f"frame({t})");await pg.screenshot(path=f"{OUT}_{i:02d}.jpg",type="jpeg",quality=90)
     else:
-      v=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","image2pipe","-framerate",str(FPS),"-c:v","mjpeg","-i","-","-c:v","libx264","-preset","veryfast","-crf","18","-pix_fmt","yuv420p",OUT],stdin=subprocess.PIPE)
+      v=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","image2pipe","-framerate",str(FPS),"-c:v","png","-i","-","-c:v","libx264","-preset","veryfast","-crf","12","-pix_fmt","yuv420p",OUT],stdin=subprocess.PIPE)
       for fr in range(int(T*FPS)):
-        await pg.evaluate(f"frame({fr/FPS:.4f})");v.stdin.write(await pg.screenshot(type="jpeg",quality=92))
+        await pg.evaluate(f"frame({fr/FPS:.4f})");v.stdin.write(await pg.screenshot(type="png"))
       v.stdin.close();v.wait();print("done")
     await b.close()
 asyncio.run(main())
