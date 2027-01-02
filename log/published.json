@@ -2905,5 +2905,56 @@
   "bitrate_mbps": 16.5,
   "file_mb": 85.4,
   "notes": "IG location 'Shakargarh, Pakistan' rejected (invalid Location ID); 'Punjab, Pakistan' accepted after 'still processing' + 3 min wait"
+ },
+ {
+  "num": null,
+  "date": "2027-01-02",
+  "slug": "denge-sound-mirrors",
+  "title": "Britain built giant concrete EARS to hear bombers #shorts",
+  "format": "F3 strange object",
+  "style": null,
+  "sources": [
+   "https://en.wikipedia.org/wiki/RAF_Denge",
+   "https://en.wikipedia.org/wiki/Acoustic_mirror",
+   "https://www.guinnessworldrecords.com/world-records/101763-largest-acoustic-mirror",
+   "https://cabinetmagazine.org/issues/12/dillon.php"
+  ],
+  "credits": null,
+  "published": null,
+  "youtube_id": "a22ZEh73ehA",
+  "via": "zapier",
+  "first_comment": null,
+  "facebook_id": "1718738072933042",
+  "instagram_id": "18116442788281310",
+  "format_id": "F3",
+  "voice": "en-US-Andrew:DragonHDLatestNeural (speed 1.08)",
+  "title_style": "short punchy hook, one CAPS word",
+  "hook_type": "direct question",
+  "accent": "ultramarine #5b7cff (single)",
+  "duration": 41.0,
+  "hero_3d": "Procedural Denge 200 ft sound mirror (parametric curved concave wall with face/back/top/ends, board-marked weathered concrete PBR with pour lifts, stains, lichen, cracks), forecourt apron with joints, listening trench with 9 Tucker-style microphones, 30 ft and 20 ft concave dishes (extruded slabs, spherical bowls, mic poles with stays, buttresses, listening chambers); generic 1930s twin-engine bomber x3; steamer with funnel smoke; car headlights; sound-wave ring shader (incoming/focused/noise rings); present-day lake island with reeds, swing bridge, leafy-card trees, birds; Dungeness-style lighthouse beam, searchlights",
+  "upgrades_3d": [
+   "GTAOPass ambient occlusion (dawn/golden/dusk)",
+   "BokehPass DOF on microphone close-up (aperture .0007)",
+   "god rays with sun in frame (today)",
+   "screen-space anamorphic streaks on headlights/searchlights",
+   "camera micro-shake on bomber flyover",
+   "sprite smoke (ship funnel)"
+  ],
+  "ladder_scores": {
+   "hero_detail": 8,
+   "materials": 8,
+   "light": 8,
+   "depth": 8,
+   "atmosphere": 8,
+   "camera": 8,
+   "grade": 8,
+   "variety": 9
+  },
+  "bitrate_mbps": 15.7,
+  "file_mb": 76.9,
+  "notes": null,
+  "published_at": "2027-01-02T14:14:00+05:30",
+  "file": "shorts/2027-01-02_denge-sound-mirrors.mp4"
  }
 ]

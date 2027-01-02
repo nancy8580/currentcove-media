@@ -296,3 +296,8 @@ The pause set on 21 Dec is cancelled: Nancy asked on 22 Dec for the YouTube + Fa
 - Instagram `location` 'Shakargarh, Pakistan' was rejected (invalid Location ID) and failed the call; 'Punjab, Pakistan' worked (then 'still processing' -> wait 3 min -> published).
 - Repo clone can be in detached HEAD: `git pull --rebase` fails silently and `git push origin HEAD:main` printed nothing; use `git push origin HEAD:refs/heads/main` and verify with `git fetch && git log origin/main -1`.
 - render.py now takes F0/F1 env vars (frame range) so a fix (e.g. a caption overflow) can be re-rendered for a few seconds and spliced into the master with ffmpeg trim/concat instead of re-rendering everything. Captions now auto-shrink to fit 960 px. Full 43.5 s render took ~35 min.
+
+## 48. Notes (2 Jan 2027, 13:17 run)
+- #156 denge-sound-mirrors (F3 strange object, Andrew, ultramarine #5b7cff, Montserrat 900 + Courier Prime + Inter 800, direct-question hook, 41 s) published via Zapier `youtube_upload_video` at 14:14 IST (a22ZEh73ehA), first comment + FB (1718738072933042) + Instagram (18116442788281310; 'still processing' -> wait 3 min -> published; location 'Dungeness, Kent' accepted). Next Short must not be F3 or F1 (last two: F1, F3).
+- tools/mirror/mirror.html: curved-wall + concave-dish kit, sound-wave ring shader, lake-island kit, GTAOPass (see tools/cine3d/README.md). Full 41 s render took ~28 min; final 15.7 Mbps / 77 MB.
+- Wikipedia API 429'd all photo fetches again (only a 3 KB error page arrived); the collage card used a drawn ink diagram instead. Speko `timestamps:true` output (~2.8 MB) overflows the tool result: read the saved file with python (words in item[1].text JSON).
