@@ -2907,23 +2907,23 @@
   "notes": "IG location 'Shakargarh, Pakistan' rejected (invalid Location ID); 'Punjab, Pakistan' accepted after 'still processing' + 3 min wait"
  },
  {
-  "num": null,
+  "num": 156,
   "date": "2027-01-02",
   "slug": "denge-sound-mirrors",
   "title": "Britain built giant concrete EARS to hear bombers #shorts",
   "format": "F3 strange object",
-  "style": null,
+  "style": "cine3d night/dawn/golden + grey-paper collage card",
   "sources": [
    "https://en.wikipedia.org/wiki/RAF_Denge",
    "https://en.wikipedia.org/wiki/Acoustic_mirror",
    "https://www.guinnessworldrecords.com/world-records/101763-largest-acoustic-mirror",
    "https://cabinetmagazine.org/issues/12/dillon.php"
   ],
-  "credits": null,
-  "published": null,
+  "credits": "All visuals original 3D/drawn; no third-party photos",
+  "published": "2027-01-02 14:14 IST",
   "youtube_id": "a22ZEh73ehA",
   "via": "zapier",
-  "first_comment": null,
+  "first_comment": "UgzCLDDGh1S8bvOil_l4AaABAg",
   "facebook_id": "1718738072933042",
   "instagram_id": "18116442788281310",
   "format_id": "F3",
@@ -2953,8 +2953,6 @@
   },
   "bitrate_mbps": 15.7,
   "file_mb": 76.9,
-  "notes": null,
-  "published_at": "2027-01-02T14:14:00+05:30",
-  "file": "shorts/2027-01-02_denge-sound-mirrors.mp4"
+  "notes": null
  }
 ]
