@@ -1,0 +1,6 @@
+node_modules/
+out/
+st/
+vo/raw.wav
+vo/tight.wav
+music.wav
